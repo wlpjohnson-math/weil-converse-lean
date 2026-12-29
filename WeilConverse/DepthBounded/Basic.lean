@@ -6,9 +6,14 @@ public import Mathlib.RingTheory.Valuation.Basic
 # The depth-bounded local converse problem, Galois side: unit filtration
 
 The files of this folder follow the paper *The depth-bounded local converse problem: twists of
-bounded depth and dimension up to `n - 2` do not suffice*. At this stage they contain its finite
-core: statements about abstract valuations, finite fields and arithmetic. No local field, Weil
-group or local constant occurs.
+bounded depth and dimension up to `n - 2` do not suffice*. At this stage they contain
+
+* its finite core: statements about abstract valuations, finite fields and arithmetic
+  (`NormPolynomial`, `QuadraticCharacter`, `SeparatingTwist`, `DepthArithmetic`);
+* the character forms of its results: identities between Tate's local constants of characters of
+  tame extensions (`Construction`, `CharacterForms`, `DepthTwoPairs`).
+
+No Weil group and no assumption package occurs.
 
 This file defines the unit filtration `U_E^m` of a field with an integer-valued additive valuation
 (paper, §2.1): `U_E^0 = 𝒪_E^×` and `U_E^m = 1 + 𝔭_E^m` for `m ≥ 1`.

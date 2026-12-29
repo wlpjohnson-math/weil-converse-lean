@@ -7,6 +7,9 @@ public import WeilConverse.DepthBounded.DepthArithmetic
 public import WeilConverse.DepthBounded.NormPolynomial
 public import WeilConverse.DepthBounded.QuadraticCharacter
 public import WeilConverse.DepthBounded.SeparatingTwist
+public import WeilConverse.DepthBounded.Construction
+public import WeilConverse.DepthBounded.CharacterForms
+public import WeilConverse.DepthBounded.DepthTwoPairs
 
 /-!
 # Sanity tests
@@ -122,6 +125,114 @@ example : (2 : ℝ) / ((5 : ℕ) - 1) = 1 / (2 : ℕ) ∧
 example : (9 / 10 : ℝ) * ((6 : ℕ) - 1 / 2) < (6 : ℕ) - 1 ∧
     ¬ (9 / 10 : ℝ) * ((5 : ℕ) - 1 / 2) < (5 : ℕ) - 1 := by norm_num
 
+/-- For `n = 2` and an integral depth `d`, the bound `d < W/n = (2M - 1)/2` of Proposition 3.4 is
+`d ≤ M - 1`. -/
+example (M d : ℕ) (hM : 1 ≤ M) : (d : ℚ) < ((2 * M - 1 : ℕ) : ℚ) / (2 : ℕ) ↔ d ≤ M - 1 := by
+  rw [lt_div_iff₀ (by norm_num)]
+  norm_cast
+  omega
+
 end Arithmetic
+
+section Construction
+
+open ValuativeRel LocalConstants
+
+/-- `c = t^{-3}` for `W = 3`. -/
+example {E : Type*} [Field E] (t : Eˣ) : leadElt t 3 * t ^ 3 = 1 := by
+  rw [leadElt, zpow_neg, zpow_natCast, inv_mul_cancel]
+
+/-- For `ℂ/ℝ`, the conjugate of the identity character of `ℂ^×` is complex conjugation. -/
+example (u : ℂˣ) :
+    (galConj Complex.conjAe (MonoidHom.id ℂˣ) u : ℂ) = (starRingEnd ℂ) (u : ℂ) :=
+  rfl
+
+section Galois
+
+variable {F E : Type*} [Field F] [Field E] [Algebra F E]
+
+/-- `θ^1 = θ`. -/
+example (θ : Eˣ →* ℂˣ) : galConj (1 : E ≃ₐ[F] E) θ = θ :=
+  MonoidHom.ext fun _ ↦ congrArg θ (Units.ext rfl)
+
+/-- With `θ^g = θ ∘ g`, `(θ^h)^g = θ^{hg}`. -/
+example (g h : E ≃ₐ[F] E) (θ : Eˣ →* ℂˣ) : galConj g (galConj h θ) = galConj (h * g) θ :=
+  MonoidHom.ext fun _ ↦ congrArg θ (Units.ext rfl)
+
+theorem interField_self_left : interField F E F E = ⊥ := by
+  ext x
+  rw [IntermediateField.mem_bot]
+  exact Iff.rfl
+
+theorem interField_self_right : interField F E E E = ⊤ :=
+  top_le_iff.1 fun x _ ↦ ⟨x, rfl⟩
+
+/-- For `K = F` (so `L = E`) the set `Γ = {1}` is a transversal: `R ⊗ χ` is `Ind (ξ χ_E)`. -/
+example : IsMackeyTransversal F E F E {1} := by
+  rw [IsMackeyTransversal, interField_self_left, IntermediateField.fixingSubgroup_bot,
+    Finset.coe_singleton, Subgroup.isComplement_singleton_left, Subgroup.coe_top]
+
+/-- For `K = E = L` the only transversal is the whole Galois group. -/
+example (Γ : Finset (E ≃ₐ[F] E)) :
+    IsMackeyTransversal F E E E Γ ↔ (Γ : Set (E ≃ₐ[F] E)) = Set.univ := by
+  rw [IsMackeyTransversal, interField_self_right, IntermediateField.fixingSubgroup_top,
+    Subgroup.coe_bot, Subgroup.isComplement_singleton_right]
+
+/-- For `K = F`, `L = E` and `g = 1`, `θ_g = ξ χ_E`, the character of Theorem A(iv). -/
+example (ξ : Eˣ →* ℂˣ) (χ : Fˣ →* ℂˣ) :
+    twistChar E (1 : E ≃ₐ[F] E) ξ χ = ξ * normPullback E χ :=
+  MonoidHom.ext fun x ↦ congrArg (· * normPullback E χ x)
+    (congrArg ξ (Units.ext (DFunLike.congr_fun (Algebra.norm_self E) (x : E))))
+
+end Galois
+
+variable {F E : Type*}
+  [Field F] [ValuativeRel F] [TopologicalSpace F] [IsNonarchimedeanLocalField F]
+  [Field E] [ValuativeRel E] [TopologicalSpace E] [IsNonarchimedeanLocalField E]
+  [Algebra F E] {ψ : AddChar F ℂ} {hψ : HasLevel ψ 1} {ϖ : F} {t : Eˣ}
+
+/-- `λ(1) = ψ(1)`. -/
+example : residueChar ψ hψ 1 = ψ 1 :=
+  residueChar_residue ψ hψ 1
+
+/-- For `a₀ = 0` the character `μ` of Construction 3.1 is trivial. -/
+example (lam : AddChar 𝓀[F] ℂ) : IsMu lam 0 t (1 : Eˣ →* ℂˣ) where
+  map_t := rfl
+  map_teichmuller _ := rfl
+  map_unitFiltration_two _ _ := rfl
+  map_one_add_mul _ _ _ := by simp
+
+/-- For the trivial `λ` the character `ξ_b` is trivial. -/
+example (n : ℕ) (b : 𝓀[F]) : IsXib (1 : AddChar 𝓀[F] ℂ) n b t (1 : Eˣ →* ℂˣ) where
+  map_t := rfl
+  map_teichmuller _ := rfl
+  map_one_add _ _ _ _ _ _ := by simp
+
+/-- Construction 3.1 excludes `(n, M) = (3, 1)`, where `W = 2`. -/
+example (a₀ : 𝓀[F]) (ξ μ : Eˣ →* ℂˣ) : ¬ IsConstruction ψ hψ 3 1 ϖ t a₀ ξ μ :=
+  fun h ↦ absurd h.three_le (by decide)
+
+/-- Construction 3.1 excludes `(n, M) = (2, 1)`, where `W = 1`. -/
+example (a₀ : 𝓀[F]) (ξ μ : Eˣ →* ℂˣ) : ¬ IsConstruction ψ hψ 2 1 ϖ t a₀ ξ μ :=
+  fun h ↦ absurd h.three_le (by decide)
+
+/-- The remaining pairs are allowed: `W = nM - 1 ≥ 3` for `n ≥ 3`, `(n, M) ≠ (3, 1)`, and for
+`n = 2`, `M ≥ 2`. -/
+example (n M : ℕ) (hM : 1 ≤ M) (h : 3 ≤ n ∧ (n, M) ≠ (3, 1) ∨ n = 2 ∧ 2 ≤ M) :
+    3 ≤ n * M - 1 := by
+  suffices 4 ≤ n * M by omega
+  rcases h with ⟨hn, h⟩ | ⟨rfl, h⟩
+  · rcases hn.eq_or_lt with rfl | hn
+    · have : M ≠ 1 := fun hM ↦ h (by rw [hM])
+      omega
+    · nlinarith
+  · omega
+
+/-- For `k = 1` the field `K` of Proposition 4.3 is `F`, with uniformizer `vϖ`. -/
+example (v w : 𝒪[F]ˣ) (ϖK : F) (χ : Fˣ →* ℂˣ) (h : IsSeparatingTwist ψ ϖ 1 v w ϖK χ) :
+    ϖK = ((v : 𝒪[F]) : F) * ϖ := by
+  simpa using h.pow_eq
+
+end Construction
 
 end WeilConverse.Tests

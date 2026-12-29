@@ -8,5 +8,8 @@ import WeilConverse.DepthBounded.NormPolynomial
 import WeilConverse.DepthBounded.QuadraticCharacter
 import WeilConverse.DepthBounded.SeparatingTwist
 import WeilConverse.DepthBounded.DepthArithmetic
+import WeilConverse.DepthBounded.Construction
+import WeilConverse.DepthBounded.CharacterForms
+import WeilConverse.DepthBounded.DepthTwoPairs
 import WeilConverse.Tests
 import WeilConverse.Spec
