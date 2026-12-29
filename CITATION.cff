@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this formalization, please cite the repository and the accompanying papers."
+
+type: software
+title: "Lean Formalization of Galois-Side Local Converse Theorems"
+
+authors:
+  - family-names: Johnson
+    given-names: William
+    orcid: "https://orcid.org/0000-0002-6296-8952"
+
+repository-code: "https://github.com/wlpjohnson-math/weil-converse-lean"
+version: 0.1.0
+
+license: Apache-2.0
+
+keywords:
+  - Lean 4
+  - Mathlib
+  - local converse theorems
+  - Weil group
+  - formal verification

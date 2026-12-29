@@ -1,0 +1,28 @@
+name = "WeilConverse"
+version = "0.1.0"
+keywords = ["math"]
+defaultTargets = ["WeilConverse"]
+
+[leanOptions]
+pp.unicode.fun = true # pretty-prints `fun a ↦ b`
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+weak.linter.style.header = false
+maxSynthPendingDepth = 3
+
+# Path dependency during development. Before publication this becomes a git dependency:
+# git = "https://github.com/wlpjohnson-math/gauss-sum-converse-lean", rev = a tag.
+# LocalConstants comes transitively through it.
+[[require]]
+name = "GaussSumConverse"
+path = "../gauss-sum-converse-lean"
+
+# Also pinned upstream; repeated so the pin is visible here. Must match the upstream rev.
+# Kept last so that Mathlib's versions of shared dependencies take precedence.
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "WeilConverse"
