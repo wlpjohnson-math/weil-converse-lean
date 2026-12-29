@@ -6,7 +6,7 @@ are about representations of the Weil group and are free of the local Langlands 
 
 ## Status
 
-Work in progress; nothing proved yet. The modules are placeholders.
+Work in progress; no result of the papers is proved yet. The finite core of the depth-bounded paper is stated (proofs open); the other modules are placeholders.
 
 ## Layout
 

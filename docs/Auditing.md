@@ -15,8 +15,10 @@ see the [README](../README.md).
 ## What a successful build certifies
 
 [`WeilConverse/Spec.lean`](../WeilConverse/Spec.lean) is imported by the root module
-`WeilConverse.lean`, so a successful `lake build` also checks everything in it. `Spec.lean` is
-empty so far, so a build currently certifies no mathematical result.
+`WeilConverse.lean`, so a successful `lake build` also checks everything in it. So far `Spec.lean`
+contains only the statement gate of the finite core of the depth-bounded paper, whose theorems are
+proved by `sorry`. A build currently checks the definition guards and that the statements
+typecheck; it certifies no mathematical result of the papers.
 
 To be completed: the statements, definition guards and axiom guards that a build checks.
 
@@ -99,9 +101,10 @@ work once the upstream repositories are published as git dependencies.
 
 **Further checks.**
 
-- No `sorry`: `grep -rnw sorry WeilConverse/` should find no occurrence.
+- No `sorry`: `grep -rnw sorry WeilConverse/` should find no occurrence once all proof gates are
+  passed. At present it finds the open proofs of the depth-bounded finite core.
 - No project axioms: `grep -rnw axiom WeilConverse/` should find no declaration.
 - Axioms of any declaration: put `import WeilConverse` and `#print axioms <name>` in a file
   outside the source tree and run `lake env lean <file>`.
 
-**Sanity tests** are in [`WeilConverse/Tests.lean`](../WeilConverse/Tests.lean) (none yet).
+**Sanity tests** are in [`WeilConverse/Tests.lean`](../WeilConverse/Tests.lean).

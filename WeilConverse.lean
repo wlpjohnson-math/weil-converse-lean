@@ -4,5 +4,9 @@ import WeilConverse.DimThree.Basic
 import WeilConverse.OddPrime.Basic
 import WeilConverse.EssentiallyTame.Basic
 import WeilConverse.DepthBounded.Basic
+import WeilConverse.DepthBounded.NormPolynomial
+import WeilConverse.DepthBounded.QuadraticCharacter
+import WeilConverse.DepthBounded.SeparatingTwist
+import WeilConverse.DepthBounded.DepthArithmetic
 import WeilConverse.Tests
 import WeilConverse.Spec
