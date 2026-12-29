@@ -54,18 +54,18 @@ Lemma 3.3 is stated in full for abstract valuations.
 | Paper | Label | Status | Lean |
 |---|---|---|---|
 | Unit filtration `U_E^m` (§2.1) | `ss:fields` | Definition | `unitFiltration` (with `mem_unitFiltration_zero`, `mem_unitFiltration_of_pos`, proved) |
-| Lemma 3.3, `P ∈ F[X]` | `lem:normpoly` | Statement only | `normPoly`, `normPoly_mem_lifts` |
-| Lemma 3.3, `P(c) ∈ c^k U_E^{n−k}` | `lem:normpoly` | Statement only | `aeval_normPoly_mem` |
-| Lemma 3.3, steps of the proof | `lem:normpoly` | Statement only | `lt_addValuation_esymm`, `le_addValuation_mul_zpow`, `one_add_sum_mem_unitFiltration` |
-| Lemma 4.1(i), finite part | `lem:xib` | Statement only | `phi`, `traceChar`, `xi`; `pow_three_dvd_mul_sub`, `phi_add`, `xi_mul`, `xi_zero_zero` |
-| Proposition 4.2(ii), symmetry of the quadratic sum | `prop:Cbasic` | Statement only | `quadSum`, `quadSum_neg` |
-| Proposition 4.3(i), `1/k = 2/(n−1) = n/(n−1) · 2/n` | `prop:sepC` | Statement only | `one_div_half_eq` |
-| Proposition 4.3(ii), Vieta identity and norms | `prop:sepC` | Statement only | `prod_one_add_mul_aroots`, `norm_eq_neg_one_pow_mul`, `norm_one_add_mul`, `norm_leadingElement` |
-| Proposition 4.3(iii), for the value in (ii) | `prop:sepC` | Statement only | `sepQuotient`, `exists_sepQuotient_ne_one`, `sepQuotient_ne_one_of_prime_card` |
-| Corollary B, arithmetic | `corMult` | Statement only | `half_le_sub_two`, `mul_one_sub_inv_lt_one`, `mul_two_div_lt_one_div` |
-| Theorem C(ii), choice of `M` | `thmSharp` | Statement only | `exists_mul_sub_half_lt` |
-| Corollary 4.4, arithmetic | `cor:sepC` | Statement only | `two_div_sub_one_le_one_div`, `two_div_sub_one_lt_one_div`, `one_div_half_eq` |
-| Corollary 5.1, arithmetic | `cor:sharpD` | Statement only | `mul_sub_inv_lt_iff`, `mul_two_div_lt_iff`, `mul_div_mul_sub_one_le`, `le_mul_sub_inv_and_ceil_eq`, `two_div_sub_one_le_one_and_ceil_eq` |
+| Lemma 3.3, `P ∈ F[X]` | `lem:normpoly` | proved | `normPoly`, `normPoly_mem_lifts` |
+| Lemma 3.3, `P(c) ∈ c^k U_E^{n−k}` | `lem:normpoly` | proved | `aeval_normPoly_mem` |
+| Lemma 3.3, steps of the proof | `lem:normpoly` | proved | `lt_addValuation_esymm`, `le_addValuation_mul_zpow`, `one_add_sum_mem_unitFiltration` |
+| Lemma 4.1(i), finite part | `lem:xib` | proved | `phi`, `traceChar`, `xi`; `pow_three_dvd_mul_sub`, `phi_add`, `xi_mul`, `xi_zero_zero` |
+| Proposition 4.2(ii), symmetry of the quadratic sum | `prop:Cbasic` | proved | `quadSum`, `quadSum_neg` |
+| Proposition 4.3(i), `1/k = 2/(n−1) = n/(n−1) · 2/n` | `prop:sepC` | proved | `one_div_half_eq` |
+| Proposition 4.3(ii), Vieta identity and norms | `prop:sepC` | proved | `prod_one_add_mul_aroots`, `norm_eq_neg_one_pow_mul`, `norm_one_add_mul`, `norm_leadingElement` |
+| Proposition 4.3(iii), for the value in (ii) | `prop:sepC` | proved | `sepQuotient`, `exists_sepQuotient_ne_one`, `sepQuotient_ne_one_of_prime_card` |
+| Corollary B, arithmetic | `corMult` | proved | `half_le_sub_two`, `mul_one_sub_inv_lt_one`, `mul_two_div_lt_one_div` |
+| Theorem C(ii), choice of `M` | `thmSharp` | proved | `exists_mul_sub_half_lt` |
+| Corollary 4.4, arithmetic | `cor:sepC` | proved | `two_div_sub_one_le_one_div`, `two_div_sub_one_lt_one_div`, `one_div_half_eq` |
+| Corollary 5.1, arithmetic | `cor:sharpD` | proved | `mul_sub_inv_lt_iff`, `mul_two_div_lt_iff`, `mul_div_mul_sub_one_le`, `le_mul_sub_inv_and_ceil_eq`, `two_div_sub_one_le_one_and_ceil_eq` |
 
 Conventions of these statements:
 

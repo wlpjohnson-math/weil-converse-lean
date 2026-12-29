@@ -24,7 +24,7 @@ uncommented axiom guards at a proof gate.
 
 Stages so far:
 
-* Depth-bounded paper, finite core (DB2): statement gate. The proofs are open.
+* Depth-bounded paper, finite core (DB2): proof gate. The statements are proved.
 -/
 
 set_option linter.style.longLine false
@@ -263,127 +263,128 @@ theorem spec_two_div_sub_one_le_one_and_ceil_eq {n : ℕ} (hn : 3 ≤ n) :
     (2 : ℝ) / (n - 1) ≤ 1 ∧ ⌈(2 : ℝ) / n⌉ = 1 :=
   two_div_sub_one_le_one_and_ceil_eq hn
 
-/-! ## Axiom guards (DB2; to be enabled at the DB2 proof gate)
+/-! ## Axiom guards (DB2) -/
 
-Some of these theorems may use fewer axioms than listed; the lists are made exact when the guards
-are enabled. -/
+/-- info: 'WeilConverse.DepthBounded.mem_unitFiltration_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms mem_unitFiltration_zero
 
--- /-- info: 'WeilConverse.DepthBounded.mem_unitFiltration_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms mem_unitFiltration_zero
+/-- info: 'WeilConverse.DepthBounded.mem_unitFiltration_of_pos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms mem_unitFiltration_of_pos
 
--- /-- info: 'WeilConverse.DepthBounded.mem_unitFiltration_of_pos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms mem_unitFiltration_of_pos
+/-- info: 'WeilConverse.DepthBounded.normPoly_mem_lifts' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms normPoly_mem_lifts
 
--- /-- info: 'WeilConverse.DepthBounded.normPoly_mem_lifts' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms normPoly_mem_lifts
+/-- info: 'WeilConverse.DepthBounded.lt_addValuation_esymm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms lt_addValuation_esymm
 
--- /-- info: 'WeilConverse.DepthBounded.lt_addValuation_esymm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms lt_addValuation_esymm
+/-- info: 'WeilConverse.DepthBounded.le_addValuation_mul_zpow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms le_addValuation_mul_zpow
 
--- /-- info: 'WeilConverse.DepthBounded.le_addValuation_mul_zpow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms le_addValuation_mul_zpow
+/-- info: 'WeilConverse.DepthBounded.one_add_sum_mem_unitFiltration' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms one_add_sum_mem_unitFiltration
 
--- /-- info: 'WeilConverse.DepthBounded.one_add_sum_mem_unitFiltration' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms one_add_sum_mem_unitFiltration
+/-- info: 'WeilConverse.DepthBounded.aeval_normPoly_mem' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms aeval_normPoly_mem
 
--- /-- info: 'WeilConverse.DepthBounded.aeval_normPoly_mem' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms aeval_normPoly_mem
+/-- info: 'WeilConverse.DepthBounded.pow_three_dvd_mul_sub' depends on axioms: [propext] -/
+#guard_msgs in
+#print axioms pow_three_dvd_mul_sub
 
--- /-- info: 'WeilConverse.DepthBounded.pow_three_dvd_mul_sub' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms pow_three_dvd_mul_sub
+/-- info: 'WeilConverse.DepthBounded.phi_add' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms phi_add
 
--- /-- info: 'WeilConverse.DepthBounded.phi_add' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms phi_add
+/-- info: 'WeilConverse.DepthBounded.xi_mul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms xi_mul
 
--- /-- info: 'WeilConverse.DepthBounded.xi_mul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms xi_mul
+/-- info: 'WeilConverse.DepthBounded.xi_zero_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms xi_zero_zero
 
--- /-- info: 'WeilConverse.DepthBounded.xi_zero_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms xi_zero_zero
+/-- info: 'WeilConverse.DepthBounded.quadSum_neg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms quadSum_neg
 
--- /-- info: 'WeilConverse.DepthBounded.quadSum_neg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms quadSum_neg
+/-- info: 'WeilConverse.DepthBounded.prod_one_add_mul_aroots' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms prod_one_add_mul_aroots
 
--- /-- info: 'WeilConverse.DepthBounded.prod_one_add_mul_aroots' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms prod_one_add_mul_aroots
+/-- info: 'WeilConverse.DepthBounded.norm_eq_neg_one_pow_mul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms norm_eq_neg_one_pow_mul
 
--- /-- info: 'WeilConverse.DepthBounded.norm_eq_neg_one_pow_mul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms norm_eq_neg_one_pow_mul
+/-- info: 'WeilConverse.DepthBounded.norm_one_add_mul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms norm_one_add_mul
 
--- /-- info: 'WeilConverse.DepthBounded.norm_one_add_mul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms norm_one_add_mul
+/-- info: 'WeilConverse.DepthBounded.norm_leadingElement' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms norm_leadingElement
 
--- /-- info: 'WeilConverse.DepthBounded.norm_leadingElement' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms norm_leadingElement
+/-- info: 'WeilConverse.DepthBounded.exists_sepQuotient_ne_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms exists_sepQuotient_ne_one
 
--- /-- info: 'WeilConverse.DepthBounded.exists_sepQuotient_ne_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms exists_sepQuotient_ne_one
+/-- info: 'WeilConverse.DepthBounded.sepQuotient_ne_one_of_prime_card' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms sepQuotient_ne_one_of_prime_card
 
--- /-- info: 'WeilConverse.DepthBounded.sepQuotient_ne_one_of_prime_card' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms sepQuotient_ne_one_of_prime_card
+/-- info: 'WeilConverse.DepthBounded.half_le_sub_two' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms half_le_sub_two
 
--- /-- info: 'WeilConverse.DepthBounded.half_le_sub_two' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms half_le_sub_two
+/-- info: 'WeilConverse.DepthBounded.mul_one_sub_inv_lt_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms mul_one_sub_inv_lt_one
 
--- /-- info: 'WeilConverse.DepthBounded.mul_one_sub_inv_lt_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms mul_one_sub_inv_lt_one
+/-- info: 'WeilConverse.DepthBounded.mul_two_div_lt_one_div' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms mul_two_div_lt_one_div
 
--- /-- info: 'WeilConverse.DepthBounded.mul_two_div_lt_one_div' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms mul_two_div_lt_one_div
+/-- info: 'WeilConverse.DepthBounded.exists_mul_sub_half_lt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms exists_mul_sub_half_lt
 
--- /-- info: 'WeilConverse.DepthBounded.exists_mul_sub_half_lt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms exists_mul_sub_half_lt
+/-- info: 'WeilConverse.DepthBounded.two_div_sub_one_le_one_div' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms two_div_sub_one_le_one_div
 
--- /-- info: 'WeilConverse.DepthBounded.two_div_sub_one_le_one_div' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms two_div_sub_one_le_one_div
+/-- info: 'WeilConverse.DepthBounded.two_div_sub_one_lt_one_div' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms two_div_sub_one_lt_one_div
 
--- /-- info: 'WeilConverse.DepthBounded.two_div_sub_one_lt_one_div' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms two_div_sub_one_lt_one_div
+/-- info: 'WeilConverse.DepthBounded.one_div_half_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms one_div_half_eq
 
--- /-- info: 'WeilConverse.DepthBounded.one_div_half_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms one_div_half_eq
+/-- info: 'WeilConverse.DepthBounded.mul_sub_inv_lt_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms mul_sub_inv_lt_iff
 
--- /-- info: 'WeilConverse.DepthBounded.mul_sub_inv_lt_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms mul_sub_inv_lt_iff
+/-- info: 'WeilConverse.DepthBounded.mul_two_div_lt_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms mul_two_div_lt_iff
 
--- /-- info: 'WeilConverse.DepthBounded.mul_two_div_lt_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms mul_two_div_lt_iff
+/-- info: 'WeilConverse.DepthBounded.mul_div_mul_sub_one_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms mul_div_mul_sub_one_le
 
--- /-- info: 'WeilConverse.DepthBounded.mul_div_mul_sub_one_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms mul_div_mul_sub_one_le
+/-- info: 'WeilConverse.DepthBounded.le_mul_sub_inv_and_ceil_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms le_mul_sub_inv_and_ceil_eq
 
--- /-- info: 'WeilConverse.DepthBounded.le_mul_sub_inv_and_ceil_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms le_mul_sub_inv_and_ceil_eq
-
--- /-- info: 'WeilConverse.DepthBounded.two_div_sub_one_le_one_and_ceil_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms two_div_sub_one_le_one_and_ceil_eq
+/--
+info: 'WeilConverse.DepthBounded.two_div_sub_one_le_one_and_ceil_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms two_div_sub_one_le_one_and_ceil_eq
