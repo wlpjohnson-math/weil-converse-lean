@@ -1,4 +1,3 @@
-import GaussSumConverse
 
 /-!
 # Specification
