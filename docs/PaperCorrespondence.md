@@ -56,7 +56,27 @@ To be completed.
 
 Paper: *The depth-bounded local converse problem: twists of bounded depth and dimension up to
 `n − 2` do not suffice* (`depth_bounded.tex`, December 2026, 17 pages). Numbers are those of that
-draft. Lean names are in the namespace `WeilConverse.DepthBounded`.
+draft. Lean names are in `WeilConverse.DepthBounded` unless a different namespace is indicated.
+
+#### Representation statements
+
+| Paper | Label | Status | Lean |
+|---|---|---|---|
+| §1.2, twist equivalence and `LSₙ(F)` | | Formalized | `WeilConverse.Shared.TwistEquivalent`, `WeilConverse.Shared.DepthConverse`, `WeilConverse.Shared.LS` |
+| Theorem A(ii), definition of twist-minimality | `thmRank` | Formalized | `WeilConverse.Shared.IsTwistMinimal` |
+| Theorem A | `thmRank` | Statement only | `theorem_a` |
+| Corollary B | `corMult` | Statement only | `corollary_b` |
+| Theorem C(i)–(ii) | `thmSharp` | Statement only | `theorem_c` |
+| Theorem D | `thmSep` | Statement only | `theorem_d` |
+| Proposition 2.10, first assertion | `prop:llc` | Statement only | `ls_iff_of_additive_character` |
+| Construction 3.1(c), the induced pair | `con:B` | Formalized via a bridge | The `R` and `R'` in `lemma_3_2` are `WeilConverse.Shared.induce` applied to the characters in `IsConstruction` via `WeilConverse.Shared.characterRep` |
+| Lemma 3.2(i)–(v) | `lem:Bbasic` | Statement only | `lemma_3_2` |
+| Proposition 3.4(i)–(iii) | `prop:bookkeeping` | Statement only | `proposition_3_4` |
+| §4, the family `R_b` | `ss:C` | Formalized | `depthTwoMember` |
+| Proposition 4.2(i)–(ii) | `prop:Cbasic` | Statement only | `proposition_4_2` |
+| Proposition 4.3(i)–(iii) | `prop:sepC` | Statement only | `proposition_4_3` |
+| Corollary 4.4 | `cor:sepC` | Statement only | `corollary_4_4` |
+| Corollary 5.1(i)–(ii), including the final consequences | `cor:sharpD` | Statement only | `corollary_5_1_rank`, `corollary_5_1_depth_two` |
 
 #### Preliminaries
 
@@ -64,28 +84,30 @@ draft. Lean names are in the namespace `WeilConverse.DepthBounded`.
 |---|---|---|---|
 | Lemma 2.1, trace of fractional ideals | `lem:tracenorm` | Formalized | `LocalConstants.IsTame.map_trace_primeZPow` |
 | Lemma 2.1, norm bounds | `lem:tracenorm`, `eq:tracenorm` | Formalized, more general | `LocalConstants.exists_norm_one_add_eq`, `LocalConstants.map_norm_unitFiltration_le` also apply to finite wild extensions |
-| Conductor and depth (§2.2) | `ss:depth` | Partial | `LocalConstants.conductorExponent` and `LocalConstants.depth` for characters |
-| Restriction by norm | `C:norm` | Partial | `LocalConstants.normPullback` defines the character operation on fields. The reciprocity statement is outside the character layer |
-| Transfer, conjugation and the upper filtration under reciprocity | `C:ver`, `C:conj`, `C:upper` | Not formalized | The statements require the reciprocity map on Weil groups |
-| Artin conductor under induction | `eq:condind` | Not formalized | The Artin conductor and Weil representation induction are outside the character layer |
-| Depth, twisting and restriction of Weil representations | `lem:depth`, `D:cond`, `D:twist`, `D:res` | Not formalized | These statements concern the upper ramification filtration and Weil representations |
+| Weil group and upper filtration (§2.2) | `ss:depth` | Assumed | `WeilConverse.Shared.WeilGroupData` |
+| Conductor and depth (§2.2) | `ss:depth` | Formalized | `WeilConverse.Shared.artinConductor` and `WeilConverse.Shared.repDepth` for representations, `LocalConstants.conductorExponent` and `LocalConstants.depth` for characters |
+| Restriction by norm | `C:norm` | Assumed | `WeilConverse.Shared.Reciprocity.norm` |
+| Transfer, conjugation and the upper filtration under reciprocity | `C:ver`, `C:conj`, `C:upper` | Assumed | `WeilConverse.Shared.Reciprocity.transfer`, `conjugation`, `unitImage` and `upperImage` |
+| Artin conductor under induction | `eq:condind` | Assumed | `WeilConverse.Shared.ArtinConductor.inductionFormula` |
+| Lemma 2.2, tame upper-filtration restriction | `lem:depth`, `D:res` | Partial | The filtration identity is assumed as `WeilConverse.Shared.WeilGroupData.upperTame`. The depth consequence belongs to the proof gate |
+| Lemma 2.2, depth formulas for conductors and for twists | `lem:depth`, `D:cond`, `D:twist` | Not formalized | These are proof-gate consequences of the definitions and packages |
 | Depth under induction and tame probes | `lem:inddepth`, `lem:probes` | Not formalized | The character forms take the twisting extension and character as inputs |
 | Level and leading elements (§2.3) | `ss:eps` | Formalized | `LocalConstants.HasLevel`, `LocalConstants.IsLeadingElement`, `LocalConstants.exists_isLeadingElement`, `LocalConstants.IsLeadingElement.normalizedValuation_eq`, `LocalConstants.IsLeadingElement.isLeadingElement_iff`, `LocalConstants.exists_character_of_isLeadingElement` |
-| Additivity and induction of epsilon factors | `E:add`, `E:ind` | Not formalized | The character layer uses Tate constants of the individual characters |
-| Tate's formula | `E:tate` | Formalized | `LocalConstants.tateEpsilon_eq_tateGaussSum` |
-| Dependence on the complex parameter | `E:s`, `eq:sdep` | Not formalized | `LocalConstants.tateEpsilon` is defined at the central point |
-| Change of additive character | `E:psi` | Partial | `LocalConstants.tateEpsilon_mulShift` gives the rank-one central-point identity |
+| Additivity of epsilon factors | `E:add` | Assumed | `WeilConverse.Shared.DeligneLanglands.additivity` and `exactSequence` |
+| Induction of epsilon factors | `E:ind` | Partial | `WeilConverse.Shared.DeligneLanglands.inductionDegreeZero` supplies the input to derive the induction formula |
+| Tate's formula | `E:tate` | Assumed | `WeilConverse.Shared.DeligneLanglands.tate` refers to `LocalConstants.tateEpsilon`, computed by `LocalConstants.tateEpsilon_eq_tateGaussSum` |
+| Dependence on the complex parameter | `E:s`, `eq:sdep` | Assumed | `WeilConverse.Shared.DeligneLanglands.parameter` uses the level-one formula, with tame trace lift preserving the level by `LocalConstants.IsTame.hasLevel_traceLift` |
+| Change of additive character | `E:psi` | Assumed | `WeilConverse.Shared.DeligneLanglands.additiveShift`. `LocalConstants.tateEpsilon_mulShift` gives the rank-one central-point identity |
 | Deligne's formula | `prop:deligne` | Formalized, more general | `LocalConstants.tateEpsilon_eq_unitQuotientSum`, `LocalConstants.conductorExponent_mul_of_le_half`, `LocalConstants.IsLeadingElement.mul_of_le_half`, `LocalConstants.tateEpsilon_mul_of_le_half` work at any additive level |
 | Leading elements under tame norms | `lem:pullback` | Formalized, more general | `LocalConstants.IsTame.depth_normPullback`, `LocalConstants.IsTame.isLeadingElement_normPullback`, `LocalConstants.normPullback_apply_eq_one` require no tameness assumption on a lower extension |
 | Determinants of induced characters | `lem:det` | Not formalized | The character forms state agreement on the base field's multiplicative group |
 | Mackey decomposition | `lem:mackey` | Partial | `interField`, `IsMackeyTransversal` and `twistChar` give the data of the decomposition |
-| Vanishing of the lower-rank tensor-product L-factor and the Langlands dictionary | `lem:Lfactor`, `prop:llc` | Not formalized | The statements require Weil representations and, for the dictionary, local Langlands |
+| Lemma 2.9, vanishing of the lower-rank tensor-product L-factor | `lem:Lfactor` | Not formalized | Used only for the translation to the automorphic side |
+| Proposition 2.10, second assertion | `prop:llc` | Not formalized | The local Langlands dictionary belongs to the translation repository |
 
-Two layers are stated. The *finite core* (first table) consists of the steps of the results below
-that concern abstract valuations, finite fields or arithmetic. The *character forms* (second table)
-are the results as statements about characters of `E^×`, `K^×` and `L^×`, `L = EK`, without
-representations of the Weil group. No row is a full formalization of the named result, except that
-Lemma 3.3 is stated in full for abstract valuations.
+The finite core uses abstract valuations, finite fields and arithmetic. The character forms use
+characters of `E^×`, `K^×` and `L^×`, where `L = EK`. Lemma 3.3 is formalized for abstract
+valuations. The representation statements above give the corresponding Weil-group claims.
 
 #### Finite core
 
@@ -151,17 +173,16 @@ Conventions of these statements:
 | Proposition 4.3(iii), first assertion | `prop:sepC` | Formalized | `exists_forall_tateEpsilon_div_ne_one` |
 | Proposition 4.3(iii), second assertion | `prop:sepC` | Formalized | `IsSeparatingTwist.tateEpsilon_div_ne_one_of_prime_card` |
 | Theorem D, separating depth for Weil representations | `thmSep` | Partial | `IsSeparatingTwist.tateEpsilon_div`, `exists_forall_tateEpsilon_div_ne_one` and the arithmetic for Corollary 4.4 give the character quotient, its nontriviality and the depth bounds |
-| Theorem A(ii) and Lemma 3.2(iv),(v) | `thmRank`, `lem:Bbasic` | Not formalized | The remaining claims about the induced representations and their twists are outside the character layer |
 
 Conventions of these statements:
 
 - `ε_L(θ)` is `tateEpsilon θ (traceLift L ψ)` of `LocalConstants`: Tate's constant at `s = 1/2`,
   defined by its Gauss-sum formula, for `ψ_L = ψ ∘ Tr_{L/F}`. The character `ψ` has level one.
 - By Lemma 2.8 and inductivity, `ε(1/2, R' ⊗ τ, ψ) / ε(1/2, R ⊗ τ, ψ)` with `τ = Ind_{K/F} χ` is
-  `∏_{g ∈ Γ} ε_L(θ'_g) / ε_L(θ_g)`. This translation is not formalized. Equality for all `s`, in
+  `∏_{g ∈ Γ} ε_L(θ'_g) / ε_L(θ_g)`. This translation is part of Proposition 3.4. Equality for all `s`, in
   the paper, is replaced by equality at `s = 1/2` and equality of conductor exponents, which are
   equivalent to it by equation (2.3).
-- The depth `d(τ)` is replaced by `d(χ)/e(K/F)`, a rational number (Lemma 2.4(i)). For characters
+- The depth `d(τ)` is replaced by `d(χ)/e(K/F)`, a rational number (Lemma 2.3). For characters
   `depth θ = a(θ) − 1` in `ℕ`, which is `0` if `a(θ) = 0`.
 - The compositum `L` is a local field with embeddings of `E` and `K` over `F` whose images generate
   it. `E ∩ K` is taken in `L`, and `Γ` is a finite set of representatives of the cosets
@@ -171,13 +192,22 @@ Conventions of these statements:
 - `ξ` is any character with the properties in Construction 3.1(a), and `a₀` any element with
   `λ(a₀) ≠ 1`.
 
-Not stated: Theorem A(ii) and Lemma 3.2(v) (twist-minimality), Lemma 3.2(iv), Proposition 3.4(i),
-Proposition 4.2(i), Proposition 4.3(i) apart from its arithmetic, Theorem C(ii) apart from the choice
-of `M`, and everything about representations.
+The representation statements use the following conventions.
+
+- `HasLevel ψ 1` says that `ψ` is trivial on `𝔭_F` and nontrivial on `𝒪_F`. Proposition 2.10
+  instead allows any nontrivial continuous additive character.
+- Weil representations have finite complex dimension and open kernel on inertia. Epsilon factors
+  are units in `ℂ`. `TwistEquivalent` compares the epsilon functions at every complex parameter.
+- `Reciprocity W geometric` uses Hausdorff abelianization. A uniformizer has degree `-1` for
+  geometric reciprocity and `1` for arithmetic reciprocity.
+- On (F^×), depth is the truncated natural subtraction `a(χ) − 1`. On representations of
+  `W_F` depth is the nonnegative infimum of the upper-ramification cutoffs.
 
 ## Assumption packages
 
-To be completed: which packages each result depends on.
+The representation statements use `WeilGroupData` and `Reciprocity`. Lemma 3.2 additionally
+takes `ArtinConductor`. The epsilon-factor comparisons take `DeligneLanglands`. Of those,
+Proposition 2.10 and Corollary 5.1(i) use no Artin conductor assumption.
 
 ## Result-by-result notes
 

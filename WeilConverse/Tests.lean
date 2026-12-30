@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
+public import Mathlib.NumberTheory.Padics.LocalField
 public import Mathlib.NumberTheory.Padics.PadicNumbers
 public import Mathlib.Tactic.NormNum
 public import WeilConverse.DepthBounded.DepthArithmetic
@@ -10,6 +12,7 @@ public import WeilConverse.DepthBounded.SeparatingTwist
 public import WeilConverse.DepthBounded.Construction
 public import WeilConverse.DepthBounded.CharacterForms
 public import WeilConverse.DepthBounded.DepthTwoPairs
+public import WeilConverse.DepthBounded.Representations
 
 /-!
 # Sanity tests
@@ -234,5 +237,55 @@ example (v w : 𝒪[F]ˣ) (ϖK : F) (χ : Fˣ →* ℂˣ) (h : IsSeparatingTwist
   simpa using h.pow_eq
 
 end Construction
+
+section Representations
+
+open CategoryTheory LocalConstants Shared
+
+local instance : Fact (Nat.Prime 3) := ⟨by decide⟩
+
+private noncomputable def Q3 : LocalField := ⟨ℚ_[3]⟩
+
+/-- A concrete local field admits the standing level-one character. -/
+example : ∃ ψ : AddChar Q3 ℂ, HasLevel ψ 1 :=
+  exists_hasLevel_one Q3
+
+/-- The trivial character is smooth and has conductor and depth zero. -/
+example : IsSmooth (1 : Q3ˣ →* ℂˣ) ∧ conductorExponent (1 : Q3ˣ →* ℂˣ) = 0 ∧
+    depth (1 : Q3ˣ →* ℂˣ) = 0 := by
+  have ha : conductorExponent (1 : Q3ˣ →* ℂˣ) = 0 := by
+    simp [conductorExponent]
+  exact ⟨⟨0, by simp⟩, ha, by simp [depth, ha]⟩
+
+/-- The trivial complex line has depth zero in the upper filtration, for any Weil-group data. -/
+example (W : WeilGroupData.{0}) :
+    repDepth (Rep.trivial ℂ (W.group Q3) ℂ) = 0 := by
+  unfold repDepth
+  convert csInf_Ici (α := ℝ) (a := 0) using 2
+  ext r
+  simp [Set.mem_Ici, Representation.trivial]
+
+/-- The zero representation is excluded by irreducibility. -/
+example (W : WeilGroupData.{0}) :
+    ¬IsIrreducible (Rep.trivial ℂ (W.group Q3) PUnit) := by
+  intro h
+  obtain ⟨x, y, hxy⟩ := h.2.1.exists_pair_ne
+  exact hxy (Subsingleton.elim x y)
+
+/-- The absolute value of the unit element is one. -/
+example : normAbs (F := Q3) 1 = 1 := by
+  simp [normAbs, AddValuation.map_one]
+
+local instance : Fact (Nat.Prime 7) := ⟨by decide⟩
+
+/-- The central quotient for the cubic formula with `b = v = w = 1` over the residue field
+`ZMod 7` differs from one. -/
+example : sepQuotient (ZMod.stdAddChar (N := 7)) 1 (1 : ZMod 7) 1 1 ≠ 1 := by
+  rw [sepQuotient, ← (ZMod.stdAddChar (N := 7)).map_zero_eq_one,
+    ZMod.injective_stdAddChar.ne_iff]
+  simp only [pow_one, mul_one, inv_one, neg_one_mul, neg_ne_zero]
+  decide
+
+end Representations
 
 end WeilConverse.Tests

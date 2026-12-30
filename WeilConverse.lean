@@ -13,5 +13,6 @@ import WeilConverse.DepthBounded.DepthArithmetic
 import WeilConverse.DepthBounded.Construction
 import WeilConverse.DepthBounded.CharacterForms
 import WeilConverse.DepthBounded.DepthTwoPairs
+import WeilConverse.DepthBounded.Representations
 import WeilConverse.Tests
 import WeilConverse.Spec

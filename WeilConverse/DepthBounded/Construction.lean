@@ -1,7 +1,6 @@
 module
 
-public import LocalConstants.Local.Kummer
-public import LocalConstants.Local.TateConstant
+public import WeilConverse.Shared.LocalFields
 public import WeilConverse.DepthBounded.Basic
 
 /-!
