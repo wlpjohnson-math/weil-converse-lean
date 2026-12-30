@@ -101,8 +101,7 @@ work once the upstream repositories are published as git dependencies.
 
 **Further checks.**
 
-- No `sorry`: `grep -rnw sorry WeilConverse/` should find no occurrence once all proof gates are
-  passed. At present it finds the open proofs of the depth-bounded finite core.
+- No `sorry`: `grep -rnw sorry WeilConverse/` should find no occurrence.
 - No project axioms: `grep -rnw axiom WeilConverse/` should find no declaration.
 - Axioms of any declaration: put `import WeilConverse` and `#print axioms <name>` in a file
   outside the source tree and run `lake env lean <file>`.

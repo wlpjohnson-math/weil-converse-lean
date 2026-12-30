@@ -13,6 +13,7 @@ import WeilConverse.Shared.DirectSum
 import WeilConverse.Shared.Induction
 import WeilConverse.Shared.TameProbes
 import WeilConverse.Shared.Compositum
+import WeilConverse.Shared.Composition
 
 /-! # Statements on Weil representations for the depth-bounded local converse paper
 
@@ -344,6 +345,117 @@ theorem sepQuotient_separates (hψ : HasLevel ψ 1) {k : ℕ} (hk : 1 ≤ k)
       exact CharP.char_is_prime 𝓀[F] _
     exact sepQuotient_ne_one_of_prime_card hp h2 (residueChar_ne_one ψ hψ) k hb (hres v) (hres w)
 
+/-- Products of local constants of inductions from characters with equal conductors agree when
+the products of their Tate constants agree. -/
+theorem prod_epsilon_induce_eq_of_prod_tateEpsilon_eq (D : DeligneLanglands W C)
+    {F' L' : LocalField.{u}} [Algebra F' L'] [FiniteDimensional F' L'] [Algebra.IsSeparable F' L']
+    {ψ' : AddChar F' ℂ} (hψc : Continuous ψ') (hψ₁ : ψ' ≠ 1)
+    (hψL : HasLevel (traceLift L' ψ') 1) {ι : Type*} [Fintype ι] (θ θ' : ι → L'ˣ →* ℂˣ)
+    (hθ : ∀ i, IsSmooth (θ i)) (hθ' : ∀ i, IsSmooth (θ' i))
+    (hc : ∀ i, conductorExponent (θ' i) = conductorExponent (θ i))
+    (hprod : ∏ i, tateEpsilon (θ' i) (traceLift L' ψ') = ∏ i, tateEpsilon (θ i) (traceLift L' ψ'))
+    (s : ℂ) :
+    ∏ i, D.epsilon (induce W F' L' (characterRep C (θ i))) s ψ' =
+      ∏ i, D.epsilon (induce W F' L' (characterRep C (θ' i))) s ψ' := by
+  have hratio : ∏ i, ((D.epsilon (induce W F' L' (characterRep C (θ' i))) s ψ' /
+      D.epsilon (induce W F' L' (characterRep C (θ i))) s ψ' : ℂˣ) : ℂ) = 1 := by
+    rw [Finset.prod_congr rfl fun i _ ↦ epsilon_induce_characterRep_div_eq D (hθ i) (hθ' i) hψc
+      hψ₁ hψL (hc i) s, Finset.prod_div_distrib, hprod]
+    exact div_self (Finset.prod_ne_zero_iff.2 fun i _ ↦ tateEpsilon_ne_zero (hθ i) hψL)
+  have hu : (∏ i, D.epsilon (induce W F' L' (characterRep C (θ' i))) s ψ') /
+      (∏ i, D.epsilon (induce W F' L' (characterRep C (θ i))) s ψ') = 1 := by
+    rw [← Finset.prod_div_distrib]
+    exact Units.ext (by rw [Units.coe_prod, hratio, Units.val_one])
+  exact (div_eq_one.1 hu).symm
+
+/-- Lemma 2.8 applied to a twist induced from a character: let `τ ≅ Ind_{K/F} χ` with `K/F` tame.
+If, for a compositum `L = EK` and a Mackey transversal `Γ`, the characters `θ_g = ξ^g_L χ_L` and
+`θ'_g = ξ'^g_L χ_L` have the same conductor exponents and the same product of Tate constants, then
+`Ind ξ ⊗ τ` and `Ind ξ' ⊗ τ` have the same local constants. -/
+theorem epsilon_tensor_eq_of_induce (D : DeligneLanglands W C) (hK : IsKummerSetup n ϖ t)
+    {ψ' : AddChar F ℂ} (hψ' : HasLevel ψ' 1) {ξ ξ' : Eˣ →* ℂˣ}
+    (hξs : IsSmooth ξ) (hξ's : IsSmooth ξ')
+    [Algebra F K] [ValuativeExtension F K] [FiniteDimensional F K] [Algebra.IsSeparable F K]
+    (hKt : IsTame F K) {χ : Kˣ →* ℂˣ} (hχ : IsSmooth χ)
+    (hiii : ∀ (L : LocalField.{u}) [Algebra F L] [ValuativeExtension F L] [FiniteDimensional F L]
+      [Algebra E L] [ValuativeExtension E L] [FiniteDimensional E L] [IsScalarTower F E L]
+      [Algebra K L] [ValuativeExtension K L] [FiniteDimensional K L] [IsScalarTower F K L],
+      (algebraMap E L).fieldRange ⊔ (algebraMap K L).fieldRange = ⊤ →
+      ∀ Γ : Finset (E ≃ₐ[F] E), IsMackeyTransversal F E K L Γ →
+        (∀ g ∈ Γ, conductorExponent (twistChar L g ξ' χ) =
+          conductorExponent (twistChar L g ξ χ)) ∧
+        ∏ g ∈ Γ, tateEpsilon (twistChar L g ξ' χ) (traceLift L ψ') =
+          ∏ g ∈ Γ, tateEpsilon (twistChar L g ξ χ) (traceLift L ψ'))
+    {τ : WeilRep W F} (hτ : IsWeilRep τ) (e : τ ≅ induce W F K (characterRep C χ)) (s : ℂ) :
+    D.epsilon (induce W F E (characterRep C ξ) ⊗ τ) s ψ' =
+      D.epsilon (induce W F E (characterRep C ξ') ⊗ τ) s ψ' := by
+  classical
+  have : IsGalois F E := hK.isGalois
+  obtain ⟨hψ'c, hψ'₁⟩ := exists_hasLevel_iff.1 ⟨1, hψ'⟩
+  have hR := isWeilRep_induce (F := F) (K := E) C (isWeilRep_characterRep (C := C) hξs)
+  have hR' := isWeilRep_induce (F := F) (K := E) C (isWeilRep_characterRep (C := C) hξ's)
+  obtain ⟨L, _, _, _, _, _, _, _, _, _, _, _, _, hL⟩ := exists_compositum (F := F) E K
+  have : Algebra.IsSeparable E L := Algebra.isSeparable_tower_top_of_isSeparable F E L
+  have : Algebra.IsSeparable K L := Algebra.isSeparable_tower_top_of_isSeparable F K L
+  obtain ⟨S, hS, -⟩ := ((interField F E K L).fixingSubgroup).exists_isComplement_left 1
+  set Γ : Finset (E ≃ₐ[F] E) := (Set.toFinite S).toFinset
+  have hΓ : IsMackeyTransversal F E K L Γ := by
+    unfold IsMackeyTransversal
+    rwa [Set.Finite.coe_toFinset]
+  obtain ⟨hcond, hprod⟩ := hiii L hL Γ hΓ
+  have hFL : IsTame F L := IsTame.of_sup_eq_top hK.isTame hKt hL
+  have hψL : HasLevel (traceLift L ψ') 1 := by simpa using hFL.hasLevel_traceLift hψ'
+  have hθs (θ : Eˣ →* ℂˣ) (hθ : IsSmooth θ) (g : E ≃ₐ[F] E) :
+      IsSmooth (twistChar L g θ χ) :=
+    ((isSmooth_galConj g hθ).normPullback L).mul (hχ.normPullback L)
+  have hW (θ₀ : Lˣ →* ℂˣ) (h₀ : IsSmooth θ₀) : IsWeilRep (induce W F L (characterRep C θ₀)) :=
+    isWeilRep_induce C (isWeilRep_characterRep h₀)
+  obtain ⟨eR⟩ := nonempty_tensor_iso (induce W F E (characterRep C ξ)) e
+  obtain ⟨eR'⟩ := nonempty_tensor_iso (induce W F E (characterRep C ξ')) e
+  obtain ⟨I⟩ := induce_tensor_induce_iso C hK.mul_comm hL hΓ ξ χ
+  obtain ⟨I'⟩ := induce_tensor_induce_iso C hK.mul_comm hL hΓ ξ' χ
+  obtain ⟨hS1, -, hS3⟩ := repDirectSum_facts D hψ'c hψ'₁ Γ
+    (fun g : Γ ↦ induce W F L (characterRep C (twistChar L (g : E ≃ₐ[F] E) ξ χ)))
+    fun g ↦ hW _ (hθs ξ hξs g)
+  obtain ⟨hS1', -, hS3'⟩ := repDirectSum_facts D hψ'c hψ'₁ Γ
+    (fun g : Γ ↦ induce W F L (characterRep C (twistChar L (g : E ≃ₐ[F] E) ξ' χ)))
+    fun g ↦ hW _ (hθs ξ' hξ's g)
+  rw [D.iso (hR.tensor hτ) ⟨eR⟩ s _ hψ'c hψ'₁, D.iso (hR'.tensor hτ) ⟨eR'⟩ s _ hψ'c hψ'₁,
+    D.iso (isWeilRep_of_iso I.symm hS1) ⟨I⟩ s _ hψ'c hψ'₁,
+    D.iso (isWeilRep_of_iso I'.symm hS1') ⟨I'⟩ s _ hψ'c hψ'₁, hS3 s, hS3' s]
+  exact prod_epsilon_induce_eq_of_prod_tateEpsilon_eq D hψ'c hψ'₁ hψL
+    (fun g : Γ ↦ twistChar L (g : E ≃ₐ[F] E) ξ χ) (fun g : Γ ↦ twistChar L (g : E ≃ₐ[F] E) ξ' χ)
+    (fun g ↦ hθs ξ hξs g) (fun g ↦ hθs ξ' hξ's g) (fun g ↦ hcond g g.property)
+    ((Finset.prod_coe_sort Γ _).trans (hprod.trans (Finset.prod_coe_sort Γ _).symm)) s
+
+/-- Proposition 4.2(ii) for irreducible twists: `R_b` and `R_{-b}` have the same local constants
+against every irreducible `τ` of depth zero. By Lemma 2.4(ii) `τ ≅ Ind_{K/F} χ` with `K/F`
+unramified and `a(χ) ≤ 1`; Lemma 2.8 and `tateEpsilon_xib_eq_xib_neg`, applied to each conjugate
+`ξ_b^g`, compare the summands. -/
+theorem twistEquivalent_depthTwoMember_irreducible (D : DeligneLanglands W C) (hψ : HasLevel ψ 1)
+    (h : IsKummerSetup n ϖ t) (hn : 3 ≤ n) (hodd : Odd n) (b : 𝓀[F]) :
+    TwistEquivalent D ψ (depthTwoMember C hψ h hn hodd b) (depthTwoMember C hψ h hn hodd (-b))
+      {τ | IsIrreducible τ ∧ repDepth τ = 0} := by
+  rintro τ ⟨hτ, hτ0⟩ s
+  obtain ⟨η, hη, he⟩ := depthTwoMember_isXib C hψ h hn hodd b
+  obtain ⟨η', hη', he'⟩ := depthTwoMember_isXib C hψ h hn hodd (-b)
+  rw [he, he']
+  have hηs : IsSmooth η :=
+    isSmooth_of_conductorExponent_pos (by rw [(hη.conductorExponent_base h hn).1]; omega)
+  have hη's : IsSmooth η' :=
+    isSmooth_of_conductorExponent_pos (by rw [(hη'.conductorExponent_base h hn).1]; omega)
+  obtain ⟨K, _, _, _, _, χ, -, hKe, hχ, hχa, ⟨e⟩⟩ := tame_probe_of_repDepth_eq_zero C hτ hτ0
+  have hKt : IsTame F K := by
+    rw [IsTame, hKe]
+    intro hd
+    exact CharP.ringChar_ne_one (Nat.dvd_one.1 hd)
+  refine epsilon_tensor_eq_of_induce D h hψ hηs hη's hKt hχ ?_ hτ.1 e s
+  intro L _ _ _ _ _ _ _ _ _ _ _ hL Γ _
+  have hterm (g : E ≃ₐ[F] E) := tateEpsilon_xib_eq_xib_neg (h.map g.symm) hn hodd hKe hL
+    (hη.galConj g) (hη'.galConj g) hχ hχa
+  exact ⟨fun g _ ↦ (hterm g).2.1.trans (hterm g).1.symm,
+    Finset.prod_congr rfl fun g _ ↦ (hterm g).2.2.symm⟩
+
 /-- Proposition 4.2(i) and (ii). The character inputs are `IsXib.conductorExponent_base`,
 `IsXib.apply_algebraMap` and `tateEpsilon_xib_eq_xib_neg`. Part (ii) uses short exact sequence
 multiplicativity to include all depth-zero twists. -/
@@ -354,7 +466,63 @@ theorem proposition_4_2 (D : DeligneLanglands W C) (_A : ArtinConductor W C) (h�
       repDepth (R b) = 2 / (n : ℝ) ∧ IsTwistMinimal C (R b) ∧
       (∀ b' : 𝓀[F], repDet (R b) = repDet (R b') ∧ (Nonempty (R b ≅ R b') ↔ b = b')) ∧
       TwistEquivalent D ψ (R b) (R (-b)) {τ | IsWeilRep τ ∧ repDepth τ = 0} := by
-  sorry
+  intro R
+  have : IsGalois F E := h.isGalois
+  obtain ⟨hψc, hψ₁⟩ := exists_hasLevel_iff.1 ⟨1, hψ⟩
+  have key (b : 𝓀[F]) : ∃ η : Eˣ →* ℂˣ, IsXib (residueChar ψ hψ) n b t η ∧
+      R b = induce W F E (characterRep C η) ∧ IsSmooth η ∧ conductorExponent η = 3 ∧
+      IsLeadingElement (traceLift E ψ) η (leadElt t 2 : E) := by
+    obtain ⟨η, hη, he⟩ := depthTwoMember_isXib C hψ h hn hodd b
+    obtain ⟨hc, hl⟩ := hη.conductorExponent_base h hn
+    exact ⟨η, hη, he, isSmooth_of_conductorExponent_pos (by omega), hc, hl⟩
+  have hirr (b : 𝓀[F]) : IsIrreducible (R b) := by
+    obtain ⟨η, -, he, hηs, hc, hl⟩ := key b
+    rw [he]
+    exact isIrreducible_induce_of_comp_ne C hηs fun σ hσ heq ↦
+      hσ (galConj_eq_one_of_leading_two hψ h hodd hc hl hl σ heq)
+  have hn0 : (0 : ℝ) < n := by positivity
+  have hdep : repDepth (R b) = 2 / (n : ℝ) := by
+    obtain ⟨η, -, he, hηs, hc, -⟩ := key b
+    rw [he, repDepth_induce_of_isTame h.isTame, repDepth_characterRep hηs, h.ramificationIdx_eq,
+      depth, hc]
+    norm_num
+  refine ⟨hirr b, ?_, artinConductor_depthTwoMember C _A hψ h hn hodd b, hdep, ?_, fun b' ↦ ?_, ?_⟩
+  · obtain ⟨η, -, he, hηs, -⟩ := key b
+    have := (isWeilRep_characterRep (C := C) hηs).1
+    rw [he, repDim_induce, repDim_characterRep, h.finrank_eq, mul_one]
+  · -- twist-minimality: the depth `2/n` is not an integer
+    intro χ hχ
+    have : Nontrivial (R b).V := (hirr b).2.1
+    have : Nontrivial (characterRep C χ).V := show Nontrivial (ULift.{u} ℂ) from inferInstance
+    rw [repDepth_tensor_of_ne (hirr b).1 (isWeilRep_characterRep hχ), repDepth_characterRep hχ]
+    · exact le_max_left _ _
+    rw [hdep, repDepth_characterRep hχ]
+    intro heq
+    have hpos : (0 : ℝ) < 2 / n := by positivity
+    have hlt : (2 : ℝ) / n < 1 := by
+      rw [div_lt_one hn0]
+      exact_mod_cast (by omega : 2 < n)
+    have h1 : (0 : ℤ) < (depth χ : ℤ) := by exact_mod_cast heq ▸ hpos
+    have h2 : (depth χ : ℤ) < 1 := by exact_mod_cast heq ▸ hlt
+    omega
+  · obtain ⟨η, hη, he, -, -, hl⟩ := key b
+    obtain ⟨η', hη', he', -, hc', hl'⟩ := key b'
+    refine ⟨?_, ⟨fun ⟨I⟩ ↦ ?_, fun hbb ↦ hbb ▸ ⟨Iso.refl _⟩⟩⟩
+    · rw [he, he']
+      exact repDet_induce_characterRep_eq C fun x ↦
+        (hη.apply_algebraMap h hn x).trans (hη'.apply_algebraMap h hn x).symm
+    · by_contra hne
+      rw [he, he'] at I
+      refine not_iso_induce_of_ne_comp C (fun σ heq ↦ hne ?_) ⟨I⟩
+      have hσ := galConj_eq_one_of_leading_two hψ h hodd hc' hl hl' σ heq.symm
+      subst hσ
+      have hgid : galConj (1 : E ≃ₐ[F] E) η = η :=
+        MonoidHom.ext fun x ↦ congrArg η (Units.ext rfl)
+      have hηη : η' = η := heq.trans hgid
+      rw [hηη] at hη'
+      exact hη.eq_of_isXib h (residueChar_ne_one ψ hψ) hη'
+  · exact twistEquivalent_of_irreducible_depth_zero D hψc hψ₁ (hirr b).1 (hirr (-b)).1
+      (twistEquivalent_depthTwoMember_irreducible D hψ h hn hodd b)
 
 omit [ValuativeExtension F E] [FiniteDimensional F E] [Algebra.IsSeparable F E] in
 /-- Proposition 4.3, existence of the twisting data: `K = F(ϖ_K)` with `ϖ_K ^ k = vϖ` exists as a
@@ -1098,29 +1266,6 @@ theorem theorem_c (D : DeligneLanglands W C) (_A : ArtinConductor W C)
     push_cast at h4
     linarith
 
-/-- Products of local constants of inductions from characters with equal conductors agree when
-the products of their Tate constants agree. -/
-theorem prod_epsilon_induce_eq_of_prod_tateEpsilon_eq (D : DeligneLanglands W C)
-    {F' L' : LocalField.{u}} [Algebra F' L'] [FiniteDimensional F' L'] [Algebra.IsSeparable F' L']
-    {ψ' : AddChar F' ℂ} (hψc : Continuous ψ') (hψ₁ : ψ' ≠ 1)
-    (hψL : HasLevel (traceLift L' ψ') 1) {ι : Type*} [Fintype ι] (θ θ' : ι → L'ˣ →* ℂˣ)
-    (hθ : ∀ i, IsSmooth (θ i)) (hθ' : ∀ i, IsSmooth (θ' i))
-    (hc : ∀ i, conductorExponent (θ' i) = conductorExponent (θ i))
-    (hprod : ∏ i, tateEpsilon (θ' i) (traceLift L' ψ') = ∏ i, tateEpsilon (θ i) (traceLift L' ψ'))
-    (s : ℂ) :
-    ∏ i, D.epsilon (induce W F' L' (characterRep C (θ i))) s ψ' =
-      ∏ i, D.epsilon (induce W F' L' (characterRep C (θ' i))) s ψ' := by
-  have hratio : ∏ i, ((D.epsilon (induce W F' L' (characterRep C (θ' i))) s ψ' /
-      D.epsilon (induce W F' L' (characterRep C (θ i))) s ψ' : ℂˣ) : ℂ) = 1 := by
-    rw [Finset.prod_congr rfl fun i _ ↦ epsilon_induce_characterRep_div_eq D (hθ i) (hθ' i) hψc
-      hψ₁ hψL (hc i) s, Finset.prod_div_distrib, hprod]
-    exact div_self (Finset.prod_ne_zero_iff.2 fun i _ ↦ tateEpsilon_ne_zero (hθ i) hψL)
-  have hu : (∏ i, D.epsilon (induce W F' L' (characterRep C (θ' i))) s ψ') /
-      (∏ i, D.epsilon (induce W F' L' (characterRep C (θ i))) s ψ') = 1 := by
-    rw [← Finset.prod_div_distrib]
-    exact Units.ext (by rw [Units.coe_prod, hratio, Units.val_one])
-  exact (div_eq_one.1 hu).symm
-
 /-- Theorem A(iii), for a level-one additive character: if the twisted characters attached to
 every tame `K/F` of degree at most `n - 2` and every compositum have the same conductors and the
 same product of Tate constants, then `Ind ξ` and `Ind ξ'` have the same local constants against
@@ -1146,51 +1291,15 @@ theorem epsilon_tensor_eq_of_tame_twists (D : DeligneLanglands W C) [Algebra F E
     (hτdep : repDepth τ < M) (s : ℂ) :
     D.epsilon (induce W F E (characterRep C ξ) ⊗ τ) s ψ' =
       D.epsilon (induce W F E (characterRep C ξ') ⊗ τ) s ψ' := by
-  classical
-  have : IsGalois F E := hK.isGalois
-  obtain ⟨hψ'c, hψ'₁⟩ := exists_hasLevel_iff.1 ⟨1, hψ'⟩
-  have hR := isWeilRep_induce (F := F) (K := E) C (isWeilRep_characterRep (C := C) hξs)
-  have hR' := isWeilRep_induce (F := F) (K := E) C (isWeilRep_characterRep (C := C) hξ's)
   obtain ⟨K, _, _, _, _, χ, hdeg, hKt, hχ, ⟨e⟩⟩ := tame_probe C hτ (by omega)
-  obtain ⟨L, _, _, _, _, _, _, _, _, _, _, _, _, hL⟩ := exists_compositum (F := F) E K
-  have : Algebra.IsSeparable E L := Algebra.isSeparable_tower_top_of_isSeparable F E L
-  have : Algebra.IsSeparable K L := Algebra.isSeparable_tower_top_of_isSeparable F K L
-  obtain ⟨S, hS, -⟩ := ((interField F E K L).fixingSubgroup).exists_isComplement_left 1
-  set Γ : Finset (E ≃ₐ[F] E) := (Set.toFinite S).toFinset
-  have hΓ : IsMackeyTransversal F E K L Γ := by
-    unfold IsMackeyTransversal
-    rwa [Set.Finite.coe_toFinset]
   have hd : (depth χ : ℚ) / ramificationIdx F K < M := by
     rw [repDepth_eq_of_iso e, repDepth_induce_of_isTame hKt, repDepth_characterRep hχ] at hτdep
     have h2 : (((depth χ : ℚ) / ramificationIdx F K : ℚ) : ℝ) < ((M : ℚ) : ℝ) := by
       push_cast
       exact hτdep
     exact_mod_cast h2
-  obtain ⟨hcond, hprod⟩ := hiii K L hKt (hdeg ▸ hτdim) hL χ hχ hd Γ hΓ
-  have hFL : IsTame F L := IsTame.of_sup_eq_top hK.isTame hKt hL
-  have hψL : HasLevel (traceLift L ψ') 1 := by simpa using hFL.hasLevel_traceLift hψ'
-  have hθs (θ : Eˣ →* ℂˣ) (hθ : IsSmooth θ) (g : E ≃ₐ[F] E) :
-      IsSmooth (twistChar L g θ χ) :=
-    ((isSmooth_galConj g hθ).normPullback L).mul (hχ.normPullback L)
-  have hW (θ₀ : Lˣ →* ℂˣ) (h₀ : IsSmooth θ₀) : IsWeilRep (induce W F L (characterRep C θ₀)) :=
-    isWeilRep_induce C (isWeilRep_characterRep h₀)
-  obtain ⟨eR⟩ := nonempty_tensor_iso (induce W F E (characterRep C ξ)) e
-  obtain ⟨eR'⟩ := nonempty_tensor_iso (induce W F E (characterRep C ξ')) e
-  obtain ⟨I⟩ := induce_tensor_induce_iso C hK.mul_comm hL hΓ ξ χ
-  obtain ⟨I'⟩ := induce_tensor_induce_iso C hK.mul_comm hL hΓ ξ' χ
-  obtain ⟨hS1, -, hS3⟩ := repDirectSum_facts D hψ'c hψ'₁ Γ
-    (fun g : Γ ↦ induce W F L (characterRep C (twistChar L (g : E ≃ₐ[F] E) ξ χ)))
-    fun g ↦ hW _ (hθs ξ hξs g)
-  obtain ⟨hS1', -, hS3'⟩ := repDirectSum_facts D hψ'c hψ'₁ Γ
-    (fun g : Γ ↦ induce W F L (characterRep C (twistChar L (g : E ≃ₐ[F] E) ξ' χ)))
-    fun g ↦ hW _ (hθs ξ' hξ's g)
-  rw [D.iso (hR.tensor hτ.1) ⟨eR⟩ s _ hψ'c hψ'₁, D.iso (hR'.tensor hτ.1) ⟨eR'⟩ s _ hψ'c hψ'₁,
-    D.iso (isWeilRep_of_iso I.symm hS1) ⟨I⟩ s _ hψ'c hψ'₁,
-    D.iso (isWeilRep_of_iso I'.symm hS1') ⟨I'⟩ s _ hψ'c hψ'₁, hS3 s, hS3' s]
-  exact prod_epsilon_induce_eq_of_prod_tateEpsilon_eq D hψ'c hψ'₁ hψL
-    (fun g : Γ ↦ twistChar L (g : E ≃ₐ[F] E) ξ χ) (fun g : Γ ↦ twistChar L (g : E ≃ₐ[F] E) ξ' χ)
-    (fun g ↦ hθs ξ hξs g) (fun g ↦ hθs ξ' hξ's g) (fun g ↦ hcond g.1 g.2)
-    ((Finset.prod_coe_sort Γ _).trans (hprod.trans (Finset.prod_coe_sort Γ _).symm)) s
+  exact epsilon_tensor_eq_of_induce D hK hψ' hξs hξ's hKt hχ
+    (fun L _ _ _ _ _ _ _ _ _ _ _ hL Γ hΓ ↦ hiii K L hKt (hdeg ▸ hτdim) hL χ hχ hd Γ hΓ) hτ.1 e s
 
 /-- Theorem A (§1.3) for any nontrivial continuous additive character, including the case
 `(n, M) = (3, 1)`. The character forms are `exists_pair_of_three_le`,

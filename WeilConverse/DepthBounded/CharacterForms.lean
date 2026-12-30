@@ -549,7 +549,7 @@ theorem IsConstruction.tateEpsilon_div_of_depth_eq (h : IsConstruction ψ hψ n 
 omit [ValuativeRel E] [TopologicalSpace E] [IsNonarchimedeanLocalField E]
   [ValuativeExtension F E] [FiniteDimensional F E] in
 /-- A Kummer generator and its conjugate give Kummer presentations of the same extension. -/
-private theorem IsKummerSetup.map (h : IsKummerSetup n ϖ t) (g : E ≃ₐ[F] E) :
+theorem IsKummerSetup.map (h : IsKummerSetup n ϖ t) (g : E ≃ₐ[F] E) :
     IsKummerSetup n ϖ (Units.map (g : E →* E) t) := by
   refine ⟨h.two_le, h.lt_ringChar, h.exists_isPrimitiveRoot, h.normalizedValuation_eq_one, ?_, ?_⟩
   · change g (t : E) ^ n = algebraMap F E ϖ
@@ -560,7 +560,7 @@ private theorem IsKummerSetup.map (h : IsKummerSetup n ϖ t) (g : E ≃ₐ[F] E)
     exact top_unique (fun x _ ↦ ⟨g.symm x, g.apply_symm_apply x⟩)
 
 /-- Conjugating the character carries its digit formula to the corresponding conjugate generator. -/
-private theorem IsXib.galConj {lam : AddChar 𝓀[F] ℂ} {b : 𝓀[F]} {η : Eˣ →* ℂˣ}
+theorem IsXib.galConj {lam : AddChar 𝓀[F] ℂ} {b : 𝓀[F]} {η : Eˣ →* ℂˣ}
     (hη : IsXib lam n b t η) (g : E ≃ₐ[F] E) :
     IsXib lam n b (Units.map (g.symm : E →* E) t) (galConj g η) := by
   refine ⟨?_, fun ζ ↦ ?_, fun x y z hz u hu ↦ ?_⟩
@@ -578,6 +578,89 @@ private theorem IsXib.galConj {lam : AddChar 𝓀[F] ℂ} {b : 𝓀[F]} {η : E�
         change g (1 + algebraMap F E x * g.symm (t : E) +
           algebraMap F E y * g.symm (t : E)^2 + z) = _
         simp)
+
+/-- If `σ c / c ∈ U_E^1` for `c = t^{-2}` and `n` is odd, then `σ = 1`: the quotient is `ζ^{-2}` for
+an `n`-th root of unity `ζ`, and `ζ^2 ≠ 1` for `ζ ≠ 1` because `n` is odd. -/
+theorem IsKummerSetup.eq_one_of_leadElt_two (h : IsKummerSetup n ϖ t) (hodd : Odd n)
+    (σ : E ≃ₐ[F] E)
+    (hσ : (leadElt t 2)⁻¹ * Units.map (σ : E →* E) (leadElt t 2) ∈ 𝒰[E] 1) : σ = 1 := by
+  set w := (leadElt t 2)⁻¹ * Units.map (σ : E →* E) (leadElt t 2) with hwdef
+  have ht0 : (t : E) ≠ 0 := t.ne_zero
+  have hbn : (σ (t : E)) ^ n = (t : E) ^ n := by
+    rw [← map_pow, h.pow_eq, AlgEquiv.commutes]
+  have hwe : (w : E) = ((t : E) ^ 2) * ((σ (t : E)) ^ 2)⁻¹ := by
+    rw [hwdef, Units.val_mul, Units.val_inv_eq_inv_val, leadElt_coe]
+    simp [leadElt_coe, map_inv₀, map_pow]
+  have hwn : w ^ n = 1 := by
+    apply Units.ext
+    rw [Units.val_pow_eq_pow_val, hwe, Units.val_one, mul_pow, inv_pow, ← pow_mul, ← pow_mul,
+      mul_comm 2 n, pow_mul, pow_mul, hbn]
+    field_simp
+  have hw1 : w = 1 := h.eq_one_of_pow_eq_one hσ hwn
+  have hab : (t : E) ^ 2 = (σ (t : E)) ^ 2 := by
+    have := congrArg (fun u : Eˣ => (u : E)) hw1
+    simp only [hwe, Units.val_one] at this
+    field_simp at this
+    exact this
+  obtain ⟨k, hk⟩ := hodd
+  have hz : σ (t : E) = (t : E) := by
+    have h1 := hbn
+    rw [hk, pow_succ, pow_succ, pow_mul, pow_mul, ← hab] at h1
+    exact mul_left_cancel₀ (pow_ne_zero _ (pow_ne_zero _ ht0)) h1
+  have hA : Algebra.adjoin F {(t : E)} = ⊤ := by
+    rw [← IntermediateField.adjoin_simple_toSubalgebra_of_isAlgebraic
+      (Algebra.IsAlgebraic.isAlgebraic _), h.adjoin_eq_top]
+    rfl
+  refine AlgEquiv.ext fun x ↦ ?_
+  have := AlgHom.ext_of_adjoin_eq_top hA (φ₁ := (σ : E →ₐ[F] E)) (φ₂ := AlgHom.id F E)
+    (by simpa using hz)
+  exact DFunLike.congr_fun this x
+
+/-- For odd `n`, the leading element `t^{-2}` distinguishes the conjugates of a character of
+conductor exponent `3` (Proposition 4.2(i)): if `η^g = η'` and both have leading element `t^{-2}`,
+then `g = 1`. -/
+theorem galConj_eq_one_of_leading_two (hψ : HasLevel ψ 1) (h : IsKummerSetup n ϖ t)
+    (hodd : Odd n) {η η' : Eˣ →* ℂˣ} (ha : conductorExponent η' = 3)
+    (hl : IsLeadingElement (traceLift E ψ) η (leadElt t 2 : E))
+    (hl' : IsLeadingElement (traceLift E ψ) η' (leadElt t 2 : E))
+    (g : E ≃ₐ[F] E) (hg : galConj g η = η') : g = 1 := by
+  have hl'' := isLeadingElement_galConj hl g
+  rw [hg] at hl''
+  have hm := (IsLeadingElement.isLeadingElement_iff (h.hasLevel_traceLift hψ)
+    (by omega : 2 ≤ conductorExponent η') hl'
+    (Units.map (g.symm : E →* E) (leadElt t 2))).1 hl''
+  have hmem : (leadElt t 2)⁻¹ * Units.map (g.symm : E →* E) (leadElt t 2) ∈ 𝒰[E] 1 :=
+    unitFiltration_antitone _ (by simp [ha]) hm
+  have hg' := h.eq_one_of_leadElt_two hodd g.symm hmem
+  exact AlgEquiv.ext fun x ↦ by
+    have hx := DFunLike.congr_fun hg' (g x)
+    simpa using hx.symm
+
+/-- The characters `ξ_b` are pairwise distinct: if `ξ_b = ξ_{b'}` then `b = b'`, because `λ` is
+non-trivial. -/
+theorem IsXib.eq_of_isXib (h : IsKummerSetup n ϖ t) {lam : AddChar 𝓀[F] ℂ} (hlam : lam ≠ 1)
+    {b b' : 𝓀[F]} {η : Eˣ →* ℂˣ} (hη : IsXib lam n b t η) (hη' : IsXib lam n b' t η) :
+    b = b' := by
+  by_contra hne
+  obtain ⟨a, ha⟩ := AddChar.ne_one_iff.mp hlam
+  have hd : b - b' ≠ 0 := sub_ne_zero.2 hne
+  obtain ⟨x, hx⟩ := IsLocalRing.residue_surjective (R := 𝒪[F]) (a / (b - b'))
+  obtain ⟨u, hu, -⟩ := h.exists_unit_one_add x
+  have hu' : (u : E) = 1 + algebraMap F E x * t + algebraMap F E ((0 : 𝒪[F]) : F) * (t : E) ^ 2
+      + 0 := by simp [hu]
+  have e1 := hη.map_one_add x 0 0 (AddSubgroup.zero_mem _) u hu'
+  have e2 := hη'.map_one_add x 0 0 (AddSubgroup.zero_mem _) u hu'
+  rw [e1] at e2
+  have hphi : phi n b (IsLocalRing.residue 𝒪[F] x) (IsLocalRing.residue 𝒪[F] 0) =
+      a + phi n b' (IsLocalRing.residue 𝒪[F] x) (IsLocalRing.residue 𝒪[F] 0) := by
+    rw [hx]
+    unfold phi
+    field_simp
+    ring
+  rw [hphi, AddChar.map_add_eq_mul] at e2
+  have h0 : lam (phi n b' (IsLocalRing.residue 𝒪[F] x) (IsLocalRing.residue 𝒪[F] 0)) ≠ 0 :=
+    (lam.val_isUnit _).ne_zero
+  exact ha (mul_eq_right₀ h0 |>.1 e2)
 
 omit [ValuativeExtension F E] [FiniteDimensional F E] in
 /-- A twist of any positive integral depth with the leading element from the chosen uniformizer. -/

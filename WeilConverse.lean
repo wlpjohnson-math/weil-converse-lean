@@ -6,6 +6,7 @@ import WeilConverse.Shared.DirectSum
 import WeilConverse.Shared.Clifford
 import WeilConverse.Shared.TameProbes
 import WeilConverse.Shared.Compositum
+import WeilConverse.Shared.Composition
 import WeilConverse.DimTwo.Basic
 import WeilConverse.DimThree.Basic
 import WeilConverse.OddPrime.Basic

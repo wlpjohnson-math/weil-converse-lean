@@ -951,13 +951,13 @@ end Compositum
 
 /-! ## Axiom guards -/
 
--- /-- info: 'WeilConverse.DepthBounded.unitFiltration_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms unitFiltration_eq
+/-- info: 'WeilConverse.DepthBounded.unitFiltration_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms WeilConverse.DepthBounded.unitFiltration_eq
 
--- /-- info: 'WeilConverse.DepthBounded.residueChar_residue' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms residueChar_residue
+/-- info: 'WeilConverse.DepthBounded.residueChar_residue' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms WeilConverse.DepthBounded.residueChar_residue
 
 /-- info: 'WeilConverse.DepthBounded.residueChar_ne_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -2467,9 +2467,9 @@ info: 'WeilConverse.Shared.differentExponent_eq_ramificationIdx_sub_one' depends
 #guard_msgs in
 #print axioms WeilConverse.DepthBounded.theorem_a
 
--- /-- info: 'WeilConverse.DepthBounded.corollary_b' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms WeilConverse.DepthBounded.corollary_b
+/-- info: 'WeilConverse.DepthBounded.corollary_b' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms WeilConverse.DepthBounded.corollary_b
 
 /-- info: 'WeilConverse.DepthBounded.theorem_c' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -2483,25 +2483,25 @@ info: 'WeilConverse.Shared.differentExponent_eq_ramificationIdx_sub_one' depends
 #guard_msgs in
 #print axioms WeilConverse.DepthBounded.proposition_3_4
 
--- /-- info: 'WeilConverse.DepthBounded.proposition_4_2' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms WeilConverse.DepthBounded.proposition_4_2
+/-- info: 'WeilConverse.DepthBounded.proposition_4_2' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms WeilConverse.DepthBounded.proposition_4_2
 
 /-- info: 'WeilConverse.DepthBounded.proposition_4_3' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms WeilConverse.DepthBounded.proposition_4_3
 
--- /-- info: 'WeilConverse.DepthBounded.corollary_4_4' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms WeilConverse.DepthBounded.corollary_4_4
+/-- info: 'WeilConverse.DepthBounded.corollary_4_4' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms WeilConverse.DepthBounded.corollary_4_4
 
--- /-- info: 'WeilConverse.DepthBounded.theorem_d' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms WeilConverse.DepthBounded.theorem_d
+/-- info: 'WeilConverse.DepthBounded.theorem_d' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms WeilConverse.DepthBounded.theorem_d
 
--- /-- info: 'WeilConverse.DepthBounded.corollary_5_1_depth_two' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms WeilConverse.DepthBounded.corollary_5_1_depth_two
+/-- info: 'WeilConverse.DepthBounded.corollary_5_1_depth_two' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms WeilConverse.DepthBounded.corollary_5_1_depth_two
 
 /-- info: 'WeilConverse.DepthBounded.corollary_5_1_rank' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
