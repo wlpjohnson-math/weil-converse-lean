@@ -65,24 +65,25 @@ draft. Lean names are in `WeilConverse.DepthBounded` unless a different namespac
 | §1.2, twist equivalence and `LSₙ(F)` | | Formalized | `WeilConverse.Shared.TwistEquivalent`, `WeilConverse.Shared.DepthConverse`, `WeilConverse.Shared.LS` |
 | Theorem A(ii), definition of twist-minimality | `thmRank` | Formalized | `WeilConverse.Shared.IsTwistMinimal` |
 | Theorem A | `thmRank` | Statement only | `theorem_a` for any nontrivial continuous `ψ` as in §1.2 |
-| Corollary B | `corMult` | Statement only | `corollary_b` for any nontrivial continuous `ψ` as in §1.2 |
+| Corollary B | `corMult` | Partial | `corollary_b` for any nontrivial continuous `ψ` as in §1.2, derived from the statements `theorem_a`, `proposition_4_2` and `corollary_4_4` |
 | Theorem C(i)–(ii) | `thmSharp` | Statement only | `theorem_c` for any nontrivial continuous `ψ` as in §1.2 |
-| Theorem D | `thmSep` | Statement only | `theorem_d` |
-| Proposition 2.10, first assertion | `prop:llc` | Statement only | `ls_iff_of_additive_character` |
+| Theorem D | `thmSep` | Partial | `theorem_d`; its second and third assertions are derived from the statements `proposition_4_3` and `corollary_4_4` |
+| Proposition 2.10, first assertion | `prop:llc` | Formalized relative to the packages | `ls_iff_of_additive_character` uses `DeligneLanglands.additiveShift` through `twistEquivalent_mulShift_iff` |
 | Construction 3.1(c), the induced pair | `con:B` | Formalized | The `let`-bound `R` and `R'` in `lemma_3_2` use `WeilConverse.Shared.induce` applied to `WeilConverse.Shared.characterRep` of `ξ` and `ξ * μ` from `IsConstruction` |
-| Lemma 3.2(i)–(v) | `lem:Bbasic` | Statement only | `lemma_3_2` |
+| Lemma 3.2(i)–(v) | `lem:Bbasic` | Partial | `lemma_3_2` is a statement; the conductor formula is formalized relative to the packages as `IsConstruction.artinConductor_induce` |
 | Proposition 3.4(i)–(iii) | `prop:bookkeeping` | Statement only | `proposition_3_4` |
 | §4, the family `R_b` | `ss:C` | Formalized | `depthTwoMember` |
-| Proposition 4.2(i)–(ii) | `prop:Cbasic` | Statement only | `proposition_4_2` |
-| Proposition 4.3(i)–(iii) | `prop:sepC` | Statement only | `proposition_4_3` includes the existence of twisting data for every pair of units |
+| Proposition 4.2(i)–(ii) | `prop:Cbasic` | Partial | `proposition_4_2` is a statement; the conductor `a(R_b) = n + 2` is formalized relative to the packages as `artinConductor_depthTwoMember` |
+| Proposition 4.3(i)–(iii) | `prop:sepC` | Partial | `proposition_4_3` includes the existence of twisting data for every pair of units; the two assertions of (iii) on the residue quotients are formalized as `sepQuotient_separates` |
 | Corollary 4.4 | `cor:sepC` | Statement only | `corollary_4_4` |
-| Corollary 5.1(i)–(ii), including the final consequences | `cor:sharpD` | Statement only | `corollary_5_1_rank`, `corollary_5_1_depth_two` |
+| Corollary 5.1(i), including the final consequences | `cor:sharpD` | Formalized relative to the packages | `corollary_5_1_rank`, for any pair with the depth, agreement and separation clauses of `theorem_a`; the separating twist is `characterRep` of a smooth character (`isIrreducible_characterRep`, `repDepth_characterRep`) |
+| Corollary 5.1(ii), including the final consequences | `cor:sharpD` | Partial | `corollary_5_1_depth_two`, derived from the statements `proposition_4_2` and `corollary_4_4` |
 
 #### Preliminaries
 
 | Paper | Label | Status | Lean |
 |---|---|---|---|
-| Proof of Lemma 2.1, different exponent of a tame extension | `lem:tracenorm` | Statement only | `WeilConverse.Shared.differentExponent_eq_ramificationIdx_sub_one` |
+| Proof of Lemma 2.1, different exponent of a tame extension | `lem:tracenorm` | Formalized | `WeilConverse.Shared.differentExponent_eq_ramificationIdx_sub_one` |
 | Lemma 2.1, trace of fractional ideals | `lem:tracenorm` | Formalized | `LocalConstants.IsTame.map_trace_primeZPow` |
 | Lemma 2.1, norm bounds | `lem:tracenorm`, `eq:tracenorm` | Formalized, more general | `LocalConstants.exists_norm_one_add_eq`, `LocalConstants.map_norm_unitFiltration_le` also apply to finite wild extensions |
 | Weil group and upper filtration (§2.2) | `ss:depth` | Assumed | `WeilConverse.Shared.WeilGroupData` |
@@ -111,7 +112,7 @@ draft. Lean names are in `WeilConverse.DepthBounded` unless a different namespac
 | Determinants of induced characters | `lem:det` | Not formalized | The character forms state agreement on the base field's multiplicative group |
 | Mackey decomposition | `lem:mackey` | Partial | `interField`, `IsMackeyTransversal` and `twistChar` give the data of the decomposition |
 | Lemma 2.9, vanishing of the lower-rank tensor-product L-factor | `lem:Lfactor` | Not formalized | Used only for the translation to the automorphic side |
-| Proof of Proposition 2.10, additive self-duality | `prop:llc` | Statement only | `WeilConverse.Shared.existsUnique_eq_mulShift_of_continuous` records the unique rescaling |
+| Proof of Proposition 2.10, additive self-duality | `prop:llc` | Formalized | `WeilConverse.Shared.existsUnique_eq_mulShift_of_continuous` records the unique rescaling |
 | Proposition 2.10, second assertion | `prop:llc` | Not formalized | The local Langlands dictionary belongs to the translation repository |
 
 The finite core uses abstract valuations, finite fields and arithmetic. The character forms use

@@ -1999,15 +1999,449 @@ theorem spec_corollary_5_1_rank (D : DeligneLanglands W C) {n M : ℕ} (hn : 3 �
       repDepth τ ≤ (⌈repDepth R⌉ : ℝ)} :=
   corollary_5_1_rank D hn hM hd hagree hsep hc
 
+/-! ### Elaborated signatures
+
+Each approved statement of the representation layer is pinned by `#check @<name>`, which prints
+its elaborated signature, including every section variable Lean kept. -/
+
+/--
+info: @existsUnique_eq_mulShift_of_continuous : ∀ {F : Type u_1} [inst : Field F] [inst_1 : ValuativeRel F]
+  [inst_2 : TopologicalSpace F] [IsNonarchimedeanLocalField F] {ψ ψ' : AddChar F ℂ},
+  Continuous ⇑ψ → ψ ≠ 1 → Continuous ⇑ψ' → ψ' ≠ 1 → ∃! β, ψ' = ψ.mulShift ↑β
+-/
+#guard_msgs in
+#check @WeilConverse.Shared.existsUnique_eq_mulShift_of_continuous
+
+/--
+info: @differentExponent_eq_ramificationIdx_sub_one : ∀ {F K : LocalField} [inst : Algebra F.carrier K.carrier]
+  [inst_1 : ValuativeExtension F.carrier K.carrier] [FiniteDimensional F.carrier K.carrier]
+  [Algebra.IsSeparable F.carrier K.carrier],
+  IsTame F.carrier K.carrier → differentExponent F K = ramificationIdx F.carrier K.carrier - 1
+-/
+#guard_msgs in
+#check @WeilConverse.Shared.differentExponent_eq_ramificationIdx_sub_one
+
+/--
+info: @ArtinConductor.additivity : ∀ {W : WeilGroupData} {F : LocalField} (ρ σ : WeilRep W F),
+  IsWeilRep ρ → IsWeilRep σ → artinConductor (repSum ρ σ) = artinConductor ρ + artinConductor σ
+-/
+#guard_msgs in
+#check @WeilConverse.Shared.ArtinConductor.additivity
+
+/--
+info: @ArtinConductor.character : ∀ {W : WeilGroupData} {F : LocalField} {geometric : Bool} (C : Reciprocity W geometric)
+  (χ : F.carrierˣ →* ℂˣ), IsSmooth χ → artinConductor (characterRep C χ) = ↑(conductorExponent χ)
+-/
+#guard_msgs in
+#check @WeilConverse.Shared.ArtinConductor.character
+
+/--
+info: @DeligneLanglands.iso : ∀ {W : WeilGroupData} {F : LocalField} {geometric : Bool} {C : Reciprocity W geometric}
+  (D : DeligneLanglands W C) {ρ σ : WeilRep W F},
+  IsWeilRep ρ →
+    Nonempty (ρ ≅ σ) → ∀ (s : ℂ) (ψ : AddChar F.carrier ℂ), Continuous ⇑ψ → ψ ≠ 1 → D.epsilon ρ s ψ = D.epsilon σ s ψ
+-/
+#guard_msgs in
+#check @WeilConverse.Shared.DeligneLanglands.iso
+
+/--
+info: @DeligneLanglands.additivity : ∀ {W : WeilGroupData} {F : LocalField} {geometric : Bool} {C : Reciprocity W geometric}
+  (D : DeligneLanglands W C) (ρ σ : WeilRep W F),
+  IsWeilRep ρ →
+    IsWeilRep σ →
+      ∀ (s : ℂ) (ψ : AddChar F.carrier ℂ),
+        Continuous ⇑ψ → ψ ≠ 1 → D.epsilon (repSum ρ σ) s ψ = D.epsilon ρ s ψ * D.epsilon σ s ψ
+-/
+#guard_msgs in
+#check @WeilConverse.Shared.DeligneLanglands.additivity
+
+/--
+info: @ls_iff_of_additive_character : ∀ {W : WeilGroupData} {F : LocalField} {geometric : Bool} {C : Reciprocity W geometric}
+  {ψ : AddChar F.carrier ℂ} (D : DeligneLanglands W C) {n : ℕ},
+  2 ≤ n → ∀ {ψ' : AddChar F.carrier ℂ}, Continuous ⇑ψ → ψ ≠ 1 → Continuous ⇑ψ' → ψ' ≠ 1 → (LS n F D ψ ↔ LS n F D ψ')
+-/
+#guard_msgs in
+#check @WeilConverse.DepthBounded.ls_iff_of_additive_character
+
+/--
+info: @theorem_a : ∀ {W : WeilGroupData} {F : LocalField} {geometric : Bool} {C : Reciprocity W geometric}
+  {ψ : AddChar F.carrier ℂ} (D : DeligneLanglands W C),
+  ArtinConductor W C →
+    Continuous ⇑ψ →
+      ψ ≠ 1 →
+        ∀ {n M : ℕ},
+          3 ≤ n →
+            n < ringChar 𝓀[F.carrier] →
+              (∃ ζ, IsPrimitiveRoot ζ n) →
+                1 ≤ M →
+                  ∃ R R',
+                    WeilConverse.Shared.IsIrreducible R ∧
+                      WeilConverse.Shared.IsIrreducible R' ∧
+                        repDim R = n ∧
+                          repDim R' = n ∧
+                            ¬Nonempty (R ≅ R') ∧
+                              repDet R = repDet R' ∧
+                                repDepth R = ↑M - 1 / ↑n ∧
+                                  repDepth R' = ↑M - 1 / ↑n ∧
+                                    IsTwistMinimal C R ∧
+                                      IsTwistMinimal C R' ∧
+                                        TwistEquivalent D ψ R R'
+                                            {τ |
+                                              WeilConverse.Shared.IsIrreducible τ ∧
+                                                repDim τ ≤ n - 2 ∧ repDepth τ < ↑M} ∧
+                                          ∃ χ,
+                                            IsSmooth χ ∧
+                                              depth χ = M ∧
+                                                D.epsilon (R ⊗ characterRep C χ) (1 / 2) ψ ≠
+                                                  D.epsilon (R' ⊗ characterRep C χ) (1 / 2) ψ
+-/
+#guard_msgs in
+#check @WeilConverse.DepthBounded.theorem_a
+
+/--
+info: @corollary_b : ∀ {W : WeilGroupData} {F : LocalField} {geometric : Bool} {C : Reciprocity W geometric}
+  {ψ : AddChar F.carrier ℂ} (D : DeligneLanglands W C),
+  ArtinConductor W C →
+    Continuous ⇑ψ →
+      ψ ≠ 1 →
+        ∀ {n : ℕ},
+          3 ≤ n →
+            n < ringChar 𝓀[F.carrier] →
+              (∃ ζ, IsPrimitiveRoot ζ n) →
+                ∀ {c : ℝ},
+                  c < ↑n / (↑n - 1) →
+                    ∀ (d : ℝ),
+                      d = 1 - 1 / ↑n ∨ Odd n ∧ d = 2 / ↑n →
+                        ∃ R R',
+                          WeilConverse.Shared.IsIrreducible R ∧
+                            WeilConverse.Shared.IsIrreducible R' ∧
+                              repDim R = n ∧
+                                repDim R' = n ∧
+                                  ¬Nonempty (R ≅ R') ∧
+                                    repDet R = repDet R' ∧
+                                      repDepth R = d ∧
+                                        TwistEquivalent D ψ R R'
+                                          {τ |
+                                            WeilConverse.Shared.IsIrreducible τ ∧
+                                              repDim τ ≤ n / 2 ∧ repDepth τ ≤ c * repDepth R}
+-/
+#guard_msgs in
+#check @WeilConverse.DepthBounded.corollary_b
+
+/--
+info: @theorem_c : ∀ {W : WeilGroupData} {F : LocalField} {geometric : Bool} {C : Reciprocity W geometric}
+  {ψ : AddChar F.carrier ℂ} (D : DeligneLanglands W C),
+  ArtinConductor W C →
+    Continuous ⇑ψ →
+      ψ ≠ 1 →
+        Odd (ringChar 𝓀[F.carrier]) →
+          (∀ (M : ℕ),
+              2 ≤ M →
+                ∃ R R',
+                  WeilConverse.Shared.IsIrreducible R ∧
+                    WeilConverse.Shared.IsIrreducible R' ∧
+                      repDim R = 2 ∧
+                        repDim R' = 2 ∧
+                          ¬Nonempty (R ≅ R') ∧
+                            repDet R = repDet R' ∧
+                              repDepth R = ↑M - 1 / 2 ∧
+                                repDepth R' = ↑M - 1 / 2 ∧
+                                  (∀ (χ : F.carrierˣ →* ℂˣ),
+                                      IsSmooth χ →
+                                        ↑(depth χ) ≤ ↑M - 1 / 2 - 1 →
+                                          ∀ (s : ℂ),
+                                            D.epsilon (R ⊗ characterRep C χ) s ψ =
+                                              D.epsilon (R' ⊗ characterRep C χ) s ψ) ∧
+                                    ∃ χ,
+                                      IsSmooth χ ∧
+                                        depth χ = M - 1 ∧
+                                          D.epsilon (R ⊗ characterRep C χ) (1 / 2) ψ ≠
+                                            D.epsilon (R' ⊗ characterRep C χ) (1 / 2) ψ) ∧
+            ∀ c < 1, ¬DepthConverse 2 F D ψ fun d ↦ c * d
+-/
+#guard_msgs in
+#check @WeilConverse.DepthBounded.theorem_c
+
+/--
+info: @lemma_3_2 : ∀ {W : WeilGroupData} {F E : LocalField} {geometric : Bool} {ψ : AddChar F.carrier ℂ}
+  [inst : Algebra F.carrier E.carrier] [ValuativeExtension F.carrier E.carrier]
+  [inst_2 : FiniteDimensional F.carrier E.carrier] [inst_3 : Algebra.IsSeparable F.carrier E.carrier]
+  {hψ : HasLevel ψ 1} {n M : ℕ} {ϖ : F.carrier} {t : E.carrierˣ} {a₀ : 𝓀[F.carrier]} {ξ μ : E.carrierˣ →* ℂˣ}
+  (C : Reciprocity W geometric),
+  ArtinConductor W C →
+    IsConstruction ψ hψ n M ϖ t a₀ ξ μ →
+      have w := n * M - 1;
+      have R := induce W F E (characterRep C ξ);
+      have R' := induce W F E (characterRep C (ξ * μ));
+      conductorExponent (ξ * μ) = w + 1 ∧
+        IsLeadingElement (traceLift E.carrier ψ) (ξ * μ) ↑(leadElt t w) ∧
+          WeilConverse.Shared.IsIrreducible R ∧
+            WeilConverse.Shared.IsIrreducible R' ∧
+              ¬Nonempty (R ≅ R') ∧
+                repDet R = repDet R' ∧
+                  artinConductor R = ↑w + ↑n ∧
+                    artinConductor R' = ↑w + ↑n ∧
+                      repDepth R = ↑w / ↑n ∧
+                        repDepth R' = ↑w / ↑n ∧
+                          repDepth R = ↑M - 1 / ↑n ∧
+                            repDepth R' = ↑M - 1 / ↑n ∧
+                              ∀ (χ : F.carrierˣ →* ℂˣ),
+                                IsSmooth χ →
+                                  repDepth (R ⊗ characterRep C χ) = max (repDepth R) ↑(depth χ) ∧
+                                    repDepth (R' ⊗ characterRep C χ) = max (repDepth R') ↑(depth χ)
+-/
+#guard_msgs in
+#check @WeilConverse.DepthBounded.lemma_3_2
+
+/--
+info: @proposition_3_4 : ∀ {W : WeilGroupData} {F E K L : LocalField} {geometric : Bool} {C : Reciprocity W geometric}
+  {ψ : AddChar F.carrier ℂ} [inst : Algebra F.carrier E.carrier] [ValuativeExtension F.carrier E.carrier]
+  [inst_2 : FiniteDimensional F.carrier E.carrier] [inst_3 : Algebra.IsSeparable F.carrier E.carrier]
+  {hψ : HasLevel ψ 1} {n M : ℕ} {ϖ : F.carrier} {t : E.carrierˣ} {a₀ : 𝓀[F.carrier]} {ξ μ : E.carrierˣ →* ℂˣ}
+  [inst_4 : Algebra F.carrier K.carrier] [inst_5 : ValuativeExtension F.carrier K.carrier]
+  [inst_6 : FiniteDimensional F.carrier K.carrier] [inst_7 : Algebra.IsSeparable F.carrier K.carrier]
+  [inst_8 : Algebra F.carrier L.carrier] [inst_9 : FiniteDimensional F.carrier L.carrier]
+  [inst_10 : Algebra.IsSeparable F.carrier L.carrier] [inst_11 : Algebra E.carrier L.carrier]
+  [inst_12 : ValuativeExtension E.carrier L.carrier] [FiniteDimensional E.carrier L.carrier]
+  [inst_14 : IsScalarTower F.carrier E.carrier L.carrier] [inst_15 : Algebra K.carrier L.carrier]
+  [ValuativeExtension K.carrier L.carrier] [FiniteDimensional K.carrier L.carrier]
+  [inst_18 : IsScalarTower F.carrier K.carrier L.carrier] (D : DeligneLanglands W C),
+  ArtinConductor W C →
+    IsConstruction ψ hψ n M ϖ t a₀ ξ μ →
+      IsTame F.carrier K.carrier →
+        (algebraMap E.carrier L.carrier).fieldRange ⊔ (algebraMap K.carrier L.carrier).fieldRange = ⊤ →
+          ∀ {χ : K.carrierˣ →* ℂˣ},
+            IsSmooth χ →
+              repDepth (induce W F K (characterRep C χ)) < ↑(n * M - 1) / ↑n →
+                ∀ {b : K.carrier},
+                  IsLeadingElementOrZero (traceLift K.carrier ψ) χ b →
+                    ∀ {Γ : Finset Gal(E.carrier/F.carrier)},
+                      IsMackeyTransversal F.carrier E.carrier K.carrier L.carrier Γ →
+                        ∀ {P : F.carrier[X]},
+                          Polynomial.map (algebraMap F.carrier (AlgebraicClosure F.carrier)) P =
+                              normPoly F.carrier (AlgebraicClosure F.carrier) b →
+                            have w := n * M - 1;
+                            have R := induce W F E (characterRep C ξ);
+                            have R' := induce W F E (characterRep C (ξ * μ));
+                            have τ := induce W F K (characterRep C χ);
+                            have θ := fun g ↦ twistChar L.carrier g ξ χ;
+                            have θ' := fun g ↦ twistChar L.carrier g (ξ * μ) χ;
+                            (Nonempty (R ⊗ τ ≅ repDirectSum fun g ↦ induce W F L (characterRep C (θ ↑g))) ∧
+                                Nonempty (R' ⊗ τ ≅ repDirectSum fun g ↦ induce W F L (characterRep C (θ' ↑g)))) ∧
+                              (∀ g ∈ Γ,
+                                  conductorExponent (θ g) = ramificationIdx E.carrier L.carrier * w + 1 ∧
+                                    conductorExponent (θ' g) = ramificationIdx E.carrier L.carrier * w + 1 ∧
+                                      ∃ c,
+                                        ↑c =
+                                            (algebraMap E.carrier L.carrier) (g.symm ↑(leadElt t w)) +
+                                              (algebraMap K.carrier L.carrier) b ∧
+                                          IsLeadingElement (traceLift L.carrier ψ) (θ g) ↑c ∧
+                                            ↑(D.epsilon (characterRep C (θ' g)) (1 / 2) (traceLift L.carrier ψ)) =
+                                              ↑((normPullback L.carrier (galConj g μ)) c)⁻¹ *
+                                                ↑(D.epsilon (characterRep C (θ g)) (1 / 2) (traceLift L.carrier ψ))) ∧
+                                artinConductor (R ⊗ τ) = artinConductor (R' ⊗ τ) ∧
+                                  ∃ c,
+                                    ↑c = (aeval ↑(leadElt t w)) P ∧
+                                      ∀ (s : ℂ), D.epsilon (R' ⊗ τ) s ψ / D.epsilon (R ⊗ τ) s ψ = (μ c)⁻¹
+-/
+#guard_msgs in
+set_option pp.deepTerms true in
+#check @WeilConverse.DepthBounded.proposition_3_4
+
+/--
+info: @proposition_4_2 : ∀ {W : WeilGroupData} {F E : LocalField} {geometric : Bool} {C : Reciprocity W geometric}
+  {ψ : AddChar F.carrier ℂ} [inst : Algebra F.carrier E.carrier] [inst_1 : ValuativeExtension F.carrier E.carrier]
+  [inst_2 : FiniteDimensional F.carrier E.carrier] [inst_3 : Algebra.IsSeparable F.carrier E.carrier] {n : ℕ}
+  {ϖ : F.carrier} {t : E.carrierˣ} (D : DeligneLanglands W C),
+  ArtinConductor W C →
+    ∀ (hψ : HasLevel ψ 1) (h : IsKummerSetup n ϖ t) (hn : 3 ≤ n) (hodd : Odd n) (b : 𝓀[F.carrier]),
+      have R := depthTwoMember C hψ h hn hodd;
+      WeilConverse.Shared.IsIrreducible (R b) ∧
+        repDim (R b) = n ∧
+          artinConductor (R b) = ↑n + 2 ∧
+            repDepth (R b) = 2 / ↑n ∧
+              IsTwistMinimal C (R b) ∧
+                (∀ (b' : 𝓀[F.carrier]), repDet (R b) = repDet (R b') ∧ (Nonempty (R b ≅ R b') ↔ b = b')) ∧
+                  TwistEquivalent D ψ (R b) (R (-b)) {τ | IsWeilRep τ ∧ repDepth τ = 0}
+-/
+#guard_msgs in
+#check @WeilConverse.DepthBounded.proposition_4_2
+
+/--
+info: @proposition_4_3 : ∀ {W : WeilGroupData} {F E : LocalField} {geometric : Bool} {C : Reciprocity W geometric}
+  {ψ : AddChar F.carrier ℂ} [inst : Algebra F.carrier E.carrier] [inst_1 : ValuativeExtension F.carrier E.carrier]
+  [inst_2 : FiniteDimensional F.carrier E.carrier] [inst_3 : Algebra.IsSeparable F.carrier E.carrier] {ϖ : F.carrier}
+  {t : E.carrierˣ} {b : 𝓀[F.carrier]} (D : DeligneLanglands W C),
+  ArtinConductor W C →
+    ∀ (hψ : HasLevel ψ 1) {k : ℕ} (hk : 1 ≤ k) (h : IsKummerSetup (2 * k + 1) ϖ t),
+      b ≠ 0 →
+        have n := 2 * k + 1;
+        have R := depthTwoMember C hψ h ⋯ ⋯;
+        (∀ (K : LocalField) [inst : Algebra F.carrier K.carrier] [ValuativeExtension F.carrier K.carrier]
+            [inst_5 : FiniteDimensional F.carrier K.carrier] [inst_6 : Algebra.IsSeparable F.carrier K.carrier]
+            (v w : (↥𝒪[F.carrier])ˣ) (ϖK : K.carrier) (χ : K.carrierˣ →* ℂˣ),
+            IsSeparatingTwist ψ ϖ k v w ϖK χ →
+              have τ := induce W F K (characterRep C χ);
+              WeilConverse.Shared.IsIrreducible τ ∧
+                repDim τ = k ∧
+                  repDepth τ = 1 / ↑k ∧
+                    repDepth τ = 2 / (↑n - 1) ∧
+                      repDepth τ = ↑n / (↑n - 1) * repDepth (R b) ∧
+                        artinConductor (R b ⊗ τ) = artinConductor (R (-b) ⊗ τ) ∧
+                          ↑(D.epsilon (R b ⊗ τ) (1 / 2) ψ) / ↑(D.epsilon (R (-b) ⊗ τ) (1 / 2) ψ) =
+                            sepQuotient (residueChar ψ hψ) k b ((IsLocalRing.residue ↥𝒪[F.carrier]) ↑v)
+                              ((IsLocalRing.residue ↥𝒪[F.carrier]) ↑w)) ∧
+          (∀ (v w : (↥𝒪[F.carrier])ˣ),
+              ∃ K a,
+                ∃ (_ : ValuativeExtension F.carrier K.carrier) (_ : Module.Finite F.carrier K.carrier) (_ :
+                  Algebra.IsSeparable F.carrier K.carrier), ∃ ϖK χ, IsSeparatingTwist ψ ϖ k v w ϖK χ) ∧
+            (∀ (w : (↥𝒪[F.carrier])ˣ),
+                ∃ v,
+                  sepQuotient (residueChar ψ hψ) k b ((IsLocalRing.residue ↥𝒪[F.carrier]) ↑v)
+                      ((IsLocalRing.residue ↥𝒪[F.carrier]) ↑w) ≠
+                    1) ∧
+              (Nat.card 𝓀[F.carrier] = ringChar 𝓀[F.carrier] →
+                ∀ (v w : (↥𝒪[F.carrier])ˣ),
+                  sepQuotient (residueChar ψ hψ) k b ((IsLocalRing.residue ↥𝒪[F.carrier]) ↑v)
+                      ((IsLocalRing.residue ↥𝒪[F.carrier]) ↑w) ≠
+                    1)
+-/
+#guard_msgs in
+#check @WeilConverse.DepthBounded.proposition_4_3
+
+/--
+info: @corollary_4_4 : ∀ {W : WeilGroupData} {F E : LocalField} {geometric : Bool} {C : Reciprocity W geometric}
+  {ψ : AddChar F.carrier ℂ} [inst : Algebra F.carrier E.carrier] [inst_1 : ValuativeExtension F.carrier E.carrier]
+  [inst_2 : FiniteDimensional F.carrier E.carrier] [inst_3 : Algebra.IsSeparable F.carrier E.carrier] {n : ℕ}
+  {ϖ : F.carrier} {t : E.carrierˣ} {b : 𝓀[F.carrier]} (D : DeligneLanglands W C),
+  ArtinConductor W C →
+    ∀ (hψ : HasLevel ψ 1) (h : IsKummerSetup n ϖ t) (hn : 3 ≤ n) (hodd : Odd n),
+      b ≠ 0 →
+        have k := (n - 1) / 2;
+        have R := depthTwoMember C hψ h hn hodd;
+        (∀ (τ : WeilRep W F),
+            WeilConverse.Shared.IsIrreducible τ →
+              repDim τ ≤ k →
+                (∃ s, D.epsilon (R b ⊗ τ) s ψ ≠ D.epsilon (R (-b) ⊗ τ) s ψ) →
+                  2 / (↑n - 1) ≤ repDepth τ ∧ (repDepth τ = 2 / (↑n - 1) → repDim τ = k)) ∧
+          ∃ τ,
+            WeilConverse.Shared.IsIrreducible τ ∧
+              repDim τ = k ∧ repDepth τ = 2 / (↑n - 1) ∧ ∃ s, D.epsilon (R b ⊗ τ) s ψ ≠ D.epsilon (R (-b) ⊗ τ) s ψ
+-/
+#guard_msgs in
+#check @WeilConverse.DepthBounded.corollary_4_4
+
+/--
+info: @theorem_d : ∀ {W : WeilGroupData} {F E : LocalField} {geometric : Bool} {C : Reciprocity W geometric}
+  {ψ : AddChar F.carrier ℂ} [inst : Algebra F.carrier E.carrier] [inst_1 : ValuativeExtension F.carrier E.carrier]
+  [inst_2 : FiniteDimensional F.carrier E.carrier] [inst_3 : Algebra.IsSeparable F.carrier E.carrier] {ϖ : F.carrier}
+  {t : E.carrierˣ} {b : 𝓀[F.carrier]} (D : DeligneLanglands W C),
+  ArtinConductor W C →
+    ∀ (hψ : HasLevel ψ 1) {k : ℕ} (hk : 1 ≤ k) (h : IsKummerSetup (2 * k + 1) ϖ t),
+      b ≠ 0 →
+        have n := 2 * k + 1;
+        have R := depthTwoMember C hψ h ⋯ ⋯;
+        (∀ (K : LocalField) [inst : Algebra F.carrier K.carrier] [inst_4 : ValuativeExtension F.carrier K.carrier]
+            [inst_5 : FiniteDimensional F.carrier K.carrier] [inst_6 : Algebra.IsSeparable F.carrier K.carrier],
+            IsTame F.carrier K.carrier →
+              Module.finrank F.carrier K.carrier = k →
+                ramificationIdx F.carrier K.carrier = k →
+                  ∀ (χ : K.carrierˣ →* ℂˣ),
+                    IsSmooth χ →
+                      depth χ = 1 →
+                        have τ := induce W F K (characterRep C χ);
+                        WeilConverse.Shared.IsIrreducible τ ∧
+                          repDim τ = k ∧
+                            repDepth τ = 2 / (↑n - 1) ∧
+                              ∃ v w ϖK,
+                                IsSeparatingTwist ψ ϖ k v w ϖK χ ∧
+                                  ↑(D.epsilon (R b ⊗ τ) (1 / 2) ψ) / ↑(D.epsilon (R (-b) ⊗ τ) (1 / 2) ψ) =
+                                    sepQuotient (residueChar ψ hψ) k b ((IsLocalRing.residue ↥𝒪[F.carrier]) ↑v)
+                                      ((IsLocalRing.residue ↥𝒪[F.carrier]) ↑w)) ∧
+          (∃ K a,
+              ∃ (ve : ValuativeExtension F.carrier K.carrier) (f : Module.Finite F.carrier K.carrier) (sep :
+                Algebra.IsSeparable F.carrier K.carrier),
+                IsTame F.carrier K.carrier ∧
+                  Module.finrank F.carrier K.carrier = k ∧
+                    ramificationIdx F.carrier K.carrier = k ∧
+                      ∃ χ,
+                        IsSmooth χ ∧
+                          depth χ = 1 ∧
+                            have τ := induce W F K (characterRep C χ);
+                            D.epsilon (R b ⊗ τ) (1 / 2) ψ ≠ D.epsilon (R (-b) ⊗ τ) (1 / 2) ψ) ∧
+            ∀ (τ : WeilRep W F),
+              WeilConverse.Shared.IsIrreducible τ →
+                repDim τ ≤ k →
+                  (∃ s, D.epsilon (R b ⊗ τ) s ψ ≠ D.epsilon (R (-b) ⊗ τ) s ψ) →
+                    2 / (↑n - 1) ≤ repDepth τ ∧ (repDepth τ = 2 / (↑n - 1) → repDim τ = k)
+-/
+#guard_msgs in
+#check @WeilConverse.DepthBounded.theorem_d
+
+/--
+info: @corollary_5_1_depth_two : ∀ {W : WeilGroupData} {F E : LocalField} {geometric : Bool} {C : Reciprocity W geometric}
+  {ψ : AddChar F.carrier ℂ} [inst : Algebra F.carrier E.carrier] [inst_1 : ValuativeExtension F.carrier E.carrier]
+  [inst_2 : FiniteDimensional F.carrier E.carrier] [inst_3 : Algebra.IsSeparable F.carrier E.carrier] {n : ℕ}
+  {ϖ : F.carrier} {t : E.carrierˣ} {b : 𝓀[F.carrier]} (D : DeligneLanglands W C),
+  ArtinConductor W C →
+    ∀ (hψ : HasLevel ψ 1) (h : IsKummerSetup n ϖ t) (hn : 3 ≤ n) (hodd : Odd n),
+      b ≠ 0 →
+        ∀ {c : ℝ},
+          0 < c →
+            have R := depthTwoMember C hψ h hn hodd;
+            (TwistEquivalent D ψ (R b) (R (-b))
+                  {τ | WeilConverse.Shared.IsIrreducible τ ∧ repDim τ ≤ n / 2 ∧ repDepth τ ≤ c * repDepth (R b)} ↔
+                c < ↑n / (↑n - 1)) ∧
+              ¬TwistEquivalent D ψ (R b) (R (-b))
+                    {τ |
+                      WeilConverse.Shared.IsIrreducible τ ∧
+                        repDim τ ≤ n / 2 ∧ repDepth τ ≤ ↑n / (↑n - 1) * repDepth (R b)} ∧
+                ¬TwistEquivalent D ψ (R b) (R (-b))
+                    {τ | WeilConverse.Shared.IsIrreducible τ ∧ repDim τ ≤ n / 2 ∧ repDepth τ ≤ ↑⌈repDepth (R b)⌉}
+-/
+#guard_msgs in
+#check @WeilConverse.DepthBounded.corollary_5_1_depth_two
+
+/--
+info: @corollary_5_1_rank : ∀ {W : WeilGroupData} {F : LocalField} {geometric : Bool} {C : Reciprocity W geometric}
+  {ψ : AddChar F.carrier ℂ} (D : DeligneLanglands W C) {n M : ℕ},
+  3 ≤ n →
+    1 ≤ M →
+      ∀ {R R' : WeilRep W F},
+        repDepth R = ↑M - 1 / ↑n →
+          TwistEquivalent D ψ R R' {τ | WeilConverse.Shared.IsIrreducible τ ∧ repDim τ ≤ n - 2 ∧ repDepth τ < ↑M} →
+            (∃ χ,
+                IsSmooth χ ∧
+                  depth χ = M ∧
+                    D.epsilon (R ⊗ characterRep C χ) (1 / 2) ψ ≠ D.epsilon (R' ⊗ characterRep C χ) (1 / 2) ψ) →
+              ∀ {c : ℝ},
+                0 < c →
+                  (TwistEquivalent D ψ R R'
+                        {τ | WeilConverse.Shared.IsIrreducible τ ∧ repDim τ ≤ n / 2 ∧ repDepth τ ≤ c * repDepth R} ↔
+                      c < ↑n * ↑M / (↑n * ↑M - 1)) ∧
+                    ¬TwistEquivalent D ψ R R'
+                          {τ |
+                            WeilConverse.Shared.IsIrreducible τ ∧
+                              repDim τ ≤ n / 2 ∧ repDepth τ ≤ ↑n / (↑n - 1) * repDepth R} ∧
+                      ¬TwistEquivalent D ψ R R'
+                          {τ | WeilConverse.Shared.IsIrreducible τ ∧ repDim τ ≤ n / 2 ∧ repDepth τ ≤ ↑⌈repDepth R⌉}
+-/
+#guard_msgs in
+#check @WeilConverse.DepthBounded.corollary_5_1_rank
+
 /-! ### Axiom guards for representation statements -/
 
--- /-- info: 'WeilConverse.Shared.existsUnique_eq_mulShift_of_continuous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms WeilConverse.Shared.existsUnique_eq_mulShift_of_continuous
+/-- info: 'WeilConverse.Shared.existsUnique_eq_mulShift_of_continuous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms WeilConverse.Shared.existsUnique_eq_mulShift_of_continuous
 
--- /-- info: 'WeilConverse.Shared.differentExponent_eq_ramificationIdx_sub_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms WeilConverse.Shared.differentExponent_eq_ramificationIdx_sub_one
+/--
+info: 'WeilConverse.Shared.differentExponent_eq_ramificationIdx_sub_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms WeilConverse.Shared.differentExponent_eq_ramificationIdx_sub_one
 
 /-- info: 'WeilConverse.Shared.ArtinConductor.additivity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -2025,9 +2459,9 @@ theorem spec_corollary_5_1_rank (D : DeligneLanglands W C) {n M : ℕ} (hn : 3 �
 #guard_msgs in
 #print axioms WeilConverse.Shared.DeligneLanglands.additivity
 
--- /-- info: 'WeilConverse.DepthBounded.ls_iff_of_additive_character' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms WeilConverse.DepthBounded.ls_iff_of_additive_character
+/-- info: 'WeilConverse.DepthBounded.ls_iff_of_additive_character' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms WeilConverse.DepthBounded.ls_iff_of_additive_character
 
 -- /-- info: 'WeilConverse.DepthBounded.theorem_a' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 -- #guard_msgs in
@@ -2069,8 +2503,8 @@ theorem spec_corollary_5_1_rank (D : DeligneLanglands W C) {n M : ℕ} (hn : 3 �
 -- #guard_msgs in
 -- #print axioms WeilConverse.DepthBounded.corollary_5_1_depth_two
 
--- /-- info: 'WeilConverse.DepthBounded.corollary_5_1_rank' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms WeilConverse.DepthBounded.corollary_5_1_rank
+/-- info: 'WeilConverse.DepthBounded.corollary_5_1_rank' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms WeilConverse.DepthBounded.corollary_5_1_rank
 
 end DB1

@@ -110,13 +110,200 @@ noncomputable def differentExponent (F K : LocalField.{u}) [Algebra F K]
     [ValuativeExtension F K] : ℕ :=
   (Module.length 𝒪[K] (𝒪[K] ⧸ differentIdeal 𝒪[F] 𝒪[K])).toNat
 
+section Different
+
+variable [Algebra F K] [ValuativeExtension F K] [FiniteDimensional F K]
+
+/-- The integers of `K` are the elements integral over `𝒪[F]`. -/
+private theorem isIntegral_iff_zero_le (x : K) : IsIntegral 𝒪[F] x ↔ 0 ≤ 𝓋[K] x := by
+  constructor
+  · intro hx
+    obtain ⟨y, hy⟩ := IsIntegrallyClosed.isIntegral_iff.1 (hx.tower_top (A := 𝒪[K]))
+    rw [← hy]
+    exact zero_le_normalizedValuation_coe y
+  · intro hx
+    obtain ⟨f, P, bk, b, B, hP, hb, hB, hf⟩ := exists_adaptedBasis_valuation (K := F) (L := K)
+    have he : 0 < ramificationIdx F K := ramificationIdx_pos F K
+    let S : Subalgebra 𝒪[F] K :=
+      { carrier := {y | 0 ≤ 𝓋[K] y}
+        mul_mem' := fun {a c} ha hc ↦ by
+          change 0 ≤ 𝓋[K] (a * c)
+          rw [AddValuation.map_mul]
+          exact add_nonneg ha hc
+        add_mem' := fun ha hc ↦ (𝓋[K]).map_le_add ha hc
+        algebraMap_mem' := fun r ↦ by
+          change 0 ≤ 𝓋[K] (algebraMap F K (r : F))
+          rw [normalizedValuation_algebraMap]
+          exact nsmul_nonneg (zero_le_normalizedValuation_coe r) _ }
+    have hfg : (Subalgebra.toSubmodule S).FG := by
+      have : Subalgebra.toSubmodule S = Submodule.span 𝒪[F] (Set.range B) := by
+        apply le_antisymm
+        · intro y hy
+          have h := (hf (B.repr y) 0).1 (by rw [B.sum_repr]; exact hy)
+          have hc (ij) : 0 ≤ 𝓋[F] (B.repr y ij) := by
+            by_contra hlt
+            rw [not_le] at hlt
+            have h0 : B.repr y ij ≠ 0 := by
+              intro h0
+              rw [h0, AddValuation.map_zero] at hlt
+              exact not_top_lt hlt
+            obtain ⟨n, hn⟩ := exists_normalizedValuation_coe h0
+            have h' := h ij
+            rw [hn, ← WithTop.coe_nsmul, ← WithTop.coe_add, WithTop.coe_le_coe, nsmul_eq_mul] at h'
+            rw [hn, ← WithTop.coe_zero, WithTop.coe_lt_coe] at hlt
+            have : (ij.2 : ℤ) < ramificationIdx F K := by exact_mod_cast ij.2.isLt
+            nlinarith
+          rw [← B.sum_repr y]
+          refine Submodule.sum_mem _ fun ij _ ↦ ?_
+          have hmem : (B.repr y ij) ∈ 𝒪[F] := (zero_le_normalizedValuation_iff).1 (hc ij)
+          have : B.repr y ij • B ij = (⟨_, hmem⟩ : 𝒪[F]) • B ij := rfl
+          rw [this]
+          exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨ij, rfl⟩)
+        · rw [Submodule.span_le]
+          rintro _ ⟨ij, rfl⟩
+          change 0 ≤ 𝓋[K] (B ij)
+          rw [hB, AddValuation.map_mul, AddValuation.map_pow, hP]
+          exact add_nonneg (zero_le_normalizedValuation_coe _) (nsmul_nonneg (by decide) _)
+      rw [this]
+      exact Submodule.fg_span (Set.finite_range _)
+    exact IsIntegral.of_mem_of_fg S hfg x hx
+
+/-- `𝒪[K]` is the integral closure of `𝒪[F]` in `K`. -/
+private theorem isIntegralClosure_integer : IsIntegralClosure 𝒪[K] 𝒪[F] K where
+  algebraMap_injective := Subtype.val_injective
+  isIntegral_iff {x} := by
+    rw [isIntegral_iff_zero_le, zero_le_normalizedValuation_iff]
+    exact ⟨fun h ↦ ⟨⟨x, h⟩, rfl⟩, fun ⟨y, hy⟩ ↦ hy ▸ y.property⟩
+
+/-- In a tame extension, `Tr(𝔭_K^{-d}) ⊆ 𝒪_F` iff `d < e`. -/
+private theorem trace_primeZPow_le_iff (h : IsTame F K) (d : ℕ) :
+    (∀ x ∈ 𝔭[K] (-(d : ℤ)), Algebra.trace F K x ∈ 𝔭[F] 0) ↔ d < ramificationIdx F K := by
+  have he : (0 : ℚ) < ramificationIdx F K := by exact_mod_cast ramificationIdx_pos F K
+  have hmap := h.map_trace_primeZPow (-(d : ℤ))
+  have key : (∀ x ∈ 𝔭[K] (-(d : ℤ)), Algebra.trace F K x ∈ 𝔭[F] 0) ↔
+      0 ≤ ⌈((-(d : ℤ) : ℤ) : ℚ) / ramificationIdx F K⌉ := by
+    constructor
+    · intro hx
+      obtain ⟨y, hy⟩ := exists_normalizedValuation_eq F ⌈((-(d : ℤ) : ℤ) : ℚ) / ramificationIdx F K⌉
+      have hmem : (y : F) ∈ 𝔭[F] ⌈((-(d : ℤ) : ℤ) : ℚ) / ramificationIdx F K⌉ := by
+        rw [mem_primeZPow, hy]
+      rw [← hmap] at hmem
+      obtain ⟨x, hx', hxy⟩ := AddSubgroup.mem_map.1 hmem
+      have := hx x hx'
+      simp only [LinearMap.toAddMonoidHom_coe] at hxy
+      rw [hxy, mem_primeZPow, hy] at this
+      exact_mod_cast this
+    · intro hc x hx
+      have : Algebra.trace F K x ∈ 𝔭[F] ⌈((-(d : ℤ) : ℤ) : ℚ) / ramificationIdx F K⌉ := by
+        rw [← hmap]
+        exact AddSubgroup.mem_map_of_mem _ hx
+      rw [mem_primeZPow] at this ⊢
+      exact le_trans (by exact_mod_cast hc) this
+  rw [key, show ∀ c : ℤ, 0 ≤ c ↔ -1 < c from fun c ↦ by omega, Int.lt_ceil]
+  constructor
+  · intro hlt
+    by_contra hge
+    push Not at hge
+    have : ((ramificationIdx F K : ℕ) : ℚ) ≤ d := by exact_mod_cast hge
+    rw [lt_div_iff₀ he] at hlt
+    push_cast at hlt
+    linarith
+  · intro hlt
+    rw [lt_div_iff₀ he]
+    have : (d : ℚ) < ramificationIdx F K := by exact_mod_cast hlt
+    push_cast
+    linarith
+
+end Different
+
 /-- For a finite separable tame extension `K/F`, the different exponent is `e(K/F) - 1`.
 See Jean-Pierre Serre, *Local Fields*, Ch. III, §6, Proposition 13, as used in the proof of
 Lemma 2.1 of the depth-bounded paper. -/
 theorem differentExponent_eq_ramificationIdx_sub_one [Algebra F K] [ValuativeExtension F K]
     [FiniteDimensional F K] [Algebra.IsSeparable F K] (h : IsTame F K) :
     differentExponent F K = ramificationIdx F K - 1 := by
-  sorry
+  have : IsDedekindDomain 𝒪[K] := IsPrincipalIdealRing.isDedekindDomain _
+  have : IsDedekindDomain 𝒪[F] := IsPrincipalIdealRing.isDedekindDomain _
+  have : IsIntegrallyClosed 𝒪[F] := inferInstance
+  have : Module.IsTorsionFree 𝒪[F] 𝒪[K] := by
+    refine Module.isTorsionFree_iff_algebraMap_injective.2 fun a b hab ↦ Subtype.ext ?_
+    exact (algebraMap F K).injective (congrArg Subtype.val hab)
+  have : IsIntegralClosure 𝒪[K] 𝒪[F] K := isIntegralClosure_integer
+  obtain ⟨ϖ, hϖ⟩ := exists_uniformizer_integer K
+  have hϖ0 : (ϖ : K) ≠ 0 := by
+    intro h0
+    rw [h0, AddValuation.map_zero] at hϖ
+    exact absurd hϖ (by decide)
+  have key (d : ℕ) : differentIdeal 𝒪[F] 𝒪[K] ≤ 𝓂[K] ^ d ↔ d < ramificationIdx F K := by
+    have hI : 𝓂[K] ^ d ≠ ⊥ := by
+      rw [maximalIdeal_eq_span hϖ, Ideal.span_singleton_pow, Ne, Ideal.span_singleton_eq_bot]
+      exact pow_ne_zero _ fun h0 ↦ hϖ0 (by rw [h0]; rfl)
+    have hmem (x : K) : x ∈ ((𝓂[K] ^ d : Ideal 𝒪[K]) : FractionalIdeal (nonZeroDivisors 𝒪[K]) K)⁻¹ ↔
+        x ∈ 𝔭[K] (-(d : ℤ)) := by
+      rw [maximalIdeal_eq_span hϖ, Ideal.span_singleton_pow,
+        FractionalIdeal.coeIdeal_span_singleton, FractionalIdeal.spanSingleton_inv,
+        FractionalIdeal.mem_spanSingleton, mem_primeZPow]
+      have hv : 𝓋[K] ((ϖ : K) ^ d) = ((d : ℤ) : WithTop ℤ) := by
+        rw [AddValuation.map_pow, hϖ, nsmul_one]
+        rfl
+      constructor
+      · rintro ⟨z, rfl⟩
+        change _ ≤ 𝓋[K] ((z : K) * ((ϖ : K) ^ d)⁻¹)
+        rw [AddValuation.map_mul, AddValuation.map_inv, hv]
+        exact le_trans (le_of_eq (by simp))
+          (le_add_of_nonneg_left (zero_le_normalizedValuation_coe z))
+      · intro hx
+        by_cases hx0 : x = 0
+        · exact ⟨0, by rw [hx0, zero_smul]⟩
+        obtain ⟨n, hn⟩ := exists_normalizedValuation_coe hx0
+        rw [hn] at hx
+        have hz : 0 ≤ 𝓋[K] (x * (ϖ : K) ^ d) := by
+          rw [AddValuation.map_mul, hn, hv, ← WithTop.coe_add, ← WithTop.coe_zero,
+            WithTop.coe_le_coe]
+          have : -(d : ℤ) ≤ n := by exact_mod_cast hx
+          omega
+        refine ⟨⟨_, zero_le_normalizedValuation_iff.1 hz⟩, ?_⟩
+        change x * (ϖ : K) ^ d * ((ϖ : K) ^ d)⁻¹ = x
+        rw [mul_inv_cancel_right₀ (pow_ne_zero _ hϖ0)]
+    rw [differentialIdeal_le_iff (K := F) (L := K) hI, ← trace_primeZPow_le_iff h d,
+      Submodule.map_le_iff_le_comap]
+    constructor
+    · intro hle x hx
+      obtain ⟨y, hy⟩ := Submodule.mem_one.1 (Submodule.mem_comap.1 (hle ((hmem x).2 hx)))
+      rw [mem_primeZPow]
+      have hy' : (y : F) = Algebra.trace F K x := hy
+      rw [← hy']
+      exact zero_le_normalizedValuation_coe y
+    · intro htr x hx
+      have hx' := htr x ((hmem x).1 hx)
+      rw [mem_primeZPow] at hx'
+      exact Submodule.mem_one.2 ⟨⟨_, zero_le_normalizedValuation_iff.1 hx'⟩, rfl⟩
+  have he := ramificationIdx_pos F K
+  let φ := IsDiscreteValuationRing.idealOrderIsoENat 𝒪[K]
+  have hφ (d : ℕ) : φ (𝓂[K] ^ d) = OrderDual.toDual (d : ℕ∞) := by
+    rw [← IsDiscreteValuationRing.idealOrderIsoENat_symm_apply_coe, OrderIso.apply_symm_apply]
+    rfl
+  have hle (d : ℕ) : (d : ℕ∞) ≤ OrderDual.ofDual (φ (differentIdeal 𝒪[F] 𝒪[K])) ↔
+      d < ramificationIdx F K := by
+    rw [← key d, ← φ.le_iff_le, hφ]
+    rfl
+  have hk : OrderDual.ofDual (φ (differentIdeal 𝒪[F] 𝒪[K])) =
+      ((ramificationIdx F K - 1 : ℕ) : ℕ∞) := by
+    apply le_antisymm
+    · have h1 := mt (hle (ramificationIdx F K)).1 (lt_irrefl _)
+      rw [not_le] at h1
+      generalize OrderDual.ofDual (φ (differentIdeal 𝒪[F] 𝒪[K])) = k at h1 ⊢
+      induction k using ENat.recTopCoe with
+      | top => exact absurd h1 (not_lt.2 le_top)
+      | coe m =>
+        have : m < ramificationIdx F K := by exact_mod_cast h1
+        exact_mod_cast (by omega : m ≤ ramificationIdx F K - 1)
+    · exact (hle _).2 (by omega)
+  have hI : differentIdeal 𝒪[F] 𝒪[K] = 𝓂[K] ^ (ramificationIdx F K - 1) := by
+    rw [← φ.symm_apply_apply (differentIdeal 𝒪[F] 𝒪[K]), ← OrderDual.toDual_ofDual (φ _), hk]
+    exact IsDiscreteValuationRing.idealOrderIsoENat_symm_apply_coe _ _
+  rw [differentExponent, hI, IsDiscreteValuationRing.length_quotient_pow_maximalIdeal]
+  rfl
 
 /-- The Artin conductor induction formula in Jean-Pierre Serre, *Local Fields*, Ch. VI, §2,
 corollary to Proposition 4, and equation (2.2) of the depth-bounded paper. The conductor
