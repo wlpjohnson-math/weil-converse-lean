@@ -962,45 +962,61 @@ end Compositum
 -- #guard_msgs in
 -- #print axioms residueChar_residue
 
--- /-- info: 'WeilConverse.DepthBounded.residueChar_ne_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms residueChar_ne_one
+/-- info: 'WeilConverse.DepthBounded.residueChar_ne_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms residueChar_ne_one
 
--- /-- info: 'WeilConverse.DepthBounded.exists_isKummerSetup' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms exists_isKummerSetup
+/-- info: 'WeilConverse.DepthBounded.exists_isKummerSetup' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms exists_isKummerSetup
 
--- /-- info: 'WeilConverse.DepthBounded.isKummerSetup_two' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms isKummerSetup_two
+/-- info: 'WeilConverse.DepthBounded.isKummerSetup_two' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms isKummerSetup_two
 
--- /-- info: 'WeilConverse.DepthBounded.existsUnique_isMu' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms existsUnique_isMu
+/-- info: 'WeilConverse.DepthBounded.existsUnique_isMu' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms existsUnique_isMu
 
--- /-- info: 'WeilConverse.DepthBounded.exists_isConstruction' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms exists_isConstruction
+/-- info: 'WeilConverse.DepthBounded.exists_isConstruction' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms exists_isConstruction
 
--- /-- info: 'WeilConverse.DepthBounded.IsConstruction.conductorExponent_mu' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms IsConstruction.conductorExponent_mu
+/--
+info: 'WeilConverse.DepthBounded.IsConstruction.conductorExponent_mu' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms IsConstruction.conductorExponent_mu
 
--- /-- info: 'WeilConverse.DepthBounded.IsConstruction.conductorExponent_mul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms IsConstruction.conductorExponent_mul
+/--
+info: 'WeilConverse.DepthBounded.IsConstruction.conductorExponent_mul' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms IsConstruction.conductorExponent_mul
 
--- /-- info: 'WeilConverse.DepthBounded.IsConstruction.galConj_ne' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms IsConstruction.galConj_ne
+/-- info: 'WeilConverse.DepthBounded.IsConstruction.galConj_ne' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IsConstruction.galConj_ne
 
--- /-- info: 'WeilConverse.DepthBounded.IsConstruction.mul_apply_algebraMap' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms IsConstruction.mul_apply_algebraMap
+/--
+info: 'WeilConverse.DepthBounded.IsConstruction.mul_apply_algebraMap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms IsConstruction.mul_apply_algebraMap
 
--- /-- info: 'WeilConverse.DepthBounded.IsConstruction.tateEpsilon_twistChar' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms IsConstruction.tateEpsilon_twistChar
+/--
+info: 'WeilConverse.DepthBounded.IsConstruction.tateEpsilon_twistChar' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms IsConstruction.tateEpsilon_twistChar
 
 -- /-- info: 'WeilConverse.DepthBounded.IsConstruction.prod_tateEpsilon_div' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 -- #guard_msgs in
@@ -1010,25 +1026,37 @@ end Compositum
 -- #guard_msgs in
 -- #print axioms IsConstruction.prod_tateEpsilon_eq
 
--- /-- info: 'WeilConverse.DepthBounded.IsConstruction.tateEpsilon_div_of_depth_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms IsConstruction.tateEpsilon_div_of_depth_eq
+/--
+info: 'WeilConverse.DepthBounded.IsConstruction.tateEpsilon_div_of_depth_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms IsConstruction.tateEpsilon_div_of_depth_eq
 
 -- /-- info: 'WeilConverse.DepthBounded.exists_pair_of_three_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 -- #guard_msgs in
 -- #print axioms exists_pair_of_three_le
 
--- /-- info: 'WeilConverse.DepthBounded.IsConstruction.tateEpsilon_eq_of_depth_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms IsConstruction.tateEpsilon_eq_of_depth_le
+/--
+info: 'WeilConverse.DepthBounded.IsConstruction.tateEpsilon_eq_of_depth_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms IsConstruction.tateEpsilon_eq_of_depth_le
 
--- /-- info: 'WeilConverse.DepthBounded.IsConstruction.tateEpsilon_div_of_depth_eq_sub_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms IsConstruction.tateEpsilon_div_of_depth_eq_sub_one
+/--
+info: 'WeilConverse.DepthBounded.IsConstruction.tateEpsilon_div_of_depth_eq_sub_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms IsConstruction.tateEpsilon_div_of_depth_eq_sub_one
 
--- /-- info: 'WeilConverse.DepthBounded.exists_pair_of_eq_two' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms exists_pair_of_eq_two
+/-- info: 'WeilConverse.DepthBounded.exists_pair_of_eq_two' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms exists_pair_of_eq_two
 
 -- /-- info: 'WeilConverse.DepthBounded.existsUnique_isXib' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 -- #guard_msgs in

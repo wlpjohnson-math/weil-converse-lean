@@ -71,6 +71,17 @@ variable {F E K L : Type*}
   [Algebra K L] [ValuativeExtension K L] [FiniteDimensional K L] [IsScalarTower F K L]
   {ψ : AddChar F ℂ} {hψ : HasLevel ψ 1} {n : ℕ} {ϖ : F} {t : Eˣ}
 
+omit [ValuativeRel E] [TopologicalSpace E] [IsNonarchimedeanLocalField E]
+  [ValuativeExtension F E] [FiniteDimensional F E] in
+/-- `2 ≠ 0` in `k_F` if `p > n ≥ 3`. -/
+theorem IsKummerSetup.two_ne_zero (h : IsKummerSetup n ϖ t) (hn : 3 ≤ n) :
+    (2 : 𝓀[F]) ≠ 0 := by
+  intro h0
+  have h1 : ringChar 𝓀[F] ∣ 2 := (ringChar.spec 𝓀[F] 2).1 (by exact_mod_cast h0)
+  have h2 := Nat.le_of_dvd two_pos h1
+  have h3 := h.lt_ringChar
+  omega
+
 /-! ### Lemma 4.1 -/
 
 /-- **Lemma 4.1(i)** for `K = F`, with the extension to `E^×` of (ii): the character `ξ_b` exists
@@ -134,7 +145,35 @@ theorem tateEpsilon_xib_eq_xib_neg (h : IsKummerSetup n ϖ t) (hn : 3 ≤ n) (ho
       conductorExponent (normPullback L η' * normPullback L χ) = 3 ∧
       tateEpsilon (normPullback L η * normPullback L χ) (traceLift L ψ) =
         tateEpsilon (normPullback L η' * normPullback L χ) (traceLift L ψ) := by
-  sorry
+  have hKt : IsTame F K := by
+    rw [IsTame, hK]
+    intro hd
+    exact CharP.ringChar_ne_one (Nat.dvd_one.1 hd)
+  have hFL : IsTame F L := IsTame.of_sup_eq_top h.isTame hKt hL
+  have hψL : HasLevel (traceLift L ψ) 1 := by simpa using hFL.hasLevel_traceLift hψ
+  obtain ⟨hc, hl⟩ := hη.conductorExponent_normPullback h hn hodd hK hL
+  obtain ⟨hc', hl'⟩ := hη'.conductorExponent_normPullback h hn hodd hK hL
+  have hχsm : IsSmooth (normPullback L χ) :=
+    ⟨1, fun u hu ↦ normPullback_apply_eq_one L hχ ha hu⟩
+  have hχa : conductorExponent (normPullback L χ) ≤ 1 :=
+    (conductorExponent_le_iff hχsm).2 fun u hu ↦ normPullback_apply_eq_one L hχ ha hu
+  have hηsm : IsSmooth (normPullback L η) := isSmooth_of_conductorExponent_pos (by omega)
+  have hη'sm : IsSmooth (normPullback L η') := isSmooth_of_conductorExponent_pos (by omega)
+  have hle : conductorExponent (normPullback L χ) ≤ conductorExponent (normPullback L η) / 2 := by
+    omega
+  have hle' : conductorExponent (normPullback L χ) ≤ conductorExponent (normPullback L η') / 2 := by
+    omega
+  refine ⟨?_, ?_, ?_⟩
+  · rw [conductorExponent_mul_of_le_half (by omega) hχsm hle, hc]
+  · rw [conductorExponent_mul_of_le_half (by omega) hχsm hle', hc']
+  · have e1 := tateEpsilon_mul_of_le_half hψL (by omega) (c := Units.map
+      (algebraMap E L : E →* L) (leadElt t 2)) hl hχsm hle
+    have e2 := tateEpsilon_mul_of_le_half hψL (by omega) (c := Units.map
+      (algebraMap E L : E →* L) (leadElt t 2)) hl' hχsm hle'
+    have := Fintype.ofFinite 𝓀[K]
+    have f1 := hη.tateEpsilon_normPullback h hn hodd hK hL
+    have f2 := hη'.tateEpsilon_normPullback h hn hodd hK hL
+    rw [e1, e2, f1, f2, quadSum_neg]
 
 /-! ### Proposition 4.3 -/
 
@@ -178,7 +217,17 @@ theorem exists_forall_tateEpsilon_div_ne_one.{uF, uE, uK, uL} {F : Type uF} {E :
       ∀ (ϖK : K) (χ : Kˣ →* ℂˣ), IsSeparatingTwist ψ ϖ k v w ϖK χ →
         tateEpsilon (normPullback L η * normPullback L χ) (traceLift L ψ) /
           tateEpsilon (normPullback L η' * normPullback L χ) (traceLift L ψ) ≠ 1 := by
-  sorry
+  have hw : IsLocalRing.residue 𝒪[F] (w : 𝒪[F]) ≠ 0 :=
+    (IsLocalRing.residue_ne_zero_iff_isUnit _).2 w.isUnit
+  obtain ⟨vbar, hvbar, hne⟩ := exists_sepQuotient_ne_one (h.two_ne_zero (by omega))
+    (residueChar_ne_one ψ hψ) k hb hw
+  obtain ⟨x, hx⟩ := IsLocalRing.residue_surjective vbar
+  have hxu : IsUnit x := (IsLocalRing.residue_ne_zero_iff_isUnit _).1 (hx ▸ hvbar)
+  refine ⟨hxu.unit, fun K L _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hL ϖK χ hχ ↦ ?_⟩
+  rw [(hχ.tateEpsilon_div hk h hL hη hη').2.2]
+  have : IsLocalRing.residue 𝒪[F] ((hxu.unit : 𝒪[F]ˣ) : 𝒪[F]) = vbar := hx
+  rw [this]
+  exact hne
 
 /-- **Proposition 4.3(iii)**, character form, second assertion: if `k_F` has prime order and
 `b ≠ 0`, the quotient `ε_L(θ_b) / ε_L(θ_{-b})` is not `1` for any `v, w ∈ U_F`. -/
@@ -191,6 +240,12 @@ theorem IsSeparatingTwist.tateEpsilon_div_ne_one_of_prime_card {k : ℕ} (hk : 1
     {v w : 𝒪[F]ˣ} {ϖK : K} {χ : Kˣ →* ℂˣ} (hχ : IsSeparatingTwist ψ ϖ k v w ϖK χ) :
     tateEpsilon (normPullback L η * normPullback L χ) (traceLift L ψ) /
       tateEpsilon (normPullback L η' * normPullback L χ) (traceLift L ψ) ≠ 1 := by
-  sorry
+  have hv : IsLocalRing.residue 𝒪[F] (v : 𝒪[F]) ≠ 0 :=
+    (IsLocalRing.residue_ne_zero_iff_isUnit _).2 v.isUnit
+  have hw : IsLocalRing.residue 𝒪[F] (w : 𝒪[F]) ≠ 0 :=
+    (IsLocalRing.residue_ne_zero_iff_isUnit _).2 w.isUnit
+  rw [(hχ.tateEpsilon_div hk h hL hη hη').2.2]
+  exact sepQuotient_ne_one_of_prime_card hF (h.two_ne_zero (by omega))
+    (residueChar_ne_one ψ hψ) k hb hv hw
 
 end WeilConverse.DepthBounded

@@ -98,22 +98,22 @@ Conventions of these statements:
 | Paper | Label | Status | Lean |
 |---|---|---|---|
 | Unit filtration, agreement with `LocalConstants` (§2.1) | `ss:fields` | Formalized | `unitFiltration_eq` |
-| Residue character `λ` (§2.3) | | definition; `residueChar_residue` proved, `residueChar_ne_one` statement only | `residueChar`, `residueChar_residue`, `residueChar_ne_one` |
-| Assumptions of §3, `E = F(t)`, `t^n = ϖ` | | definition; existence and the case `n = 2` statement only | `IsKummerSetup`, `exists_isKummerSetup`, `isKummerSetup_two` |
-| Construction 3.1(a) | `con:B` | definition; existence statement only | `leadElt`, `IsXi`, `exists_isConstruction` |
-| Construction 3.1(b) | `con:B` | definition; assertions statement only | `IsMu`, `IsConstruction`, `existsUnique_isMu`, `IsConstruction.conductorExponent_mu` |
-| Lemma 3.2(i) | `lem:Bbasic` | statement only | `IsConstruction.conductorExponent_mul` |
-| Lemma 3.2(ii), as Mackey's criterion for the characters | `lem:Bbasic` | statement only | `galConj`, `IsConstruction.galConj_ne` |
-| Lemma 3.2(iii), as equality on `F^×` | `lem:Bbasic` | statement only | `IsConstruction.mul_apply_algebraMap` |
+| Residue character `λ` (§2.3) | | Formalized | `residueChar`, `residueChar_residue`, `residueChar_ne_one` |
+| Assumptions of §3, `E = F(t)`, `t^n = ϖ` | | Formalized | `IsKummerSetup`, `exists_isKummerSetup`, `isKummerSetup_two` |
+| Construction 3.1(a) | `con:B` | Formalized | `leadElt`, `IsXi`, `exists_isConstruction` |
+| Construction 3.1(b) | `con:B` | Formalized | `IsMu`, `IsConstruction`, `existsUnique_isMu`, `IsConstruction.conductorExponent_mu` |
+| Lemma 3.2(i) | `lem:Bbasic` | Formalized | `IsConstruction.conductorExponent_mul` |
+| Lemma 3.2(ii), as Mackey's criterion for the characters | `lem:Bbasic` | Formalized | `galConj`, `IsConstruction.galConj_ne` |
+| Lemma 3.2(iii), as equality on `F^×` | `lem:Bbasic` | Formalized | `IsConstruction.mul_apply_algebraMap` |
 | `Γ`, `E ∩ K` (Lemma 2.8) and `θ_g` (Proposition 3.4(i)) | `lem:mackey`, `prop:bookkeeping` | definition | `interField`, `IsMackeyTransversal`, `twistChar`, `IsLeadingElementOrZero` |
-| Proposition 3.4(ii) | `prop:bookkeeping` | statement only | `IsConstruction.tateEpsilon_twistChar` |
+| Proposition 3.4(ii) | `prop:bookkeeping` | Formalized | `IsConstruction.tateEpsilon_twistChar` |
 | Proposition 3.4(iii) | `prop:bookkeeping` | statement only | `IsConstruction.prod_tateEpsilon_div` |
 | Theorem A(iii), `(n, M) ≠ (3, 1)` | `thmRank` | statement only | `IsConstruction.prod_tateEpsilon_eq` |
-| Theorem A(iv), `(n, M) ≠ (3, 1)` | `thmRank` | statement only | `IsConstruction.tateEpsilon_div_of_depth_eq` |
+| Theorem A(iv), `(n, M) ≠ (3, 1)` | `thmRank` | Formalized | `IsConstruction.tateEpsilon_div_of_depth_eq` |
 | Theorem A(i),(iii),(iv), existence form, all `n ≥ 3`, `M ≥ 1` | `thmRank` | statement only | `exists_pair_of_three_le` |
-| Theorem C(i), agreement up to depth `M − 2` | `thmSharp` | statement only | `IsConstruction.tateEpsilon_eq_of_depth_le` |
-| Theorem C(i), separation at depth `M − 1` | `thmSharp` | statement only | `IsConstruction.tateEpsilon_div_of_depth_eq_sub_one` |
-| Theorem C(i), existence form | `thmSharp` | statement only | `exists_pair_of_eq_two` |
+| Theorem C(i), agreement up to depth `M − 2` | `thmSharp` | Formalized | `IsConstruction.tateEpsilon_eq_of_depth_le` |
+| Theorem C(i), separation at depth `M − 1` | `thmSharp` | Formalized | `IsConstruction.tateEpsilon_div_of_depth_eq_sub_one` |
+| Theorem C(i), existence form | `thmSharp` | Formalized | `exists_pair_of_eq_two` |
 | Lemma 4.1(i) for `K = F`, and the character `ξ_b` of `E^×` | `lem:xib` | definition; existence and uniqueness statement only | `IsXib`, `existsUnique_isXib` |
 | Lemma 4.1(ii) | `lem:xib` | statement only | `IsXib.normPullback` |
 | Lemma 4.1(iii) | `lem:xib` | statement only | `IsXib.conductorExponent_normPullback` |
