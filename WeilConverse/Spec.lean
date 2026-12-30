@@ -2009,13 +2009,13 @@ theorem spec_corollary_5_1_rank (D : DeligneLanglands W C) {n M : â„•} (hn : 3 â
 -- #guard_msgs in
 -- #print axioms WeilConverse.Shared.differentExponent_eq_ramificationIdx_sub_one
 
--- /-- info: 'WeilConverse.Shared.ArtinConductor.additivity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms WeilConverse.Shared.ArtinConductor.additivity
+/-- info: 'WeilConverse.Shared.ArtinConductor.additivity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms WeilConverse.Shared.ArtinConductor.additivity
 
--- /-- info: 'WeilConverse.Shared.ArtinConductor.character' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms WeilConverse.Shared.ArtinConductor.character
+/-- info: 'WeilConverse.Shared.ArtinConductor.character' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms WeilConverse.Shared.ArtinConductor.character
 
 /-- info: 'WeilConverse.Shared.DeligneLanglands.iso' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in

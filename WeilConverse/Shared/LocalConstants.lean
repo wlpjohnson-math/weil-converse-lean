@@ -128,19 +128,166 @@ structure ArtinConductor (W : WeilGroupData.{u}) (C : Reciprocity W geometric) :
     artinConductor (induce W F K ρ) =
       residueDegree F K * (artinConductor ρ + differentExponent F K * repDim ρ)
 
+open MeasureTheory in
+private theorem integrableOn_upperCodim (ρ : WeilRep W F) (hρ : IsWeilRep ρ) :
+    IntegrableOn (fun v ↦ (repDim ρ : ℝ) -
+      Module.finrank ℂ (Representation.invariants (ρ.ρ.comp (W.upper F v).subtype)))
+        (Set.Ioi 0) := by
+  have := hρ.1
+  let codim := fun v ↦ (repDim ρ : ℝ) -
+    Module.finrank ℂ (Representation.invariants (ρ.ρ.comp (W.upper F v).subtype))
+  obtain ⟨r, hr, hker⟩ := W.upperCofinal F _ hρ.2 (by simp)
+  have hanti : AntitoneOn codim (Set.Icc 0 r) := by
+    intro v hv w _ hvw
+    have hle : Representation.invariants (ρ.ρ.comp (W.upper F v).subtype) ≤
+        Representation.invariants (ρ.ρ.comp (W.upper F w).subtype) := by
+      intro x hx g
+      exact hx ⟨g, W.upperAntitone F hv.1 hvw g.property⟩
+    dsimp [codim]
+    exact sub_le_sub_left (by exact_mod_cast Submodule.finrank_mono hle) _
+  have hzero : Set.EqOn (fun _ ↦ (0 : ℝ)) codim (Set.Ioi r) := by
+    intro v hv
+    have htop : Representation.invariants (ρ.ρ.comp (W.upper F v).subtype) = ⊤ := by
+      refine eq_top_iff.mpr fun x _ g ↦ ?_
+      let g₀ : W.upper F 0 := ⟨g, W.upperAntitone F le_rfl (hr.trans hv.le) g.property⟩
+      have hg := MonoidHom.mem_ker.mp (hker v hv g₀ g.property)
+      exact LinearMap.congr_fun hg x
+    change 0 = (repDim ρ : ℝ) -
+      Module.finrank ℂ (Representation.invariants (ρ.ρ.comp (W.upper F v).subtype))
+    rw [htop, finrank_top]
+    exact (sub_self _).symm
+  change IntegrableOn codim (Set.Ioi 0)
+  rw [← Set.Ioc_union_Ioi_eq_Ioi hr, integrableOn_union]
+  exact ⟨(hanti.integrableOn_isCompact isCompact_Icc).mono_set Set.Ioc_subset_Icc_self,
+    integrableOn_zero.congr_fun hzero measurableSet_Ioi⟩
+
+open MeasureTheory in
 /-- The conductor is additive in direct sums, as in §2.2 of the depth-bounded paper.
 Invariant subspaces split over the sum, and the integrands are monotone and eventually zero
 by the upper filtration and openness of the inertia kernels. -/
 theorem ArtinConductor.additivity (ρ σ : WeilRep W F) (hρ : IsWeilRep ρ) (hσ : IsWeilRep σ) :
     artinConductor (repSum ρ σ) = artinConductor ρ + artinConductor σ := by
-  sorry
+  have := hρ.1
+  have := hσ.1
+  have hdim : repDim (repSum ρ σ) = repDim ρ + repDim σ :=
+    Module.finrank_prod
+  have hinv (v : ℝ) :
+      Module.finrank ℂ (Representation.invariants ((repSum ρ σ).ρ.comp (W.upper F v).subtype)) =
+        Module.finrank ℂ (Representation.invariants (ρ.ρ.comp (W.upper F v).subtype)) +
+          Module.finrank ℂ (Representation.invariants (σ.ρ.comp (W.upper F v).subtype)) := by
+    let ρv : Representation ℂ (W.upper F v) ρ.V := ρ.ρ.comp (W.upper F v).subtype
+    let σv : Representation ℂ (W.upper F v) σ.V := σ.ρ.comp (W.upper F v).subtype
+    change Module.finrank ℂ (ρv.prod σv).invariants =
+      Module.finrank ℂ ρv.invariants + Module.finrank ℂ σv.invariants
+    have heq : (ρv.prod σv).invariants = ρv.invariants.prod σv.invariants := by
+      ext x
+      change (∀ g, (ρv g x.1, σv g x.2) = x) ↔
+        (∀ g, ρv g x.1 = x.1) ∧ (∀ g, σv g x.2 = x.2)
+      simp only [Prod.ext_iff, forall_and]
+    rw [heq, (Submodule.prodEquiv _ _).finrank_eq, Module.finrank_prod]
+  have hcodim (v : ℝ) :
+      (repDim (repSum ρ σ) : ℝ) -
+          Module.finrank ℂ (Representation.invariants ((repSum ρ σ).ρ.comp (W.upper F v).subtype)) =
+        ((repDim ρ : ℝ) - Module.finrank ℂ (Representation.invariants
+          (ρ.ρ.comp (W.upper F v).subtype))) +
+          ((repDim σ : ℝ) - Module.finrank ℂ (Representation.invariants
+            (σ.ρ.comp (W.upper F v).subtype))) := by
+    rw [hdim, hinv, Nat.cast_add, Nat.cast_add]
+    ring
+  simp only [artinConductor, hcodim]
+  rw [integral_add (integrableOn_upperCodim ρ hρ) (integrableOn_upperCodim σ hσ)]
+  abel
 
+open MeasureTheory in
 /-- The conductor of a smooth character is its unit-filtration conductor, by §2.2 (C4)
 and the upper-numbering formula in the depth-bounded paper. -/
 theorem ArtinConductor.character (C : Reciprocity W geometric) (χ : Fˣ →* ℂˣ)
     (hχ : IsSmooth χ) :
     artinConductor (characterRep C χ) = conductorExponent χ := by
-  sorry
+  let ρ := characterRep C χ
+  let χab := χ.comp (C.art F).symm.toMonoidHom
+  let codim := fun v ↦ (repDim ρ : ℝ) -
+    Module.finrank ℂ (Representation.invariants (ρ.ρ.comp (W.upper F v).subtype))
+  have hdim : repDim ρ = 1 := by
+    change Module.finrank ℂ (ULift.{u} ℂ) = 1
+    rw [finrank_ulift, Module.finrank_self]
+  have haction (g : W.group F) (x : ρ.V) :
+      (ρ.ρ g x).down = (χab (weilAbelianize W F g) : ℂ) * x.down := rfl
+  have htrivial (v : ℝ) (hv : 0 ≤ v) :
+      (∀ g ∈ W.upper F v, χab (weilAbelianize W F g) = 1) ↔
+        conductorExponent χ ≤ ⌈v⌉₊ := by
+    calc
+      _ ↔ ∀ y ∈ (W.upper F v).map (weilAbelianize W F), χab y = 1 := by
+        constructor
+        · intro h y hy
+          obtain ⟨g, hg, rfl⟩ := Subgroup.mem_map.mp hy
+          exact h g hg
+        · intro h g hg
+          exact h _ (Subgroup.mem_map_of_mem _ hg)
+      _ ↔ ∀ x ∈ 𝒰[F] ⌈v⌉₊, χ x = 1 := by
+        rw [C.upperImage F v hv, ← C.unitImage F ⌈v⌉₊]
+        constructor
+        · intro h x hx
+          simpa [χab] using h _ (Subgroup.mem_map_of_mem (C.art F).toMonoidHom hx)
+        · intro h y hy
+          obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hy
+          simpa [χab] using h x hx
+      _ ↔ _ := (conductorExponent_le_iff hχ).symm
+  have hcodim (v : ℝ) (hv : 0 ≤ v) :
+      codim v = if conductorExponent χ ≤ ⌈v⌉₊ then 0 else 1 := by
+    let S := Representation.invariants (ρ.ρ.comp (W.upper F v).subtype)
+    by_cases h : conductorExponent χ ≤ ⌈v⌉₊
+    · have hS : S = ⊤ := by
+        refine eq_top_iff.mpr fun x _ g ↦ ULift.down_injective ?_
+        change (ρ.ρ g x).down = x.down
+        rw [haction, (htrivial v hv).2 h g g.property, Units.val_one, one_mul]
+      change (repDim ρ : ℝ) - Module.finrank ℂ S = _
+      rw [hS, finrank_top, ite_eq_left h]
+      exact sub_self _
+    · have hn := mt (htrivial v hv).1 h
+      push Not at hn
+      obtain ⟨g, hg, hne⟩ := hn
+      have hS : S = ⊥ := by
+        refine (Submodule.eq_bot_iff S).2 fun x hx ↦ ULift.down_injective ?_
+        have hfix : ρ.ρ g x = x := hx ⟨g, hg⟩
+        have heq := congrArg ULift.down hfix
+        rw [haction] at heq
+        have hscalar : (χab (weilAbelianize W F g) : ℂ) ≠ 1 :=
+          fun hc ↦ hne (Units.ext (hc.trans Units.val_one.symm))
+        change x.down = 0
+        exact (mul_eq_zero.mp (by rw [sub_mul, one_mul, heq, sub_self])).resolve_left
+          (sub_ne_zero.mpr hscalar)
+      change (repDim ρ : ℝ) - Module.finrank ℂ S = _
+      rw [hS, finrank_bot]
+      simp [hdim, h]
+  change codim 0 + (∫ v in Set.Ioi 0, codim v) = _
+  cases ha : conductorExponent χ with
+  | zero =>
+      have hz (v : ℝ) (hv : 0 ≤ v) : codim v = 0 := by
+        simp [hcodim v hv, ha]
+      have hinter : (∫ v in Set.Ioi 0, codim v) = 0 :=
+        setIntegral_eq_zero_of_forall_eq_zero fun v hv ↦ hz v (le_of_lt hv)
+      rw [hz 0 le_rfl, hinter]
+      simp
+  | succ n =>
+      have h₀ : codim 0 = 1 := by
+        simp [hcodim 0 le_rfl, ha]
+      have hstep : Set.EqOn codim ((Set.Ioc 0 (n : ℝ)).indicator (fun _ ↦ (1 : ℝ)))
+          (Set.Ioi 0) := by
+        intro v hv
+        change 0 < v at hv
+        simp only [hcodim v hv.le, ha, Nat.succ_le_iff, Nat.lt_ceil]
+        by_cases hvn : v ≤ (n : ℝ)
+        · simp [Set.indicator_of_mem (show v ∈ Set.Ioc 0 (n : ℝ) from ⟨hv, hvn⟩),
+            not_lt.mpr hvn]
+        · simp [lt_of_not_ge hvn]
+      have hinter : (∫ v in Set.Ioi 0, codim v) = n := by
+        rw [setIntegral_congr_fun measurableSet_Ioi hstep,
+          integral_indicator_const 1 measurableSet_Ioc, measureReal_def,
+          Measure.restrict_apply measurableSet_Ioc,
+          Set.inter_eq_left.mpr Set.Ioc_subset_Ioi_self, Real.volume_Ioc]
+        simp
+      rw [h₀, hinter, Nat.cast_succ, add_comm]
 
 /-- The normalized absolute value of a nonzero element, used in (ε4). -/
 noncomputable def normAbs (β : Fˣ) : ℝ :=

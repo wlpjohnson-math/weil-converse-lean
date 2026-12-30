@@ -93,7 +93,8 @@ draft. Lean names are in `WeilConverse.DepthBounded` unless a different namespac
 | Restriction by norm | `C:norm` | Assumed | `WeilConverse.Shared.Reciprocity.norm` |
 | Transfer, conjugation and the upper filtration under reciprocity | `C:ver`, `C:conj`, `C:upper` | Assumed | `WeilConverse.Shared.Reciprocity.transfer`, `conjugation`, `unitImage` and `upperImage` |
 | Artin conductor under induction | `eq:condind` | Assumed | `WeilConverse.Shared.ArtinConductor.inductionFormula` |
-| Artin conductor under direct sums and on characters (§2.2) | `ss:depth` | Statement only | `WeilConverse.Shared.ArtinConductor.additivity`, `WeilConverse.Shared.ArtinConductor.character` |
+| Artin conductor under direct sums (§2.2) | `ss:depth` | Formalized relative to the packages | `WeilConverse.Shared.ArtinConductor.additivity` uses the decreasing and cofinal upper filtration of `WeilGroupData` |
+| Artin conductor on characters (§2.2) | `ss:depth`, `C:upper` | Formalized relative to the packages | `WeilConverse.Shared.ArtinConductor.character` uses `Reciprocity.unitImage` and `Reciprocity.upperImage` |
 | Lemma 2.2 (D3), tame upper-filtration restriction | `lem:depth`, `D:res` | Assumed | `WeilConverse.Shared.WeilGroupData.upperTame` |
 | Lemma 2.2 (D3), equality of wild inertia and depth under tame restriction | `lem:depth`, `D:res` | Not formalized | Both follow from `WeilConverse.Shared.WeilGroupData.upperTame`. The repository has no Lean statement for either consequence |
 | Lemma 2.2, depth formulas for conductors and for twists | `lem:depth`, `D:cond`, `D:twist` | Not formalized | The definitions and assumptions provide the inputs for these formulas. The repository has no Lean statement for either formula |
