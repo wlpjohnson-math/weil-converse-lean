@@ -38,7 +38,7 @@ variable {F E K L : Type*} [Field F] [Field E] [Field K] [Field L] [Algebra F E]
 
 omit [Algebra F E] [Algebra F K] [IsScalarTower F E L] [IsScalarTower F K L] in
 /-- Embeddings of a compositum are determined by their restrictions to its two factors. -/
-private theorem algHom_ext_of_sup {Ω : Type*} [Field Ω] [Algebra F Ω]
+theorem algHom_ext_of_sup {Ω : Type*} [Field Ω] [Algebra F Ω]
     (hL : (algebraMap E L).fieldRange ⊔ (algebraMap K L).fieldRange = ⊤) {τ τ' : L →ₐ[F] Ω}
     (hE : ∀ x : E, τ (algebraMap E L x) = τ' (algebraMap E L x))
     (hK : ∀ y : K, τ (algebraMap K L y) = τ' (algebraMap K L y)) : τ = τ' := by
@@ -48,7 +48,7 @@ private theorem algHom_ext_of_sup {Ω : Type*} [Field Ω] [Algebra F Ω]
   exact AlgHom.ext fun _ ↦ htop (Subfield.mem_top _)
 
 /-- Base change of a finite Galois extension to the other factor of a compositum. -/
-private theorem isGalois_of_sup [FiniteDimensional F E] [IsGalois F E]
+theorem isGalois_of_sup [FiniteDimensional F E] [IsGalois F E]
     (hL : (algebraMap E L).fieldRange ⊔ (algebraMap K L).fieldRange = ⊤) : IsGalois K L := by
   let E' := (IsScalarTower.toAlgHom F E L).fieldRange
   let K' := (IsScalarTower.toAlgHom F K L).fieldRange
@@ -62,7 +62,7 @@ private theorem isGalois_of_sup [FiniteDimensional F E] [IsGalois F E]
     (RingHom.ext fun x ↦ congrArg Subtype.val (k.apply_symm_apply x))
 
 /-- The restriction of automorphisms over `K` has image the automorphisms fixing `E ∩ K`. -/
-private theorem range_restrict_eq_fixingSubgroup [FiniteDimensional F E] [IsGalois F E]
+theorem range_restrict_eq_fixingSubgroup [FiniteDimensional F E] [IsGalois F E]
     [FiniteDimensional K L] [IsGalois K L] :
     (IntermediateField.restrictRestrictAlgEquivMapHom F E K L).range =
       (interField F E K L).fixingSubgroup := by
@@ -102,7 +102,7 @@ private theorem algHom_norm_eq_prod {Ω : Type*} [Field Ω] [Algebra F Ω] [IsAl
   exact Fintype.prod_equiv e _ _ fun _ ↦ rfl
 
 /-- Every embedding of a normal extension is a fixed embedding composed with an automorphism. -/
-private theorem exists_algEquiv_comp_eq {Ω : Type*} [Field Ω] [Algebra F Ω] [Normal F E]
+theorem exists_algEquiv_comp_eq {Ω : Type*} [Field Ω] [Algebra F Ω] [Normal F E]
     (j σ : E →ₐ[F] Ω) : ∃ g : E ≃ₐ[F] E, σ = j.comp (g : E →ₐ[F] E) := by
   let : Algebra E Ω := j.toRingHom.toAlgebra
   let : IsScalarTower F E Ω := IsScalarTower.of_algebraMap_eq fun x ↦ (j.commutes x).symm
@@ -253,5 +253,31 @@ theorem adjoin_singleton_eq_top_of_sup (x : E) (hx : IntermediateField.adjoin F 
   apply top_unique
   rw [← hL]
   exact sup_le (fun _ hy ↦ hE hy) (by rintro _ ⟨y, rfl⟩; exact A.algebraMap_mem y)
+
+
+/-- In a compositum, restriction from `Gal(L/K)` to `Gal(E/F)` is injective. -/
+theorem restrictRestrict_injective [FiniteDimensional F E] [IsGalois F E]
+    (hL : (algebraMap E L).fieldRange ⊔ (algebraMap K L).fieldRange = ⊤) :
+    haveI : IsGalois K L := isGalois_of_sup (F := F) hL
+    Function.Injective (IntermediateField.restrictRestrictAlgEquivMapHom F E K L) := by
+  have : IsGalois K L := isGalois_of_sup (F := F) hL
+  intro a b hab
+  have hmaps : (a.restrictScalars F : L →ₐ[F] L) = (b.restrictScalars F : L →ₐ[F] L) := by
+    refine algHom_ext_of_sup hL (fun x ↦ ?_) fun x ↦ (a.commutes x).trans (b.commutes x).symm
+    change (a.restrictScalars F) (algebraMap E L x) =
+      (b.restrictScalars F) (algebraMap E L x)
+    rw [← AlgEquiv.restrictNormal_commutes (a.restrictScalars F) E,
+      ← AlgEquiv.restrictNormal_commutes (b.restrictScalars F) E]
+    exact congrArg (fun g : E ≃ₐ[F] E ↦ algebraMap E L (g x)) hab
+  exact AlgEquiv.ext fun x ↦ DFunLike.congr_fun hmaps x
+
+/-- In a compositum, `|Gal(E / E ∩ K)| = [L : K]`. -/
+theorem card_fixingSubgroup_interField [FiniteDimensional F E] [IsGalois F E]
+    [FiniteDimensional K L]
+    (hL : (algebraMap E L).fieldRange ⊔ (algebraMap K L).fieldRange = ⊤) :
+    Nat.card (interField F E K L).fixingSubgroup = Module.finrank K L := by
+  have : IsGalois K L := isGalois_of_sup (F := F) hL
+  rw [← range_restrict_eq_fixingSubgroup, ← IsGalois.card_aut_eq_finrank]
+  exact Nat.card_congr (MonoidHom.ofInjective (restrictRestrict_injective hL)).toEquiv.symm
 
 end WeilConverse.DepthBounded

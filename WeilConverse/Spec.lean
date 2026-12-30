@@ -2479,9 +2479,9 @@ info: 'WeilConverse.Shared.differentExponent_eq_ramificationIdx_sub_one' depends
 #guard_msgs in
 #print axioms WeilConverse.DepthBounded.lemma_3_2
 
--- /-- info: 'WeilConverse.DepthBounded.proposition_3_4' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms WeilConverse.DepthBounded.proposition_3_4
+/-- info: 'WeilConverse.DepthBounded.proposition_3_4' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms WeilConverse.DepthBounded.proposition_3_4
 
 -- /-- info: 'WeilConverse.DepthBounded.proposition_4_2' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 -- #guard_msgs in

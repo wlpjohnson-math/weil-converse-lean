@@ -6,6 +6,8 @@ public import WeilConverse.Shared.Basic
 public import WeilConverse.Shared.RepTheory
 
 import WeilConverse.DepthBounded.DepthArithmetic
+import WeilConverse.DepthBounded.MackeyCompositum
+import WeilConverse.Shared.DirectSum
 import WeilConverse.Shared.Induction
 
 /-! # Statements on Weil representations for the depth-bounded local converse paper
@@ -197,6 +199,25 @@ variable [Algebra F K] [ValuativeExtension F K] [FiniteDimensional F K] [Algebra
   [Algebra E L] [ValuativeExtension E L] [FiniteDimensional E L] [IsScalarTower F E L]
   [Algebra K L] [ValuativeExtension K L] [FiniteDimensional K L] [IsScalarTower F K L]
 
+/-- Representations induced from two characters with the same conductor, for an additive character
+whose trace lift has level one: the quotient of their local constants is the quotient of the Tate
+constants, by (ε2), (ε3) and (ε5). -/
+theorem epsilon_induce_characterRep_div_eq (D : DeligneLanglands W C) {F' K' : LocalField.{u}}
+    [Algebra F' K'] [FiniteDimensional F' K'] [Algebra.IsSeparable F' K'] {ψ' : AddChar F' ℂ}
+    {θ θ' : K'ˣ →* ℂˣ} (hθ : IsSmooth θ) (hθ' : IsSmooth θ') (hψc : Continuous ψ')
+    (hψ₁ : ψ' ≠ 1) (hψK : HasLevel (traceLift K' ψ') 1)
+    (hc : conductorExponent θ' = conductorExponent θ) (s : ℂ) :
+    ((D.epsilon (induce W F' K' (characterRep C θ')) s ψ' /
+        D.epsilon (induce W F' K' (characterRep C θ)) s ψ' : ℂˣ) : ℂ) =
+      tateEpsilon θ' (traceLift K' ψ') / tateEpsilon θ (traceLift K' ψ') := by
+  rw [epsilon_induce_characterRep_div C D hθ' hθ s hψc hψ₁, Units.val_div_eq_div_val,
+    D.parameter _ (isWeilRep_characterRep hθ') s _ hψK,
+    D.parameter _ (isWeilRep_characterRep hθ) s _ hψK, D.tate θ' _ 1 hθ' hψK, D.tate θ _ 1 hθ hψK,
+    ArtinConductor.character C θ' hθ', ArtinConductor.character C θ hθ, hc]
+  refine mul_div_mul_right _ _ fun h0 ↦ ?_
+  have hq : (Nat.card 𝓀[K'] : ℂ) ≠ 0 := by exact_mod_cast (Nat.card_pos (α := 𝓀[K'])).ne'
+  exact hq ((Complex.cpow_eq_zero_iff _ _).1 h0).1
+
 /-- Proposition 3.4(i)–(iii). Its character identities are `IsConstruction.tateEpsilon_twistChar`
 and `IsConstruction.prod_tateEpsilon_div`. The twists can be reducible; the depth hypothesis
 is on the actual induction. The elements at which multiplicative characters are evaluated are
@@ -228,7 +249,58 @@ theorem proposition_3_4 (D : DeligneLanglands W C) (_A : ArtinConductor W C)
     artinConductor (R ⊗ τ) = artinConductor (R' ⊗ τ) ∧
     ∃ c : Eˣ, (c : E) = aeval (leadElt t w : E) P ∧
       ∀ s : ℂ, (D.epsilon (R' ⊗ τ) s ψ / D.epsilon (R ⊗ τ) s ψ) = (μ c)⁻¹ := by
-  sorry
+  intro w R R' τ θ θ'
+  classical
+  have hKS := h.isKummerSetup
+  have : IsGalois F E := hKS.isGalois
+  have : Algebra.IsSeparable E L := Algebra.isSeparable_tower_top_of_isSeparable F E L
+  have : Algebra.IsSeparable K L := Algebra.isSeparable_tower_top_of_isSeparable F K L
+  have : ValuativeExtension F L := ⟨fun {a b} ↦ by
+    rw [IsScalarTower.algebraMap_apply F E L a, IsScalarTower.algebraMap_apply F E L b,
+      ValuativeExtension.vle_iff_vle, ValuativeExtension.vle_iff_vle]⟩
+  obtain ⟨hψc, hψ₁⟩ := exists_hasLevel_iff.1 ⟨1, hψ⟩
+  have hFL : IsTame F L := IsTame.of_sup_eq_top hKS.isTame hK hL
+  have hψL : HasLevel (traceLift L ψ) 1 := by simpa using hFL.hasLevel_traceLift hψ
+  have hd' : (depth χ : ℚ) / ramificationIdx F K < ((n * M - 1 : ℕ) : ℚ) / n := by
+    rw [repDepth_induce_of_isTame hK, repDepth_characterRep hχ] at hd
+    have hd2 : (((depth χ : ℚ) / ramificationIdx F K : ℚ) : ℝ) <
+        ((((n * M - 1 : ℕ) : ℚ) / n : ℚ) : ℝ) := by
+      push_cast
+      exact hd
+    exact_mod_cast hd2
+  have hiso (ξ' : Eˣ →* ℂˣ) := induce_tensor_induce_iso C hKS.mul_comm hL hΓ ξ' χ
+  have htw (g : E ≃ₐ[F] E) := h.tateEpsilon_twistChar hK hL hχ hd' hb g
+  have hsm (g : E ≃ₐ[F] E) : IsSmooth (θ g) ∧ IsSmooth (θ' g) :=
+    ⟨isSmooth_of_conductorExponent_pos (by rw [(htw g).1]; omega),
+      isSmooth_of_conductorExponent_pos (by rw [(htw g).2.1]; omega)⟩
+  have hW (θ₀ : Lˣ →* ℂˣ) (h₀ : IsSmooth θ₀) : IsWeilRep (induce W F L (characterRep C θ₀)) :=
+    isWeilRep_induce C (isWeilRep_characterRep h₀)
+  obtain ⟨I⟩ := hiso ξ
+  obtain ⟨I'⟩ := hiso (ξ * μ)
+  obtain ⟨hS1, hS2, hS3⟩ := repDirectSum_facts D hψc hψ₁ Γ
+    (fun g : Γ ↦ induce W F L (characterRep C (θ g))) fun g ↦ hW _ (hsm g).1
+  obtain ⟨hS1', hS2', hS3'⟩ := repDirectSum_facts D hψc hψ₁ Γ
+    (fun g : Γ ↦ induce W F L (characterRep C (θ' g))) fun g ↦ hW _ (hsm g).2
+  have hRτ : IsWeilRep (R ⊗ τ) := isWeilRep_of_iso I.symm hS1
+  have hRτ' : IsWeilRep (R' ⊗ τ) := isWeilRep_of_iso I'.symm hS1'
+  refine ⟨⟨⟨I⟩, ⟨I'⟩⟩, fun g _ ↦ ?_, ?_, ?_⟩
+  · obtain ⟨c1, c2, C', hC', hlead, heps⟩ := htw g
+    refine ⟨c1, c2, C', hC', hlead, ?_⟩
+    rw [D.tate _ _ 1 (hsm g).2 hψL, D.tate _ _ 1 (hsm g).1 hψL]
+    exact heps
+  · rw [artinConductor_eq_of_iso I, artinConductor_eq_of_iso I', hS2, hS2']
+    refine Finset.sum_congr rfl fun g _ ↦ ?_
+    rw [_A.inductionFormula F L _ (isWeilRep_characterRep (hsm g).1),
+      _A.inductionFormula F L _ (isWeilRep_characterRep (hsm g).2),
+      ArtinConductor.character C _ (hsm g).1, ArtinConductor.character C _ (hsm g).2,
+      (htw g).1, (htw g).2.1, repDim_characterRep, repDim_characterRep]
+  · obtain ⟨c, hc, hprod⟩ := h.prod_tateEpsilon_div hK hL hχ hd' hb hΓ (AlgebraicClosure F) hP
+    refine ⟨c, hc, fun s ↦ Units.ext ?_⟩
+    rw [D.iso hRτ ⟨I⟩ s ψ hψc hψ₁, D.iso hRτ' ⟨I'⟩ s ψ hψc hψ₁, hS3 s, hS3' s,
+      ← Finset.prod_div_distrib, Units.coe_prod, ← hprod, ← Finset.prod_coe_sort Γ]
+    refine Finset.prod_congr rfl fun g _ ↦ ?_
+    exact epsilon_induce_characterRep_div_eq D (hsm g).1 (hsm g).2 hψc hψ₁ hψL
+      (by rw [(htw g).1, (htw g).2.1]) s
 
 end Construction
 
@@ -298,6 +370,92 @@ theorem proposition_4_2 (D : DeligneLanglands W C) (_A : ArtinConductor W C) (h�
       TwistEquivalent D ψ (R b) (R (-b)) {τ | IsWeilRep τ ∧ repDepth τ = 0} := by
   sorry
 
+omit [ValuativeExtension F E] [FiniteDimensional F E] [Algebra.IsSeparable F E] in
+/-- Proposition 4.3, existence of the twisting data: `K = F(ϖ_K)` with `ϖ_K ^ k = vϖ` exists as a
+local field, and it carries a character of depth one with leading element `w ϖ_K⁻¹` (§2.3). -/
+theorem exists_isSeparatingTwist (hψ : HasLevel ψ 1) {k : ℕ} (hk : 1 ≤ k)
+    (h : IsKummerSetup (2 * k + 1) ϖ t) (v w : 𝒪[F]ˣ) :
+    ∃ (K : LocalField.{u}) (a : Algebra F K) (ve : @ValuativeExtension F K _ _ _ _ a)
+      (f : @Module.Finite F K _ _ a.toModule) (sep : @Algebra.IsSeparable F K _ _ a),
+      letI : Algebra F K := a
+      letI : ValuativeExtension F K := ve
+      letI : FiniteDimensional F K := f
+      letI : Algebra.IsSeparable F K := sep
+      ∃ (ϖK : K) (χ : Kˣ →* ℂˣ), IsSeparatingTwist ψ ϖ k v w ϖK χ := by
+  set c : F := ((v : 𝒪[F]) : F) * ϖ with hc
+  have hvc : 𝓋[F] c = 1 := by
+    rw [hc, AddValuation.map_mul, integer_isUnit_iff.1 v.isUnit, h.normalizedValuation_eq_one,
+      zero_add]
+  have hk0 : k ≠ 0 := by omega
+  have hc0 : c ≠ 0 := by
+    rintro h0
+    rw [h0, AddValuation.map_zero] at hvc
+    exact absurd hvc (by decide)
+  have hkF : (k : F) ≠ 0 := by
+    intro h0
+    have h1 : ((k : 𝒪[F]) : F) = 0 := by simpa using h0
+    have h2 : IsLocalRing.residue 𝒪[F] (k : 𝒪[F]) = 0 := by
+      rw [show (k : 𝒪[F]) = 0 from Subtype.ext h1, map_zero]
+    rw [map_natCast, CharP.cast_eq_zero_iff 𝓀[F] (ringChar 𝓀[F])] at h2
+    have := Nat.le_of_dvd (by omega) h2
+    have := h.lt_ringChar
+    omega
+  let P : F[X] := X ^ k - Polynomial.C c
+  have hirr : Irreducible P := irreducible_X_pow_sub_C_of_normalizedValuation_eq_one hk0 hvc
+  have : Fact (Irreducible P) := ⟨hirr⟩
+  have hfin : FiniteDimensional F (AdjoinRoot P) := (AdjoinRoot.powerBasis hirr.ne_zero).finite
+  obtain ⟨vr, tp, hloc, hve⟩ := exists_isNonarchimedeanLocalField F (AdjoinRoot P)
+  let K : LocalField.{u} := @LocalField.mk (AdjoinRoot P) _ vr tp hloc
+  let ϖK : K := AdjoinRoot.root P
+  have hpow : ϖK ^ k = algebraMap F K c := by
+    have h0 := AdjoinRoot.eval₂_root P
+    simp only [P, eval₂_sub, eval₂_X_pow, eval₂_C, sub_eq_zero] at h0
+    rw [← AdjoinRoot.algebraMap_eq] at h0
+    exact h0
+  have hadj : IntermediateField.adjoin F {ϖK} = ⊤ := by
+    rw [← IntermediateField.toSubalgebra_eq_top,
+      IntermediateField.adjoin_simple_toSubalgebra_of_isAlgebraic
+        (Algebra.IsAlgebraic.isAlgebraic _)]
+    exact AdjoinRoot.adjoinRoot_eq_top
+  have hsepP : P.Separable := separable_X_pow_sub_C c hkF hc0
+  have hsep : Algebra.IsSeparable F K := by
+    have hx : IsSeparable F ϖK := by
+      refine hsepP.of_dvd (minpoly.dvd F ϖK ?_)
+      simpa [P, aeval_def, sub_eq_zero] using hpow
+    have h1 := (IntermediateField.isSeparable_adjoin_simple_iff_isSeparable F K).2 hx
+    rw [hadj] at h1
+    exact Algebra.IsSeparable.of_algHom F (⊤ : IntermediateField F K)
+      (IntermediateField.topEquiv (F := F) (E := K)).symm.toAlgHom
+  have hϖK : 𝓋[K] ϖK = 1 := normalizedValuation_eq_one_of_pow_eq_uniformizer hvc hpow hadj
+  have htame : IsTame F K := by
+    refine (isTame_iff_of_pow_eq_uniformizer hvc hpow hadj).2 fun hd ↦ ?_
+    have := Nat.le_of_dvd (by omega) hd
+    have := h.lt_ringChar
+    omega
+  have hψK : HasLevel (traceLift K ψ) 1 := by simpa using htame.hasLevel_traceLift hψ
+  have hϖK0 : ϖK ≠ 0 := by
+    rintro h0
+    rw [h0, AddValuation.map_zero] at hϖK
+    exact absurd hϖK (by decide)
+  set lead : K := algebraMap F K ((w : 𝒪[F]) : F) * ϖK⁻¹ with hlead
+  have hvlead : 𝓋[K] lead = ((1 : ℤ) - (2 : ℕ) : ℤ) := by
+    have hinv : 𝓋[K] ϖK⁻¹ = ((-1 : ℤ) : WithTop ℤ) := by
+      have h1 := (𝓋[K]).map_mul ϖK ϖK⁻¹
+      rw [mul_inv_cancel₀ hϖK0, AddValuation.map_one, hϖK] at h1
+      generalize 𝓋[K] ϖK⁻¹ = x at h1 ⊢
+      induction x using WithTop.recTopCoe with
+      | top => exact absurd h1 (by decide)
+      | coe x =>
+        have h2 : (0 : ℤ) = 1 + x := by exact_mod_cast h1
+        rw [show x = -1 by omega]
+    rw [hlead, AddValuation.map_mul, normalizedValuation_algebraMap,
+      integer_isUnit_iff.1 w.isUnit, smul_zero, zero_add, hinv]
+    norm_num
+  obtain ⟨χ, hχa, hχl, -, -⟩ := exists_character_of_isLeadingElement hψK le_rfl hvlead
+    (ϖ := Units.mk0 ϖK hϖK0) hϖK 1 1
+  refine ⟨K, inferInstance, hve, hfin, hsep, ϖK, χ, hpow, hadj, ?_, hχl⟩
+  rw [depth, hχa]
+
 /-- Proposition 4.3(i)–(iii). The character identities are `IsSeparatingTwist.tateEpsilon_div`,
 `exists_forall_tateEpsilon_div_ne_one` and `IsSeparatingTwist.tateEpsilon_div_ne_one_of_prime_card`.
 Part (iii) uses the residue expression for the quotient in (ii) and includes existence of
@@ -333,6 +491,9 @@ theorem proposition_4_3 (D : DeligneLanglands W C) (_A : ArtinConductor W C) (h�
     (Nat.card 𝓀[F] = ringChar 𝓀[F] → ∀ v w : 𝒪[F]ˣ,
       sepQuotient (residueChar ψ hψ) k b (IsLocalRing.residue 𝒪[F] (v : 𝒪[F]))
         (IsLocalRing.residue 𝒪[F] (w : 𝒪[F])) ≠ 1) := by
+  intro n R
+  obtain ⟨hs1, hs2⟩ := sepQuotient_separates hψ hk h hb
+  refine ⟨?_, fun v w ↦ exists_isSeparatingTwist hψ hk h v w, hs1, hs2⟩
   sorry
 
 /-- Corollary 4.4. The least separating depth is attained, and any twist at that depth in the

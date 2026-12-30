@@ -520,7 +520,8 @@ structure DeligneLanglands (W : WeilGroupData.{u}) (C : Reciprocity W geometric)
         epsilon (induce W F K ρ) s ψ / epsilon (induce W F K σ) s ψ =
           epsilon ρ s (traceLift K ψ) / epsilon σ s (traceLift K ψ)
 
-private theorem isWeilRep_of_iso {ρ σ : WeilRep W F} (e : ρ ≅ σ) (hρ : IsWeilRep ρ) :
+/-- A representation isomorphic to a Weil representation is a Weil representation. -/
+theorem isWeilRep_of_iso {ρ σ : WeilRep W F} (e : ρ ≅ σ) (hρ : IsWeilRep ρ) :
     IsWeilRep σ := by
   have := hρ.1
   let equiv := Representation.equivOfIso e
