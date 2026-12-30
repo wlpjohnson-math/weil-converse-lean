@@ -240,7 +240,7 @@ end Construction
 
 section Representations
 
-open CategoryTheory LocalConstants Shared
+open CategoryTheory LocalConstants Shared ValuativeRel
 
 local instance : Fact (Nat.Prime 3) := ⟨by decide⟩
 
@@ -249,6 +249,26 @@ private noncomputable def Q3 : LocalField := ⟨ℚ_[3]⟩
 /-- A concrete local field admits the standing level-one character. -/
 example : ∃ ψ : AddChar Q3 ℂ, HasLevel ψ 1 :=
   exists_hasLevel_one Q3
+
+/-- With arithmetic reciprocity a uniformizer acts by the residue-field Frobenius. -/
+example {W : WeilGroupData.{0}} (C : Reciprocity W false) (π : Q3ˣ) (g : W.group Q3)
+    (hπ : 𝓋[Q3] (π : Q3) = 1) (hg : weilAbelianize W Q3 g = C.art Q3 π) :
+    letI := W.closureValuativeRel Q3
+    ∀ x : 𝒪[AlgebraicClosure Q3], ∃ y : 𝒪[AlgebraicClosure Q3],
+      (y : AlgebraicClosure Q3) =
+        (show AlgebraicClosure Q3 ≃ₐ[Q3] AlgebraicClosure Q3 from g.val) x ∧
+        IsLocalRing.residue _ y = IsLocalRing.residue _ x ^ Nat.card 𝓀[Q3] := by
+  simpa [C.uniformizer Q3 π g hπ hg] using W.frobeniusAction Q3 g
+
+/-- With geometric reciprocity the residue-field Frobenius reverses the uniformizer action. -/
+example {W : WeilGroupData.{0}} (C : Reciprocity W true) (π : Q3ˣ) (g : W.group Q3)
+    (hπ : 𝓋[Q3] (π : Q3) = 1) (hg : weilAbelianize W Q3 g = C.art Q3 π) :
+    letI := W.closureValuativeRel Q3
+    ∀ x : 𝒪[AlgebraicClosure Q3], ∃ y : 𝒪[AlgebraicClosure Q3],
+      (y : AlgebraicClosure Q3) =
+        (show AlgebraicClosure Q3 ≃ₐ[Q3] AlgebraicClosure Q3 from g.val) x ∧
+        IsLocalRing.residue _ y ^ Nat.card 𝓀[Q3] = IsLocalRing.residue _ x := by
+  simpa [C.uniformizer Q3 π g hπ hg] using W.frobeniusAction Q3 g
 
 /-- In the degree-one `ℚ_3` tower, one inner automorphism conjugates the iterated inclusion
 to the direct inclusion. -/

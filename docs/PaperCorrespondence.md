@@ -74,7 +74,7 @@ draft. Lean names are in `WeilConverse.DepthBounded` unless a different namespac
 | Proposition 3.4(i)–(iii) | `prop:bookkeeping` | Statement only | `proposition_3_4` |
 | §4, the family `R_b` | `ss:C` | Formalized | `depthTwoMember` |
 | Proposition 4.2(i)–(ii) | `prop:Cbasic` | Statement only | `proposition_4_2` |
-| Proposition 4.3(i)–(iii) | `prop:sepC` | Statement only | `proposition_4_3` |
+| Proposition 4.3(i)–(iii) | `prop:sepC` | Statement only | `proposition_4_3` includes the existence of twisting data for every pair of units |
 | Corollary 4.4 | `cor:sepC` | Statement only | `corollary_4_4` |
 | Corollary 5.1(i)–(ii), including the final consequences | `cor:sharpD` | Statement only | `corollary_5_1_rank`, `corollary_5_1_depth_two` |
 
@@ -85,18 +85,20 @@ draft. Lean names are in `WeilConverse.DepthBounded` unless a different namespac
 | Lemma 2.1, trace of fractional ideals | `lem:tracenorm` | Formalized | `LocalConstants.IsTame.map_trace_primeZPow` |
 | Lemma 2.1, norm bounds | `lem:tracenorm`, `eq:tracenorm` | Formalized, more general | `LocalConstants.exists_norm_one_add_eq`, `LocalConstants.map_norm_unitFiltration_le` also apply to finite wild extensions |
 | Weil group and upper filtration (§2.2) | `ss:depth` | Assumed | `WeilConverse.Shared.WeilGroupData` |
+| Frobenius and reciprocity normalization (§2.2; Tate, (1.4.1)) | `ss:depth` | Assumed | `WeilConverse.Shared.WeilGroupData.frobeniusAction` fixes the arithmetic degree on the residue field of the algebraic closure |
 | Weil-group inclusions in finite separable towers (§2.2 and proof of Lemma 2.8) | `ss:depth`, `lem:mackey` | Assumed | `WeilConverse.Shared.WeilGroupData.inclusionTower` gives compatibility up to conjugation by an element of the base Weil group |
 | Finite quotients of tame inertia (§2.2 and proof of Lemma 2.4(i)) | `ss:depth`, `lem:probes` | Assumed | `WeilConverse.Shared.WeilGroupData.tameProcyclic` gives cyclic quotients of order prime to the residue characteristic |
 | Conductor and depth (§2.2) | `ss:depth` | Formalized | `WeilConverse.Shared.artinConductor` and `WeilConverse.Shared.repDepth` for representations, `LocalConstants.conductorExponent` and `LocalConstants.depth` for characters |
 | Restriction by norm | `C:norm` | Assumed | `WeilConverse.Shared.Reciprocity.norm` |
 | Transfer, conjugation and the upper filtration under reciprocity | `C:ver`, `C:conj`, `C:upper` | Assumed | `WeilConverse.Shared.Reciprocity.transfer`, `conjugation`, `unitImage` and `upperImage` |
 | Artin conductor under induction | `eq:condind` | Assumed | `WeilConverse.Shared.ArtinConductor.inductionFormula` |
+| Artin conductor under direct sums and on characters (§2.2) | `ss:depth` | Statement only | `WeilConverse.Shared.ArtinConductor.additivity`, `WeilConverse.Shared.ArtinConductor.character` |
 | Lemma 2.2 (D3), tame upper-filtration restriction | `lem:depth`, `D:res` | Assumed | `WeilConverse.Shared.WeilGroupData.upperTame` |
 | Lemma 2.2 (D3), equality of wild inertia and depth under tame restriction | `lem:depth`, `D:res` | Not formalized | Both follow from `WeilConverse.Shared.WeilGroupData.upperTame`. The repository has no Lean statement for either consequence |
 | Lemma 2.2, depth formulas for conductors and for twists | `lem:depth`, `D:cond`, `D:twist` | Not formalized | The definitions and assumptions provide the inputs for these formulas. The repository has no Lean statement for either formula |
 | Depth under induction and tame probes | `lem:inddepth`, `lem:probes` | Not formalized | The character forms take the twisting extension and character as inputs |
 | Level and leading elements (§2.3) | `ss:eps` | Formalized | `LocalConstants.HasLevel`, `LocalConstants.IsLeadingElement`, `LocalConstants.exists_isLeadingElement`, `LocalConstants.IsLeadingElement.normalizedValuation_eq`, `LocalConstants.IsLeadingElement.isLeadingElement_iff`, `LocalConstants.exists_character_of_isLeadingElement` |
-| Additivity of epsilon factors | `E:add` | Assumed | `WeilConverse.Shared.DeligneLanglands.additivity` and `exactSequence` |
+| Additivity of epsilon factors | `E:add` | Statement only | `WeilConverse.Shared.DeligneLanglands.additivity` follows from the assumed field `exactSequence` |
 | Induction of epsilon factors (ε5) | `E:ind` | Not formalized | The formula follows from the assumed field `WeilConverse.Shared.DeligneLanglands.inductionDegreeZero` |
 | Tate's formula | `E:tate` | Assumed | `WeilConverse.Shared.DeligneLanglands.tate` refers to `LocalConstants.tateEpsilon`, computed by `LocalConstants.tateEpsilon_eq_tateGaussSum` |
 | Dependence on the complex parameter | `E:s`, `eq:sdep` | Assumed | `WeilConverse.Shared.DeligneLanglands.parameter` uses the level-one formula, with tame trace lift preserving the level by `LocalConstants.IsTame.hasLevel_traceLift` |
@@ -201,8 +203,9 @@ The representation statements use the following conventions.
   instead allows any nontrivial continuous additive character.
 - Weil representations have finite complex dimension and open kernel on inertia. Epsilon factors
   are units in `ℂ`. `TwistEquivalent` compares the epsilon functions at every complex parameter.
-- `Reciprocity W geometric` uses Hausdorff abelianization. A uniformizer has degree `-1` for
-  geometric reciprocity and `1` for arithmetic reciprocity.
+- `Reciprocity W geometric` uses Hausdorff abelianization. A uniformizer acts on the residue field
+  of the algebraic closure by inverse `q`-power Frobenius for geometric reciprocity and by
+  `q`-power Frobenius for arithmetic reciprocity, of degree `-1` and `1`, respectively.
 - On (F^×), depth is the truncated natural subtraction `a(χ) − 1`. On representations of
   `W_F` depth is the nonnegative infimum of the upper-ramification cutoffs.
 

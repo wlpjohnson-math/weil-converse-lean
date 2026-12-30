@@ -1159,6 +1159,20 @@ fields:
           (∀ v > 0, ∀ (x : ↥(self.upper F 0)), ↑x ∈ self.upper F v → f x = 1) →
             IsCyclic Q ∧ (Nat.card Q).Coprime (ringChar 𝓀[F.carrier])
   WeilConverse.Shared.WeilGroupData.frobeniusDegree : (F : LocalField) → ↥(self.group F) →* Multiplicative ℤ
+  WeilConverse.Shared.WeilGroupData.closureValuativeRel : (F : LocalField) → ValuativeRel (AlgebraicClosure F.carrier)
+  WeilConverse.Shared.WeilGroupData.closureValuativeExtension : ∀ (F : LocalField),
+      ValuativeExtension F.carrier (AlgebraicClosure F.carrier)
+  WeilConverse.Shared.WeilGroupData.frobeniusAction : ∀ (F : LocalField) (g : ↥(self.group F)),
+      let d := Multiplicative.toAdd ((self.frobeniusDegree F) g);
+      let q := Nat.card 𝓀[F.carrier];
+      ∀ (x : ↥𝒪[AlgebraicClosure F.carrier]),
+        ∃ y,
+          ↑y =
+              (have this := ↑g;
+                this)
+                ↑x ∧
+            (IsLocalRing.residue ↥𝒪[AlgebraicClosure F.carrier]) y ^ q ^ (-d).toNat =
+              (IsLocalRing.residue ↥𝒪[AlgebraicClosure F.carrier]) x ^ q ^ d.toNat
   WeilConverse.Shared.WeilGroupData.frobeniusSurjective : ∀ (F : LocalField),
       Function.Surjective ⇑(self.frobeniusDegree F)
   WeilConverse.Shared.WeilGroupData.frobeniusKernel : ∀ (F : LocalField), (self.frobeniusDegree F).ker = self.upper F 0
@@ -1234,6 +1248,20 @@ constructor:
             (∀ v > 0, ∀ (x : ↥(upper F 0)), ↑x ∈ upper F v → f x = 1) →
               IsCyclic Q ∧ (Nat.card Q).Coprime (ringChar 𝓀[F.carrier]))
     (frobeniusDegree : (F : LocalField) → ↥(group F) →* Multiplicative ℤ)
+    (closureValuativeRel : (F : LocalField) → ValuativeRel (AlgebraicClosure F.carrier))
+    (closureValuativeExtension : ∀ (F : LocalField), ValuativeExtension F.carrier (AlgebraicClosure F.carrier))
+    (frobeniusAction :
+      ∀ (F : LocalField) (g : ↥(group F)),
+        let d := Multiplicative.toAdd ((frobeniusDegree F) g);
+        let q := Nat.card 𝓀[F.carrier];
+        ∀ (x : ↥𝒪[AlgebraicClosure F.carrier]),
+          ∃ y,
+            ↑y =
+                (have this := ↑g;
+                  this)
+                  ↑x ∧
+              (IsLocalRing.residue ↥𝒪[AlgebraicClosure F.carrier]) y ^ q ^ (-d).toNat =
+                (IsLocalRing.residue ↥𝒪[AlgebraicClosure F.carrier]) x ^ q ^ d.toNat)
     (frobeniusSurjective : ∀ (F : LocalField), Function.Surjective ⇑(frobeniusDegree F))
     (frobeniusKernel : ∀ (F : LocalField), (frobeniusDegree F).ker = upper F 0)
     (inclusion :
@@ -1535,10 +1563,6 @@ info: structure WeilConverse.Shared.ArtinConductor.{u} {geometric : Bool} (W : W
   Prop
 number of parameters: 3
 fields:
-  WeilConverse.Shared.ArtinConductor.additivity : ∀ {F : LocalField} (ρ σ : WeilRep W F),
-      IsWeilRep ρ → IsWeilRep σ → artinConductor (repSum ρ σ) = artinConductor ρ + artinConductor σ
-  WeilConverse.Shared.ArtinConductor.character : ∀ {F : LocalField} (χ : F.carrierˣ →* ℂˣ),
-      IsSmooth χ → artinConductor (characterRep C χ) = ↑(conductorExponent χ)
   WeilConverse.Shared.ArtinConductor.inductionFormula : ∀ (F K : LocalField) [inst : Algebra F.carrier K.carrier]
       [inst_1 : ValuativeExtension F.carrier K.carrier] [inst_2 : FiniteDimensional F.carrier K.carrier]
       [inst_3 : Algebra.IsSeparable F.carrier K.carrier] (ρ : WeilRep W K),
@@ -1547,12 +1571,6 @@ fields:
           ↑(residueDegree F K) * (artinConductor ρ + ↑(differentExponent F K) * ↑(repDim ρ))
 constructor:
   WeilConverse.Shared.ArtinConductor.mk.{u} {geometric : Bool} {W : WeilGroupData} {C : Reciprocity W geometric}
-    (additivity :
-      ∀ {F : LocalField} (ρ σ : WeilRep W F),
-        IsWeilRep ρ → IsWeilRep σ → artinConductor (repSum ρ σ) = artinConductor ρ + artinConductor σ)
-    (character :
-      ∀ {F : LocalField} (χ : F.carrierˣ →* ℂˣ),
-        IsSmooth χ → artinConductor (characterRep C χ) = ↑(conductorExponent χ))
     (inductionFormula :
       ∀ (F K : LocalField) [inst : Algebra F.carrier K.carrier] [inst_1 : ValuativeExtension F.carrier K.carrier]
         [inst_2 : FiniteDimensional F.carrier K.carrier] [inst_3 : Algebra.IsSeparable F.carrier K.carrier]
@@ -1578,15 +1596,6 @@ info: structure WeilConverse.Shared.DeligneLanglands.{u} {geometric : Bool} (W :
 number of parameters: 3
 fields:
   WeilConverse.Shared.DeligneLanglands.epsilon : {F : LocalField} → WeilRep W F → ℂ → AddChar F.carrier ℂ → ℂˣ
-  WeilConverse.Shared.DeligneLanglands.iso : ∀ {F : LocalField} {ρ σ : WeilRep W F},
-      IsWeilRep ρ →
-        Nonempty (ρ ≅ σ) →
-          ∀ (s : ℂ) (ψ : AddChar F.carrier ℂ), Continuous ⇑ψ → ψ ≠ 1 → self.epsilon ρ s ψ = self.epsilon σ s ψ
-  WeilConverse.Shared.DeligneLanglands.additivity : ∀ {F : LocalField} (ρ σ : WeilRep W F),
-      IsWeilRep ρ →
-        IsWeilRep σ →
-          ∀ (s : ℂ) (ψ : AddChar F.carrier ℂ),
-            Continuous ⇑ψ → ψ ≠ 1 → self.epsilon (repSum ρ σ) s ψ = self.epsilon ρ s ψ * self.epsilon σ s ψ
   WeilConverse.Shared.DeligneLanglands.exactSequence : ∀ {F : LocalField} (S : ShortComplex (WeilRep W F)),
       S.ShortExact →
         IsWeilRep S.X₁ →
@@ -1626,16 +1635,6 @@ fields:
 constructor:
   WeilConverse.Shared.DeligneLanglands.mk.{u} {geometric : Bool} {W : WeilGroupData} {C : Reciprocity W geometric}
     (epsilon : {F : LocalField} → WeilRep W F → ℂ → AddChar F.carrier ℂ → ℂˣ)
-    (iso :
-      ∀ {F : LocalField} {ρ σ : WeilRep W F},
-        IsWeilRep ρ →
-          Nonempty (ρ ≅ σ) → ∀ (s : ℂ) (ψ : AddChar F.carrier ℂ), Continuous ⇑ψ → ψ ≠ 1 → epsilon ρ s ψ = epsilon σ s ψ)
-    (additivity :
-      ∀ {F : LocalField} (ρ σ : WeilRep W F),
-        IsWeilRep ρ →
-          IsWeilRep σ →
-            ∀ (s : ℂ) (ψ : AddChar F.carrier ℂ),
-              Continuous ⇑ψ → ψ ≠ 1 → epsilon (repSum ρ σ) s ψ = epsilon ρ s ψ * epsilon σ s ψ)
     (exactSequence :
       ∀ {F : LocalField} (S : ShortComplex (WeilRep W F)),
         S.ShortExact →
@@ -1754,6 +1753,27 @@ universe u
 
 variable {W : WeilGroupData.{u}} {F E K L : LocalField.{u}} {geometric : Bool}
   {C : Reciprocity W geometric} {ψ : AddChar F ℂ}
+
+theorem spec_artin_conductor_additivity (ρ σ : WeilRep W F) (hρ : IsWeilRep ρ) (hσ : IsWeilRep σ) :
+    artinConductor (repSum ρ σ) = artinConductor ρ + artinConductor σ :=
+  ArtinConductor.additivity ρ σ hρ hσ
+
+theorem spec_artin_conductor_character (C : Reciprocity W geometric) (χ : Fˣ →* ℂˣ)
+    (hχ : IsSmooth χ) :
+    artinConductor (characterRep C χ) = conductorExponent χ :=
+  ArtinConductor.character C χ hχ
+
+theorem spec_deligne_langlands_iso (D : DeligneLanglands W C) {ρ σ : WeilRep W F}
+    (hρ : IsWeilRep ρ) (hiso : Nonempty (ρ ≅ σ))
+    (s : ℂ) (ψ : AddChar F ℂ) (hψ : Continuous ψ) (hψ₁ : ψ ≠ 1) :
+    D.epsilon ρ s ψ = D.epsilon σ s ψ :=
+  D.iso hρ hiso s ψ hψ hψ₁
+
+theorem spec_deligne_langlands_additivity (D : DeligneLanglands W C)
+    (ρ σ : WeilRep W F) (hρ : IsWeilRep ρ) (hσ : IsWeilRep σ)
+    (s : ℂ) (ψ : AddChar F ℂ) (hψ : Continuous ψ) (hψ₁ : ψ ≠ 1) :
+    D.epsilon (repSum ρ σ) s ψ = D.epsilon ρ s ψ * D.epsilon σ s ψ :=
+  D.additivity ρ σ hρ hσ s ψ hψ hψ₁
 
 theorem spec_ls_iff_of_additive_character (D : DeligneLanglands W C) {n : ℕ} (hn : 2 ≤ n)
     {ψ' : AddChar F ℂ} (hψ : Continuous ψ) (hψ₁ : ψ ≠ 1)
@@ -1884,6 +1904,14 @@ theorem spec_proposition_4_3 (D : DeligneLanglands W C) (_A : ArtinConductor W C
         (D.epsilon (R b ⊗ τ) (1 / 2) ψ / D.epsilon (R (-b) ⊗ τ) (1 / 2) ψ : ℂ) =
           sepQuotient (residueChar ψ hψ) k b (IsLocalRing.residue 𝒪[F] (v : 𝒪[F]))
             (IsLocalRing.residue 𝒪[F] (w : 𝒪[F]))) ∧
+    (∀ v w : 𝒪[F]ˣ, ∃ (K : LocalField.{u}) (a : Algebra F K)
+      (ve : @ValuativeExtension F K _ _ _ _ a) (f : @Module.Finite F K _ _ a.toModule)
+      (sep : @Algebra.IsSeparable F K _ _ a),
+      letI : Algebra F K := a
+      letI : ValuativeExtension F K := ve
+      letI : FiniteDimensional F K := f
+      letI : Algebra.IsSeparable F K := sep
+      ∃ (ϖK : K) (χ : Kˣ →* ℂˣ), IsSeparatingTwist ψ ϖ k v w ϖK χ) ∧
     (∀ w : 𝒪[F]ˣ, ∃ v : 𝒪[F]ˣ,
       sepQuotient (residueChar ψ hψ) k b (IsLocalRing.residue 𝒪[F] (v : 𝒪[F]))
         (IsLocalRing.residue 𝒪[F] (w : 𝒪[F])) ≠ 1) ∧
@@ -1961,6 +1989,22 @@ theorem spec_corollary_5_1_rank (D : DeligneLanglands W C) {n M : ℕ} (hn : 3 �
   corollary_5_1_rank D hn hM hd hagree hsep hc
 
 /-! ### Axiom guards for representation statements -/
+
+-- /-- info: 'WeilConverse.Shared.ArtinConductor.additivity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+-- #guard_msgs in
+-- #print axioms WeilConverse.Shared.ArtinConductor.additivity
+
+-- /-- info: 'WeilConverse.Shared.ArtinConductor.character' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+-- #guard_msgs in
+-- #print axioms WeilConverse.Shared.ArtinConductor.character
+
+-- /-- info: 'WeilConverse.Shared.DeligneLanglands.iso' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+-- #guard_msgs in
+-- #print axioms WeilConverse.Shared.DeligneLanglands.iso
+
+-- /-- info: 'WeilConverse.Shared.DeligneLanglands.additivity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+-- #guard_msgs in
+-- #print axioms WeilConverse.Shared.DeligneLanglands.additivity
 
 -- /-- info: 'WeilConverse.DepthBounded.ls_iff_of_additive_character' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 -- #guard_msgs in

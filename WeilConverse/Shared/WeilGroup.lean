@@ -43,8 +43,9 @@ attribute [instance] LocalField.field LocalField.valuativeRel LocalField.topolog
 instance : CoeSort LocalField.{u} (Type u) := ⟨LocalField.carrier⟩
 
 /-- The local Weil group and its extension subgroups, from John Tate, *Number theoretic
-background*, §§1.2 and 2.2, with the upper filtration from Jean-Pierre Serre, *Local Fields*,
-Ch. IV, §§2–3 (in particular §2, Propositions 7 and 9). The tame restriction identity is
+background* (1979), (1.1), (1.4.1) and (1.4.5), with the upper filtration from Jean-Pierre
+Serre, *Local Fields*, Ch. IV, §§2–3 (in particular §2, Propositions 7 and 9).
+The tame restriction identity is
 Colin J. Bushnell and Guy Henniart,
 *Higher ramification and the local Langlands correspondence*, §1.2, Lemma 1.
 See also the depth-bounded paper, §2.2 and (D3). Frobenius degree is measured using arithmetic
@@ -52,17 +53,20 @@ Frobenius. The topology on inertia is its topology as a subgroup of the absolute
 structure WeilGroupData where
   /-- `W_F ⊆ G_F`. -/
   group : ∀ F : LocalField.{u}, Subgroup (Field.absoluteGaloisGroup F)
-  /-- `W_F` is dense in `G_F` (Tate, §1.2, (1.2.1)). -/
+  /-- `W_F` is dense in `G_F` (Tate, *Number theoretic background* (1979), (1.4.1)). -/
   groupDense : ∀ F : LocalField.{u}, Dense (group F : Set (Field.absoluteGaloisGroup F))
   /-- `G_F^v ⊆ W_F` for `v ≥ 0`, with `G_F^0 = I_F`. -/
   upper : ∀ F : LocalField.{u}, ℝ → Subgroup (group F)
-  /-- Inertia is compact for the induced Krull topology (Deligne, §2.2.2). -/
+  /-- Inertia is compact for the induced Krull topology (Pierre Deligne, *Les constantes
+  des équations fonctionnelles des fonctions L* (1973), §§2.2.2 and 2.2.4). -/
   inertiaCompact : ∀ F : LocalField.{u}, IsCompact (upper F 0 : Set (group F))
   /-- `G_F^v` is normal. -/
   upperNormal : ∀ (F : LocalField.{u}) (v : ℝ), 0 ≤ v → (upper F v).Normal
   /-- The upper filtration is decreasing on the nonnegative indices. -/
   upperAntitone : ∀ (F : LocalField.{u}) {v w : ℝ}, 0 ≤ v → v ≤ w → upper F w ≤ upper F v
-  /-- Every open neighborhood of `1` in inertia contains `G_F^v` for all sufficiently large `v`. -/
+  /-- Every open neighborhood of `1` in inertia contains `G_F^v` for large `v`. In the
+  inverse-limit filtration, each finite Galois quotient has trivial upper groups for large `v`
+  (Jean-Pierre Serre, *Local Fields*, Ch. IV, §3, Proposition 14 and Remark 1 after its proof). -/
   upperCofinal : ∀ (F : LocalField.{u}) (U : Set (upper F 0)), IsOpen U → 1 ∈ U →
     ∃ r : ℝ, 0 ≤ r ∧ ∀ v > r, ∀ x : upper F 0, (x : group F) ∈ upper F v → x ∈ U
   /-- The closure of the union of the positive upper groups is pro-`p`, expressed by its
@@ -83,6 +87,29 @@ structure WeilGroupData where
         IsCyclic Q ∧ (Nat.card Q).Coprime (ringChar 𝓀[F])
   /-- The degree homomorphism sends arithmetic Frobenius to `1` in `ℤ`. -/
   frobeniusDegree : ∀ F : LocalField.{u}, group F →* Multiplicative ℤ
+  /-- The valuative relation on the algebraic closure, from the unique extension of the
+  local-field valuation (Pierre Deligne, *Les constantes des équations fonctionnelles des
+  fonctions L* (1973), §2.2.2). The extension from a separable closure through a purely
+  inseparable extension is determined by taking powers and is independent of reciprocity. -/
+  closureValuativeRel : ∀ F : LocalField.{u}, ValuativeRel (AlgebraicClosure F)
+  /-- The closure valuation restricts to the valuation on `F` (Deligne, *Les constantes des
+  équations fonctionnelles des fonctions L* (1973), §2.2.2), for either reciprocity convention. -/
+  closureValuativeExtension : ∀ F : LocalField.{u},
+    letI := closureValuativeRel F
+    ValuativeExtension F (AlgebraicClosure F)
+  /-- A degree-`d` element acts on the residue field of the closure by the `d`-th power of
+  arithmetic Frobenius `x ↦ x ^ q` (Tate, *Number theoretic background* (1979), (1.4.1)).
+  For negative `d` the equation applies the inverse iterate by moving the positive power to
+  the image side. In particular degree `-1` gives geometric Frobenius. The degree and its
+  residue action are fixed for both choices of reciprocity. -/
+  frobeniusAction : ∀ (F : LocalField.{u}) (g : group F),
+    letI := closureValuativeRel F
+    let d := (frobeniusDegree F g).toAdd
+    let q := Nat.card 𝓀[F]
+    ∀ x : 𝒪[AlgebraicClosure F], ∃ y : 𝒪[AlgebraicClosure F],
+      (y : AlgebraicClosure F) =
+        (show AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F from g.val) x ∧
+      IsLocalRing.residue _ y ^ (q ^ (-d).toNat) = IsLocalRing.residue _ x ^ (q ^ d.toNat)
   /-- `W_F / I_F ≃ ℤ`, with the indicated generator. -/
   frobeniusSurjective : ∀ F : LocalField.{u}, Function.Surjective (frobeniusDegree F)
   /-- `I_F` is the kernel of the Frobenius degree. -/
@@ -127,7 +154,8 @@ structure WeilGroupData where
   inertiaIndex : ∀ (F K : LocalField.{u}) [Algebra F K] [ValuativeExtension F K]
     [FiniteDimensional F K] [Algebra.IsSeparable F K],
     ((inclusion F K).range.subgroupOf (upper F 0)).index = ramificationIdx F K
-  /-- `W_K` is open in the Weil topology, in which inertia is open with its Krull topology. -/
+  /-- `W_K` is open in the Weil topology, in which inertia is open with its Krull topology
+  (Tate, *Number theoretic background* (1979), (1.1) and (1.4.1)). -/
   inclusionOpen : ∀ (F K : LocalField.{u}) [Algebra F K] [FiniteDimensional F K]
     [Algebra.IsSeparable F K],
     IsOpen ((upper F 0).subtype ⁻¹' ((inclusion F K).range : Set (group F)))

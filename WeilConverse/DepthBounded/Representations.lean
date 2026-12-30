@@ -174,7 +174,10 @@ theorem proposition_4_2 (D : DeligneLanglands W C) (_A : ArtinConductor W C) (h�
 
 /-- Proposition 4.3(i)–(iii). The character identities are `IsSeparatingTwist.tateEpsilon_div`,
 `exists_forall_tateEpsilon_div_ne_one` and `IsSeparatingTwist.tateEpsilon_div_ne_one_of_prime_card`.
-Part (iii) is expressed on the residue expression for the quotient in (ii). -/
+Part (iii) uses the residue expression for the quotient in (ii) and includes existence of
+twisting data for every pair of units. The extension comes from the Eisenstein polynomial
+`X ^ k - vϖ` in the proof of (i), and §2.3 gives a character with the prescribed leading
+element. -/
 theorem proposition_4_3 (D : DeligneLanglands W C) (_A : ArtinConductor W C) (hψ : HasLevel ψ 1)
     {k : ℕ} (hk : 1 ≤ k) (h : IsKummerSetup (2 * k + 1) ϖ t) (hb : b ≠ 0) :
     let n := 2 * k + 1
@@ -190,6 +193,14 @@ theorem proposition_4_3 (D : DeligneLanglands W C) (_A : ArtinConductor W C) (h�
         (D.epsilon (R b ⊗ τ) (1 / 2) ψ / D.epsilon (R (-b) ⊗ τ) (1 / 2) ψ : ℂ) =
           sepQuotient (residueChar ψ hψ) k b (IsLocalRing.residue 𝒪[F] (v : 𝒪[F]))
             (IsLocalRing.residue 𝒪[F] (w : 𝒪[F]))) ∧
+    (∀ v w : 𝒪[F]ˣ, ∃ (K : LocalField.{u}) (a : Algebra F K)
+      (ve : @ValuativeExtension F K _ _ _ _ a) (f : @Module.Finite F K _ _ a.toModule)
+      (sep : @Algebra.IsSeparable F K _ _ a),
+      letI : Algebra F K := a
+      letI : ValuativeExtension F K := ve
+      letI : FiniteDimensional F K := f
+      letI : Algebra.IsSeparable F K := sep
+      ∃ (ϖK : K) (χ : Kˣ →* ℂˣ), IsSeparatingTwist ψ ϖ k v w ϖK χ) ∧
     (∀ w : 𝒪[F]ˣ, ∃ v : 𝒪[F]ˣ,
       sepQuotient (residueChar ψ hψ) k b (IsLocalRing.residue 𝒪[F] (v : 𝒪[F]))
         (IsLocalRing.residue 𝒪[F] (w : 𝒪[F])) ≠ 1) ∧
