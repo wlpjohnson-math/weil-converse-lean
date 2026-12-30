@@ -250,6 +250,15 @@ private noncomputable def Q3 : LocalField := ⟨ℚ_[3]⟩
 example : ∃ ψ : AddChar Q3 ℂ, HasLevel ψ 1 :=
   exists_hasLevel_one Q3
 
+/-- In the degree-one `ℚ_3` tower, one inner automorphism conjugates the iterated inclusion
+to the direct inclusion. -/
+example (W : WeilGroupData.{0}) :
+    ∃ s : W.group Q3,
+      W.inclusion Q3 Q3 = (MulAut.conj s).toMonoidHom.comp
+        ((W.inclusion Q3 Q3).comp (W.inclusion Q3 Q3)) := by
+  obtain ⟨s, hs⟩ := W.inclusionTower Q3 Q3 Q3
+  exact ⟨s, MonoidHom.ext hs⟩
+
 /-- The trivial character is smooth and has conductor and depth zero. -/
 example : IsSmooth (1 : Q3ˣ →* ℂˣ) ∧ conductorExponent (1 : Q3ˣ →* ℂˣ) = 0 ∧
     depth (1 : Q3ˣ →* ℂˣ) = 0 := by

@@ -1181,6 +1181,13 @@ fields:
         (have this := ↑σ;
           this)
           ((self.closureEmbedding F K) x)
+  WeilConverse.Shared.WeilGroupData.inclusionTower : ∀ (F E L : LocalField) [inst : Algebra F.carrier E.carrier]
+      [inst_1 : Algebra E.carrier L.carrier] [inst_2 : Algebra F.carrier L.carrier]
+      [IsScalarTower F.carrier E.carrier L.carrier] [inst_4 : FiniteDimensional F.carrier E.carrier]
+      [inst_5 : FiniteDimensional E.carrier L.carrier] [inst_6 : FiniteDimensional F.carrier L.carrier]
+      [inst_7 : Algebra.IsSeparable F.carrier E.carrier] [inst_8 : Algebra.IsSeparable E.carrier L.carrier]
+      [inst_9 : Algebra.IsSeparable F.carrier L.carrier],
+      ∃ s, ∀ (σ : ↥(self.group L)), (self.inclusion F L) σ = s * (self.inclusion F E) ((self.inclusion E L) σ) * s⁻¹
   WeilConverse.Shared.WeilGroupData.inclusionInjective : ∀ (F K : LocalField) [inst : Algebra F.carrier K.carrier]
       [inst_1 : FiniteDimensional F.carrier K.carrier] [inst_2 : Algebra.IsSeparable F.carrier K.carrier],
       Function.Injective ⇑(self.inclusion F K)
@@ -1250,6 +1257,13 @@ constructor:
           (have this := ↑σ;
             this)
             ((closureEmbedding F K) x))
+    (inclusionTower :
+      ∀ (F E L : LocalField) [inst : Algebra F.carrier E.carrier] [inst_1 : Algebra E.carrier L.carrier]
+        [inst_2 : Algebra F.carrier L.carrier] [IsScalarTower F.carrier E.carrier L.carrier]
+        [inst_4 : FiniteDimensional F.carrier E.carrier] [inst_5 : FiniteDimensional E.carrier L.carrier]
+        [inst_6 : FiniteDimensional F.carrier L.carrier] [inst_7 : Algebra.IsSeparable F.carrier E.carrier]
+        [inst_8 : Algebra.IsSeparable E.carrier L.carrier] [inst_9 : Algebra.IsSeparable F.carrier L.carrier],
+        ∃ s, ∀ (σ : ↥(group L)), (inclusion F L) σ = s * (inclusion F E) ((inclusion E L) σ) * s⁻¹)
     (inclusionInjective :
       ∀ (F K : LocalField) [inst : Algebra F.carrier K.carrier] [inst_1 : FiniteDimensional F.carrier K.carrier]
         [inst_2 : Algebra.IsSeparable F.carrier K.carrier], Function.Injective ⇑(inclusion F K))

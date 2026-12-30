@@ -99,6 +99,23 @@ structure WeilGroupData where
     closureEmbedding F K
       ((show AlgebraicClosure F ≃ₐ[F] AlgebraicClosure F from (inclusion F K σ).val) x) =
       (show AlgebraicClosure K ≃ₐ[K] AlgebraicClosure K from σ.val) (closureEmbedding F K x)
+  /-- Inclusions in finite separable towers agree up to conjugation by an element of `W_F`.
+  This transports the subgroup inclusions of John Tate, *Number theoretic background*, (1.1),
+  along separately chosen closure embeddings. In the classical model, identify the residue fields
+  of the closures with a fixed `𝔽̄_p` for each residue characteristic `p`. Choose the closure
+  embeddings to induce integral powers of the `p`-Frobenius under these identifications. Such
+  powers can extend any given map on the finite residue fields and lift to closure embeddings
+  by unramified extension theory (Jean-Pierre Serre, *Local Fields*, Ch. I, §7). The discrepancy
+  in a tower fixes the residue field of `F`, so its residue action is an integral power of the
+  `q_F`-Frobenius and it belongs to `W_F` by Tate (1.4.1). Arithmetic and geometric Frobenius
+  generate the same subgroup of residue automorphisms. See the proof of Lemma 2.8 in the
+  depth-bounded paper for the use of these tower inclusions. -/
+  inclusionTower : ∀ (F E L : LocalField.{u}) [Algebra F E] [Algebra E L] [Algebra F L]
+    [IsScalarTower F E L] [FiniteDimensional F E] [FiniteDimensional E L]
+    [FiniteDimensional F L] [Algebra.IsSeparable F E] [Algebra.IsSeparable E L]
+    [Algebra.IsSeparable F L],
+    ∃ s : group F, ∀ σ : group L,
+      inclusion F L σ = s * inclusion F E (inclusion E L σ) * s⁻¹
   /-- `W_K` is a subgroup of `W_F`. -/
   inclusionInjective : ∀ (F K : LocalField.{u}) [Algebra F K] [FiniteDimensional F K]
     [Algebra.IsSeparable F K], Function.Injective (inclusion F K)

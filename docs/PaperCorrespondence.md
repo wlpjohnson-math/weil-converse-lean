@@ -85,6 +85,7 @@ draft. Lean names are in `WeilConverse.DepthBounded` unless a different namespac
 | Lemma 2.1, trace of fractional ideals | `lem:tracenorm` | Formalized | `LocalConstants.IsTame.map_trace_primeZPow` |
 | Lemma 2.1, norm bounds | `lem:tracenorm`, `eq:tracenorm` | Formalized, more general | `LocalConstants.exists_norm_one_add_eq`, `LocalConstants.map_norm_unitFiltration_le` also apply to finite wild extensions |
 | Weil group and upper filtration (§2.2) | `ss:depth` | Assumed | `WeilConverse.Shared.WeilGroupData` |
+| Weil-group inclusions in finite separable towers (§2.2 and proof of Lemma 2.8) | `ss:depth`, `lem:mackey` | Assumed | `WeilConverse.Shared.WeilGroupData.inclusionTower` gives compatibility up to conjugation by an element of the base Weil group |
 | Finite quotients of tame inertia (§2.2 and proof of Lemma 2.4(i)) | `ss:depth`, `lem:probes` | Assumed | `WeilConverse.Shared.WeilGroupData.tameProcyclic` gives cyclic quotients of order prime to the residue characteristic |
 | Conductor and depth (§2.2) | `ss:depth` | Formalized | `WeilConverse.Shared.artinConductor` and `WeilConverse.Shared.repDepth` for representations, `LocalConstants.conductorExponent` and `LocalConstants.depth` for characters |
 | Restriction by norm | `C:norm` | Assumed | `WeilConverse.Shared.Reciprocity.norm` |
