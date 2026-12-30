@@ -3,6 +3,9 @@ import WeilConverse.Shared.RepTheory
 import WeilConverse.Shared.Induction
 import WeilConverse.Shared.Mackey
 import WeilConverse.Shared.DirectSum
+import WeilConverse.Shared.Clifford
+import WeilConverse.Shared.TameProbes
+import WeilConverse.Shared.Compositum
 import WeilConverse.DimTwo.Basic
 import WeilConverse.DimThree.Basic
 import WeilConverse.OddPrime.Basic
@@ -17,6 +20,8 @@ import WeilConverse.DepthBounded.DepthArithmetic
 import WeilConverse.DepthBounded.Construction
 import WeilConverse.DepthBounded.CharacterForms
 import WeilConverse.DepthBounded.DepthTwoPairs
+import WeilConverse.DepthBounded.TotallyRamified
+import WeilConverse.DepthBounded.SeparatingCompositum
 import WeilConverse.DepthBounded.MackeyCompositum
 import WeilConverse.DepthBounded.Representations
 import WeilConverse.Tests

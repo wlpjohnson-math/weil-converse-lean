@@ -2463,9 +2463,9 @@ info: 'WeilConverse.Shared.differentExponent_eq_ramificationIdx_sub_one' depends
 #guard_msgs in
 #print axioms WeilConverse.DepthBounded.ls_iff_of_additive_character
 
--- /-- info: 'WeilConverse.DepthBounded.theorem_a' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms WeilConverse.DepthBounded.theorem_a
+/-- info: 'WeilConverse.DepthBounded.theorem_a' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms WeilConverse.DepthBounded.theorem_a
 
 -- /-- info: 'WeilConverse.DepthBounded.corollary_b' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 -- #guard_msgs in
@@ -2487,9 +2487,9 @@ info: 'WeilConverse.Shared.differentExponent_eq_ramificationIdx_sub_one' depends
 -- #guard_msgs in
 -- #print axioms WeilConverse.DepthBounded.proposition_4_2
 
--- /-- info: 'WeilConverse.DepthBounded.proposition_4_3' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms WeilConverse.DepthBounded.proposition_4_3
+/-- info: 'WeilConverse.DepthBounded.proposition_4_3' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms WeilConverse.DepthBounded.proposition_4_3
 
 -- /-- info: 'WeilConverse.DepthBounded.corollary_4_4' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 -- #guard_msgs in

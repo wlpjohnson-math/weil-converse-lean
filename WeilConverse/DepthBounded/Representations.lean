@@ -7,8 +7,12 @@ public import WeilConverse.Shared.RepTheory
 
 import WeilConverse.DepthBounded.DepthArithmetic
 import WeilConverse.DepthBounded.MackeyCompositum
+import WeilConverse.DepthBounded.TotallyRamified
+import WeilConverse.DepthBounded.SeparatingCompositum
 import WeilConverse.Shared.DirectSum
 import WeilConverse.Shared.Induction
+import WeilConverse.Shared.TameProbes
+import WeilConverse.Shared.Compositum
 
 /-! # Statements on Weil representations for the depth-bounded local converse paper
 
@@ -48,24 +52,6 @@ theorem ls_iff_of_additive_character (D : DeligneLanglands W C) {n : ℕ} (hn : 
     refine (twistEquivalent_mulShift_iff D hρ.1 hσ.1 (hdρ.trans hdσ.symm) hdet h₁c h₁ β
       fun τ (hτ : IsIrreducible τ ∧ _) ↦ hτ.1.1).1 htw
   exact ⟨key hψ hψ₁ hψ' hψ'₁, key hψ' hψ'₁ hψ hψ₁⟩
-
-/-- Theorem A (§1.3) for any nontrivial continuous additive character, including the case
-`(n, M) = (3, 1)`. The character forms are `exists_pair_of_three_le`,
-`IsConstruction.prod_tateEpsilon_eq` and `IsConstruction.tateEpsilon_div_of_depth_eq`.
-For the exceptional cubic pair they use `tateEpsilon_xib_eq_xib_neg` and
-`IsSeparatingTwist.tateEpsilon_div`. -/
-theorem theorem_a (D : DeligneLanglands W C) (_A : ArtinConductor W C)
-    (hψc : Continuous ψ) (hψ₁ : ψ ≠ 1) {n M : ℕ} (hn : 3 ≤ n)
-    (hp : n < ringChar 𝓀[F]) (hμ : ∃ ζ : F, IsPrimitiveRoot ζ n) (hM : 1 ≤ M) :
-    ∃ R R' : WeilRep W F, IsIrreducible R ∧ IsIrreducible R' ∧ repDim R = n ∧ repDim R' = n ∧
-      ¬Nonempty (R ≅ R') ∧ repDet R = repDet R' ∧
-      repDepth R = (M : ℝ) - 1 / n ∧ repDepth R' = (M : ℝ) - 1 / n ∧
-      IsTwistMinimal C R ∧ IsTwistMinimal C R' ∧
-      TwistEquivalent D ψ R R' {τ | IsIrreducible τ ∧ repDim τ ≤ n - 2 ∧ repDepth τ < M} ∧
-      ∃ χ : Fˣ →* ℂˣ, IsSmooth χ ∧ depth χ = M ∧
-        D.epsilon (R ⊗ characterRep C χ) (1 / 2) ψ ≠
-          D.epsilon (R' ⊗ characterRep C χ) (1 / 2) ψ := by
-  sorry
 
 section Construction
 
@@ -456,6 +442,293 @@ theorem exists_isSeparatingTwist (hψ : HasLevel ψ 1) {k : ℕ} (hk : 1 ≤ k)
   refine ⟨K, inferInstance, hve, hfin, hsep, ϖK, χ, hpow, hadj, ?_, hχl⟩
   rw [depth, hχa]
 
+/-! ### Irreducibility from the tame probes -/
+
+section Irreducible
+
+variable (C) [Algebra F K] [ValuativeExtension F K] [FiniteDimensional F K]
+  [Algebra.IsSeparable F K]
+
+/-- For `K/F` tame with ramification index `e` and `χ` of depth one, every nonzero vector of
+`Ind_{K/F} χ` is moved by `G_F^{1/e} = G_K^1`: the conjugates of `χ` are nontrivial on it. -/
+theorem exists_upper_apply_ne (hK : IsTame F K) {χ : Kˣ →* ℂˣ} (hχ : IsSmooth χ)
+    (hd : depth χ = 1) {x : (induce W F K (characterRep C χ)).V} (hx : x ≠ 0) :
+    ∃ n ∈ W.upper F (1 / (ramificationIdx F K : ℝ)),
+      (induce W F K (characterRep C χ)).ρ n x ≠ x := by
+  classical
+  have hφ := W.inclusionInjective F K
+  have he : (0 : ℝ) < ramificationIdx F K := by exact_mod_cast ramificationIdx_pos F K
+  have hNn : (W.upper F (1 / (ramificationIdx F K : ℝ))).Normal :=
+    W.upperNormal F _ (by positivity)
+  have hNmap : (W.upper K 1).map (W.inclusion F K) = W.upper F (1 / (ramificationIdx F K : ℝ)) := by
+    have := W.upperTame F K hK (1 / (ramificationIdx F K : ℝ)) (by positivity)
+    rwa [mul_one_div_cancel he.ne'] at this
+  have hNle : W.upper F (1 / (ramificationIdx F K : ℝ)) ≤ (W.inclusion F K).range :=
+    hNmap ▸ Subgroup.map_le_range _ _
+  have hχa : conductorExponent χ = 2 := by
+    unfold depth at hd
+    omega
+  obtain ⟨g0, hg0, hne⟩ : ∃ g ∈ W.upper K 1, (characterRep C χ).ρ g ≠ 1 := by
+    by_contra hcon
+    push Not at hcon
+    have := (characterRep_upper_trivial_iff hχ zero_le_one).1 hcon
+    rw [Nat.ceil_one] at this
+    omega
+  rw [Ne, characterRep_eq_one_iff] at hne
+  have hc : ((χ ((C.art K).symm (weilAbelianize W K g0)) : ℂˣ) : ℂ) ≠ 1 :=
+    fun h1 ↦ hne (Units.ext h1)
+  set f := Induction.toFinsupp hφ (characterRep C χ).ρ x with hfdef
+  have hf : f ≠ 0 := by
+    intro h0
+    apply hx
+    rw [← Induction.ofFinsupp_toFinsupp hφ (characterRep C χ).ρ x, ← hfdef, h0, map_zero]
+    rfl
+  obtain ⟨q, hq⟩ := Finsupp.ne_iff.1 hf
+  replace hq : f q ≠ 0 := by simpa using hq
+  have hm : W.inclusion F K g0 ∈ W.upper F (1 / (ramificationIdx F K : ℝ)) :=
+    hNmap ▸ Subgroup.mem_map_of_mem _ hg0
+  obtain ⟨r, hr⟩ : ∃ r, r = Induction.rep (W.inclusion F K) q := ⟨_, rfl⟩
+  have hmem : r⁻¹ * W.inclusion F K g0 * r ∈ W.upper F (1 / (ramificationIdx F K : ℝ)) := by
+    simpa using hNn.conj_mem _ hm r⁻¹
+  refine ⟨_, hmem, fun heq ↦ ?_⟩
+  have hn (h : W.group F) : h * (r⁻¹ * W.inclusion F K g0 * r) * h⁻¹ ∈ (W.inclusion F K).range :=
+    hNle (hNn.conj_mem _ hmem h)
+  have h1 := Induction.toFinsupp_ind_apply hφ (characterRep C χ).ρ _ hn q g0 (by rw [← hr]; group) x
+  change Induction.toFinsupp hφ _
+    ((induce W F K (characterRep C χ)).ρ (r⁻¹ * W.inclusion F K g0 * r) x) q = _ at h1
+  rw [heq, characterRep_smul, ← hfdef] at h1
+  have h2 : ((((χ ((C.art K).symm (weilAbelianize W K g0)) : ℂˣ) : ℂ)) - 1) • f q = 0 := by
+    rw [sub_smul, one_smul, ← h1, sub_self]
+  exact hq ((smul_eq_zero.1 h2).resolve_left (sub_ne_zero.2 hc))
+
+/-- **Proposition 4.3(i), irreducibility**, from Lemma 2.4(iii) in dimensions `< [K:F]`: for `K/F`
+tame and totally ramified and `χ` of depth one, `Ind_{K/F} χ` is irreducible. An irreducible
+invariant subspace `σ` of smaller dimension `j` would have depth `≤ d(τ) = 1/k`, and depth `≥ 1/k`
+by `exists_upper_apply_ne`, contradicting `d(σ) ≥ 1/j`. -/
+theorem isIrreducible_induce_of_probes
+    (hprobes : ∀ σ : WeilRep W F, IsIrreducible σ → repDim σ < Module.finrank F K →
+      0 < repDepth σ → 1 / (repDim σ : ℝ) ≤ repDepth σ)
+    (hK : IsTame F K) (he : ramificationIdx F K = Module.finrank F K)
+    {χ : Kˣ →* ℂˣ} (hχ : IsSmooth χ) (hd : depth χ = 1) :
+    IsIrreducible (induce W F K (characterRep C χ)) := by
+  classical
+  set τ := induce W F K (characterRep C χ) with hτdef
+  have hτW : IsWeilRep τ := isWeilRep_induce C (isWeilRep_characterRep hχ)
+  have : FiniteDimensional ℂ τ.V := hτW.1
+  have : FiniteDimensional ℂ (characterRep C χ).V := (isWeilRep_characterRep hχ).1
+  have hk0 : 0 < Module.finrank F K := Module.finrank_pos
+  have hdimτ : Module.finrank ℂ τ.V = Module.finrank F K := by
+    have := repDim_induce (W := W) (F := F) (K := K) (characterRep C χ)
+    rw [repDim_characterRep, mul_one] at this
+    exact this
+  have hdepτ : repDepth τ = 1 / (Module.finrank F K : ℝ) := by
+    rw [hτdef, repDepth_induce_of_isTame hK, repDepth_characterRep hχ, hd, he]
+    simp
+  refine ⟨hτW, nontrivial_induce_characterRep C χ,
+    Induction.asModule_eq_bot_or_eq_top _ fun U hU ↦ ?_⟩
+  by_contra hU'
+  push Not at hU'
+  let P : ℕ → Prop := fun d ↦ ∃ U' : Submodule ℂ τ.V,
+    (∀ g, ∀ x ∈ U', τ.ρ g x ∈ U') ∧ U' ≠ ⊥ ∧ Module.finrank ℂ U' = d
+  have hP : ∃ d, P d := ⟨_, U, hU, hU'.1, rfl⟩
+  obtain ⟨U0, hU0, hU0b, hU0d⟩ := Nat.find_spec hP
+  have hmin (U' : Submodule ℂ τ.V) (hinv : ∀ g, ∀ x ∈ U', τ.ρ g x ∈ U') (hle : U' ≤ U0) :
+      U' = ⊥ ∨ U' = U0 := by
+    by_contra hcon
+    push Not at hcon
+    have := Submodule.finrank_lt_finrank_of_lt (lt_of_le_of_ne hle hcon.2)
+    have := Nat.find_min' hP ⟨U', hinv, hcon.1, rfl⟩
+    omega
+  have hU0lt : Module.finrank ℂ U0 < Module.finrank F K := by
+    rw [hU0d, ← hdimτ]
+    exact lt_of_le_of_lt (Nat.find_min' hP ⟨U, hU, hU'.1, rfl⟩) (Submodule.finrank_lt hU'.2)
+  have hU0pos : 0 < Module.finrank ℂ U0 :=
+    Nat.pos_of_ne_zero fun h0 ↦ hU0b (Submodule.finrank_eq_zero.1 h0)
+  let S : Subrepresentation τ.ρ := ⟨U0, fun g x hx ↦ hU0 g x hx⟩
+  let σ : WeilRep W F := Rep.of S.toRepresentation
+  have hσρ (g : W.group F) (x : U0) : ((σ.ρ g x : U0) : τ.V) = τ.ρ g x := rfl
+  have hσ1 (g : W.group F) (hg : τ.ρ g = 1) : σ.ρ g = 1 :=
+    LinearMap.ext fun x ↦ Subtype.ext (by rw [hσρ, hg]; rfl)
+  have hσW : IsWeilRep σ := by
+    refine ⟨inferInstanceAs (FiniteDimensional ℂ U0), ?_⟩
+    refine Subgroup.isOpen_mono (fun g hg ↦ ?_) hτW.2
+    rw [MonoidHom.mem_ker] at hg ⊢
+    exact hσ1 _ hg
+  have hσI : IsIrreducible σ := by
+    refine ⟨hσW, Submodule.nontrivial_iff_ne_bot.2 hU0b,
+      Induction.asModule_eq_bot_or_eq_top _ fun U' hU' ↦ ?_⟩
+    have hinv : ∀ g, ∀ x ∈ U'.map U0.subtype, τ.ρ g x ∈ U'.map U0.subtype := by
+      rintro g _ ⟨y, hy, rfl⟩
+      exact ⟨σ.ρ g y, hU' g y hy, rfl⟩
+    rcases hmin _ hinv (Submodule.map_subtype_le _ _) with h0 | h0
+    · exact Or.inl (Submodule.map_injective_of_injective U0.injective_subtype
+        (h0.trans (Submodule.map_bot _).symm))
+    · exact Or.inr (Submodule.map_injective_of_injective U0.injective_subtype
+        (h0.trans (Submodule.map_subtype_top U0).symm))
+  have hle : repDepth σ ≤ repDepth τ :=
+    csInf_le_csInf (bddBelow_repDepth_set σ) hτW.repDepth_set_nonempty
+      fun r ⟨hr0, hr⟩ ↦ ⟨hr0, fun v hv g hg ↦ hσ1 g (hr v hv g hg)⟩
+  have hge : 1 / (Module.finrank F K : ℝ) ≤ repDepth σ := by
+    by_contra hlt
+    push Not at hlt
+    obtain ⟨x, hx, hx0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hU0b
+    obtain ⟨n, hn, hne⟩ := exists_upper_apply_ne C hK hχ hd hx0
+    rw [he] at hn
+    have := hσW.upper_eq_one hlt n hn
+    exact hne (congrArg Subtype.val (LinearMap.congr_fun this ⟨x, hx⟩))
+  have hpos : 0 < repDepth σ := lt_of_lt_of_le (by positivity) hge
+  have hp := hprobes σ hσI hU0lt hpos
+  have hj : (0 : ℝ) < Module.finrank ℂ U0 := by exact_mod_cast hU0pos
+  have h1 : 1 / (Module.finrank ℂ U0 : ℝ) ≤ 1 / (Module.finrank F K : ℝ) :=
+    hp.trans (hle.trans hdepτ.le)
+  rw [one_div_le_one_div hj (by positivity)] at h1
+  have h2 : Module.finrank F K ≤ Module.finrank ℂ U0 := by exact_mod_cast h1
+  omega
+
+end Irreducible
+
+/-! ### Proposition 4.3(i) -/
+
+section PropositionFourThree
+
+/-- Proposition 4.3(i), from Lemma 2.4(iii) for representations of dimension `< p` (the form in
+which `TameProbes` states it). Only dimensions `< k` are probed. Irreducibility is
+`isIrreducible_induce_of_probes`; the rest uses the compositum `L = E(ϖ_K)` (`compositum`),
+Lemma 2.8 with `Γ = {1}` and `IsSeparatingTwist.tateEpsilon_div`. -/
+theorem proposition_4_3_part_one_of_probes_lt (D : DeligneLanglands W C) (A : ArtinConductor W C)
+    (hψ : HasLevel ψ 1) {k : ℕ} (hk : 1 ≤ k) (h : IsKummerSetup (2 * k + 1) ϖ t)
+    (hprobes : ∀ τ : WeilRep W F, IsIrreducible τ → repDim τ < ringChar 𝓀[F] →
+      0 < repDepth τ → 1 / (repDim τ : ℝ) ≤ repDepth τ) :
+    let n := 2 * k + 1
+    let R := depthTwoMember C hψ h (by omega) (by exact ⟨k, by omega⟩)
+    ∀ (K : LocalField.{u}) [Algebra F K] [ValuativeExtension F K] [FiniteDimensional F K]
+      [Algebra.IsSeparable F K] (v w : 𝒪[F]ˣ) (ϖK : K) (χ : Kˣ →* ℂˣ),
+      IsSeparatingTwist ψ ϖ k v w ϖK χ →
+      let τ := induce W F K (characterRep C χ)
+      IsIrreducible τ ∧ repDim τ = k ∧ repDepth τ = 1 / (k : ℝ) ∧
+        repDepth τ = 2 / ((n : ℝ) - 1) ∧
+        repDepth τ = ((n : ℝ) / (n - 1)) * repDepth (R b) ∧
+        artinConductor (R b ⊗ τ) = artinConductor (R (-b) ⊗ τ) ∧
+        (D.epsilon (R b ⊗ τ) (1 / 2) ψ / D.epsilon (R (-b) ⊗ τ) (1 / 2) ψ : ℂ) =
+          sepQuotient (residueChar ψ hψ) k b (IsLocalRing.residue 𝒪[F] (v : 𝒪[F]))
+            (IsLocalRing.residue 𝒪[F] (w : 𝒪[F])) := by
+  intro n R K _ _ _ _ v w ϖK χ hχ τ
+  classical
+  have hpow := hχ.pow_eq
+  have hadj := hχ.adjoin_eq_top
+  have : IsGalois F E := h.isGalois
+  obtain ⟨hψc, hψ₁⟩ := exists_hasLevel_iff.1 ⟨1, hψ⟩
+  have hn : (n : ℝ) = 2 * k + 1 := by simp [n]
+  have hk0 : (0 : ℝ) < k := by exact_mod_cast hk
+  -- the twist `τ`
+  have hχa : conductorExponent χ = 2 := by
+    have := hχ.depth_eq
+    unfold depth at this
+    omega
+  have hχs : IsSmooth χ := isSmooth_of_conductorExponent_pos (by omega)
+  have hKt : IsTame F K := isTame_of_pow_eq h hk hpow hadj
+  have hfin : Module.finrank F K = k := finrank_of_pow_eq h hk hpow hadj
+  have heK : ramificationIdx F K = k :=
+    ramificationIdx_eq_of_pow_eq_uniformizer (normalizedValuation_unit_mul_uniformizer h) hpow hadj
+  have hirr : IsIrreducible τ :=
+    isIrreducible_induce_of_probes C (fun σ hσ hlt hpos ↦ hprobes σ hσ
+      (by have := h.lt_ringChar; omega) hpos) hKt
+      (heK.trans hfin.symm) hχs hχ.depth_eq
+  have hdim : repDim τ = k := by
+    have : FiniteDimensional ℂ (characterRep C χ).V := (isWeilRep_characterRep hχs).1
+    rw [repDim_induce, repDim_characterRep, hfin, mul_one]
+  have hdep : repDepth τ = 1 / (k : ℝ) := by
+    rw [repDepth_induce_of_isTame hKt, repDepth_characterRep hχs, hχ.depth_eq, heK]
+    simp
+  -- the pair `R_{±b}`
+  obtain ⟨η, hη, hRη⟩ := depthTwoMember_isXib C hψ h (by omega) ⟨k, by omega⟩ b
+  obtain ⟨η', hη', hRη'⟩ := depthTwoMember_isXib C hψ h (by omega) ⟨k, by omega⟩ (-b)
+  have hRb : R b = induce W F E (characterRep C η) := hRη
+  have hRb' : R (-b) = induce W F E (characterRep C η') := hRη'
+  have hηa := (hη.conductorExponent_base h (by omega)).1
+  have hηs : IsSmooth η := isSmooth_of_conductorExponent_pos (by omega)
+  have hRdep : repDepth (R b) = 2 / (n : ℝ) := by
+    rw [hRb, repDepth_induce_of_isTame h.isTame, repDepth_characterRep hηs, h.ramificationIdx_eq]
+    simp [depth, hηa, n]
+  -- the compositum `L = E K`
+  have hL := compositum_sup_eq_top h hk hpow hadj
+  have hFL : IsTame F (compositum h hk hpow hadj) := compositum.isTame h hk hpow hadj
+  have : Algebra.IsSeparable F (compositum h hk hpow hadj) := isSeparable_of_isTame hFL
+  have : Algebra.IsSeparable E (compositum h hk hpow hadj) :=
+    Algebra.isSeparable_tower_top_of_isSeparable F E _
+  have : Algebra.IsSeparable K (compositum h hk hpow hadj) :=
+    Algebra.isSeparable_tower_top_of_isSeparable F K _
+  have hψL : HasLevel (traceLift (compositum h hk hpow hadj) ψ) 1 := by
+    simpa using hFL.hasLevel_traceLift hψ
+  have hΓ : IsMackeyTransversal F E K (compositum h hk hpow hadj) {1} :=
+    isMackeyTransversal_singleton_one hL (compositum.finrank_K h hk hpow hadj)
+  obtain ⟨hc1, hc2, hquot⟩ :=
+    hχ.tateEpsilon_div (L := compositum h hk hpow hadj) (hψ := hψ) hk h hL hη hη'
+  have htw (ξ : Eˣ →* ℂˣ) (g : ({1} : Finset (E ≃ₐ[F] E))) :
+      twistChar (compositum h hk hpow hadj) (g : E ≃ₐ[F] E) ξ χ =
+        normPullback (compositum h hk hpow hadj) ξ *
+          normPullback (compositum h hk hpow hadj) χ := by
+    obtain ⟨g, hg⟩ := g
+    rw [Finset.mem_singleton] at hg
+    subst hg
+    rfl
+  have hθs : IsSmooth (normPullback (compositum h hk hpow hadj) η *
+      normPullback (compositum h hk hpow hadj) χ) :=
+    isSmooth_of_conductorExponent_pos (by omega)
+  have hθ's : IsSmooth (normPullback (compositum h hk hpow hadj) η' *
+      normPullback (compositum h hk hpow hadj) χ) :=
+    isSmooth_of_conductorExponent_pos (by omega)
+  -- Lemma 2.8 with `Γ = {1}`: `R_{±b} ⊗ τ ≅ Ind_{L/F} θ_{±b}`
+  have hfacts (ξ : Eˣ →* ℂˣ)
+      (hξ : IsSmooth (normPullback (compositum h hk hpow hadj) ξ *
+        normPullback (compositum h hk hpow hadj) χ)) :
+      IsWeilRep (induce W F E (characterRep C ξ) ⊗ τ) ∧
+      artinConductor (induce W F E (characterRep C ξ) ⊗ τ) =
+        artinConductor (induce W F (compositum h hk hpow hadj) (characterRep C
+          (normPullback (compositum h hk hpow hadj) ξ *
+            normPullback (compositum h hk hpow hadj) χ))) ∧
+      ∀ s, D.epsilon (induce W F E (characterRep C ξ) ⊗ τ) s ψ =
+        D.epsilon (induce W F (compositum h hk hpow hadj) (characterRep C
+          (normPullback (compositum h hk hpow hadj) ξ *
+            normPullback (compositum h hk hpow hadj) χ))) s ψ := by
+    obtain ⟨I⟩ := induce_tensor_induce_iso (L := compositum h hk hpow hadj) C h.mul_comm hL hΓ ξ χ
+    obtain ⟨hS1, hS2, hS3⟩ := repDirectSum_facts D hψc hψ₁ ({1} : Finset (E ≃ₐ[F] E))
+      (fun g ↦ induce W F (compositum h hk hpow hadj)
+        (characterRep C (twistChar (compositum h hk hpow hadj) (g : E ≃ₐ[F] E) ξ χ)))
+      fun g ↦ by
+        rw [htw]
+        exact isWeilRep_induce C (isWeilRep_characterRep hξ)
+    have hW : IsWeilRep (induce W F E (characterRep C ξ) ⊗ τ) := isWeilRep_of_iso I.symm hS1
+    refine ⟨hW, ?_, fun s ↦ ?_⟩
+    · rw [artinConductor_eq_of_iso I, hS2,
+        Finset.sum_coe_sort ({1} : Finset (E ≃ₐ[F] E)) (fun g ↦ artinConductor
+          (induce W F (compositum h hk hpow hadj)
+            (characterRep C (twistChar (compositum h hk hpow hadj) g ξ χ)))),
+        Finset.sum_singleton]
+      rfl
+    · rw [D.iso hW ⟨I⟩ s ψ hψc hψ₁, hS3 s,
+        Finset.prod_coe_sort ({1} : Finset (E ≃ₐ[F] E)) (fun g ↦ D.epsilon
+          (induce W F (compositum h hk hpow hadj)
+            (characterRep C (twistChar (compositum h hk hpow hadj) g ξ χ))) s ψ),
+        Finset.prod_singleton]
+      rfl
+  obtain ⟨-, hA, hE⟩ := hfacts η hθs
+  obtain ⟨-, hA', hE'⟩ := hfacts η' hθ's
+  refine ⟨hirr, hdim, hdep, ?_, ?_, ?_, ?_⟩
+  · rw [hdep, hn]
+    field_simp
+    ring
+  · rw [hdep, hRdep, hn]
+    field_simp
+    ring
+  · rw [hRb, hRb', hA, hA', A.inductionFormula F _ _ (isWeilRep_characterRep hθs),
+      A.inductionFormula F _ _ (isWeilRep_characterRep hθ's), ArtinConductor.character C _ hθs,
+      ArtinConductor.character C _ hθ's, hc1, hc2, repDim_characterRep, repDim_characterRep]
+  · rw [hRb, hRb', hE, hE', ← Units.val_div_eq_div_val,
+      epsilon_induce_characterRep_div_eq D hθ's hθs hψc hψ₁ hψL (by rw [hc1, hc2]), hquot]
+
+end PropositionFourThree
+
 /-- Proposition 4.3(i)–(iii). The character identities are `IsSeparatingTwist.tateEpsilon_div`,
 `exists_forall_tateEpsilon_div_ne_one` and `IsSeparatingTwist.tateEpsilon_div_ne_one_of_prime_card`.
 Part (iii) uses the residue expression for the quotient in (ii) and includes existence of
@@ -494,7 +767,8 @@ theorem proposition_4_3 (D : DeligneLanglands W C) (_A : ArtinConductor W C) (h�
   intro n R
   obtain ⟨hs1, hs2⟩ := sepQuotient_separates hψ hk h hb
   refine ⟨?_, fun v w ↦ exists_isSeparatingTwist hψ hk h v w, hs1, hs2⟩
-  sorry
+  exact proposition_4_3_part_one_of_probes_lt D _A hψ hk h
+    fun τ hτ hp hpos ↦ one_div_le_repDepth C hτ hp hpos
 
 /-- Corollary 4.4. The least separating depth is attained, and any twist at that depth in the
 indicated rank range has dimension exactly `(n-1)/2`. The character input for attainment is
@@ -509,7 +783,51 @@ theorem corollary_4_4 (D : DeligneLanglands W C) (_A : ArtinConductor W C)
       2 / ((n : ℝ) - 1) ≤ repDepth τ ∧ (repDepth τ = 2 / ((n : ℝ) - 1) → repDim τ = k)) ∧
     ∃ τ : WeilRep W F, IsIrreducible τ ∧ repDim τ = k ∧ repDepth τ = 2 / ((n : ℝ) - 1) ∧
       ∃ s : ℂ, D.epsilon (R b ⊗ τ) s ψ ≠ D.epsilon (R (-b) ⊗ τ) s ψ := by
-  sorry
+  intro k R
+  obtain ⟨m, hm⟩ := hodd
+  have hp : n < ringChar 𝓀[F] := h.lt_ringChar
+  have hkm : k = m := by simp only [k]; omega
+  have hm1 : 1 ≤ m := by omega
+  have hk2 : (2 : ℝ) / ((n : ℝ) - 1) = 1 / (k : ℝ) := by
+    rw [hkm, hm]
+    push_cast
+    field_simp
+    ring
+  have hk0 : (0 : ℝ) < k := by rw [hkm]; exact_mod_cast hm1
+  obtain ⟨-, -, -, -, -, -, h42⟩ := proposition_4_2 D _A hψ h hn ⟨m, hm⟩ b
+  refine ⟨fun τ hτ hdim hne ↦ ?_, ?_⟩
+  · -- a separating twist has positive depth (Proposition 4.2(ii)), hence depth at least `1/dim τ`
+    have hpos : 0 < repDepth τ := by
+      rcases (repDepth_nonneg τ).lt_or_eq with h0 | h0
+      · exact h0
+      · exfalso
+        obtain ⟨s, hs⟩ := hne
+        exact hs (h42 τ ⟨hτ.1, h0.symm⟩ s)
+    have hd0 : 0 < repDim τ := by
+      have := hτ.1.1
+      have := hτ.2.1
+      exact Module.finrank_pos
+    have hkn : k < n := by omega
+    have hbound := one_div_le_repDepth C hτ (by omega) hpos
+    have hd0' : (0 : ℝ) < repDim τ := by exact_mod_cast hd0
+    have hdk : (repDim τ : ℝ) ≤ k := by exact_mod_cast hdim
+    rw [hk2]
+    refine ⟨(one_div_le_one_div_of_le hd0' hdk).trans hbound, fun heq ↦ ?_⟩
+    by_contra hne'
+    have hlt : (repDim τ : ℝ) < k := by exact_mod_cast lt_of_le_of_ne hdim hne'
+    have := (one_div_lt_one_div_of_lt hd0' hlt).trans_le hbound
+    rw [heq] at this
+    exact lt_irrefl _ this
+  · -- Proposition 4.3 gives a separating twist of dimension `k` and depth `1/k`
+    subst hm
+    obtain ⟨h1, h2, h3, -⟩ := proposition_4_3 D _A hψ hm1 h hb
+    obtain ⟨v, hv⟩ := h3 1
+    obtain ⟨K, a, ve, f, sep, ϖK, χ, hχ⟩ := h2 v 1
+    obtain ⟨hirr, hdim, -, hdep, -, -, hq⟩ := h1 K v 1 ϖK χ hχ
+    refine ⟨_, hirr, hdim.trans hkm.symm, hdep, 1 / 2, fun heq ↦ hv ?_⟩
+    rw [← hq]
+    change (D.epsilon (R b ⊗ _) (1 / 2) ψ / D.epsilon (R (-b) ⊗ _) (1 / 2) ψ : ℂ) = 1
+    rw [heq, div_self (Units.ne_zero _)]
 
 /-- Theorem D. This uses `proposition_4_3`, whose character form for the explicit quotient is
 `IsSeparatingTwist.tateEpsilon_div`, together with `corollary_4_4`. -/
@@ -542,7 +860,11 @@ theorem theorem_d (D : DeligneLanglands W C) (_A : ArtinConductor W C) (hψ : Ha
   intro n R
   have hk' : (n - 1) / 2 = k := by omega
   refine ⟨?_, ?_, fun τ hτ hdim hne ↦ ?_⟩
-  · sorry
+  · intro K _ _ _ _ _ hdeg he χ _ hχd
+    obtain ⟨v, w, ϖK, hsep⟩ := exists_isSeparatingTwist_of_ramificationIdx_eq hψ hk
+      (by have := h.lt_ringChar; omega) h.normalizedValuation_eq_one hdeg he hχd
+    obtain ⟨hirr, hdim, -, hdep, -, -, hq⟩ := (proposition_4_3 D _A hψ hk h hb).1 K v w ϖK χ hsep
+    exact ⟨hirr, hdim, hdep, v, w, ϖK, hsep, hq⟩
   · obtain ⟨h1, h2, h3, -⟩ := proposition_4_3 D _A hψ hk h hb
     obtain ⟨v, hv⟩ := h3 1
     obtain ⟨K, a, ve, f, sep, ϖK, χ, hχ⟩ := h2 v 1
@@ -775,6 +1097,196 @@ theorem theorem_c (D : DeligneLanglands W C) (_A : ArtinConductor W C)
     have h4 : ((depth χ + 2 : ℕ) : ℝ) ≤ M := by exact_mod_cast h3
     push_cast at h4
     linarith
+
+/-- Products of local constants of inductions from characters with equal conductors agree when
+the products of their Tate constants agree. -/
+theorem prod_epsilon_induce_eq_of_prod_tateEpsilon_eq (D : DeligneLanglands W C)
+    {F' L' : LocalField.{u}} [Algebra F' L'] [FiniteDimensional F' L'] [Algebra.IsSeparable F' L']
+    {ψ' : AddChar F' ℂ} (hψc : Continuous ψ') (hψ₁ : ψ' ≠ 1)
+    (hψL : HasLevel (traceLift L' ψ') 1) {ι : Type*} [Fintype ι] (θ θ' : ι → L'ˣ →* ℂˣ)
+    (hθ : ∀ i, IsSmooth (θ i)) (hθ' : ∀ i, IsSmooth (θ' i))
+    (hc : ∀ i, conductorExponent (θ' i) = conductorExponent (θ i))
+    (hprod : ∏ i, tateEpsilon (θ' i) (traceLift L' ψ') = ∏ i, tateEpsilon (θ i) (traceLift L' ψ'))
+    (s : ℂ) :
+    ∏ i, D.epsilon (induce W F' L' (characterRep C (θ i))) s ψ' =
+      ∏ i, D.epsilon (induce W F' L' (characterRep C (θ' i))) s ψ' := by
+  have hratio : ∏ i, ((D.epsilon (induce W F' L' (characterRep C (θ' i))) s ψ' /
+      D.epsilon (induce W F' L' (characterRep C (θ i))) s ψ' : ℂˣ) : ℂ) = 1 := by
+    rw [Finset.prod_congr rfl fun i _ ↦ epsilon_induce_characterRep_div_eq D (hθ i) (hθ' i) hψc
+      hψ₁ hψL (hc i) s, Finset.prod_div_distrib, hprod]
+    exact div_self (Finset.prod_ne_zero_iff.2 fun i _ ↦ tateEpsilon_ne_zero (hθ i) hψL)
+  have hu : (∏ i, D.epsilon (induce W F' L' (characterRep C (θ' i))) s ψ') /
+      (∏ i, D.epsilon (induce W F' L' (characterRep C (θ i))) s ψ') = 1 := by
+    rw [← Finset.prod_div_distrib]
+    exact Units.ext (by rw [Units.coe_prod, hratio, Units.val_one])
+  exact (div_eq_one.1 hu).symm
+
+/-- Theorem A(iii), for a level-one additive character: if the twisted characters attached to
+every tame `K/F` of degree at most `n - 2` and every compositum have the same conductors and the
+same product of Tate constants, then `Ind ξ` and `Ind ξ'` have the same local constants against
+every irreducible twist of dimension at most `n - 2` and depth less than `M`. The twist is induced
+from a tame extension by Lemma 2.4, and Lemma 2.8 decomposes the tensor product. -/
+theorem epsilon_tensor_eq_of_tame_twists (D : DeligneLanglands W C) [Algebra F E]
+    [ValuativeExtension F E] [FiniteDimensional F E] [Algebra.IsSeparable F E] {n M : ℕ} {ϖ : F} {t : Eˣ}
+    (hK : IsKummerSetup n ϖ t) {ψ' : AddChar F ℂ} (hψ' : HasLevel ψ' 1) {ξ ξ' : Eˣ →* ℂˣ}
+    (hξs : IsSmooth ξ) (hξ's : IsSmooth ξ')
+    (hiii : ∀ (K L : LocalField.{u}) [Algebra F K] [ValuativeExtension F K]
+      [FiniteDimensional F K] [Algebra F L] [ValuativeExtension F L] [FiniteDimensional F L]
+      [Algebra E L] [ValuativeExtension E L] [FiniteDimensional E L] [IsScalarTower F E L]
+      [Algebra K L] [ValuativeExtension K L] [FiniteDimensional K L] [IsScalarTower F K L],
+      IsTame F K → Module.finrank F K ≤ n - 2 →
+      (algebraMap E L).fieldRange ⊔ (algebraMap K L).fieldRange = ⊤ →
+      ∀ χ : Kˣ →* ℂˣ, IsSmooth χ → (depth χ : ℚ) / ramificationIdx F K < M →
+      ∀ Γ : Finset (E ≃ₐ[F] E), IsMackeyTransversal F E K L Γ →
+        (∀ g ∈ Γ, conductorExponent (twistChar L g ξ' χ) =
+          conductorExponent (twistChar L g ξ χ)) ∧
+        ∏ g ∈ Γ, tateEpsilon (twistChar L g ξ' χ) (traceLift L ψ') =
+          ∏ g ∈ Γ, tateEpsilon (twistChar L g ξ χ) (traceLift L ψ'))
+    (hp : n < ringChar 𝓀[F]) {τ : WeilRep W F} (hτ : IsIrreducible τ) (hτdim : repDim τ ≤ n - 2)
+    (hτdep : repDepth τ < M) (s : ℂ) :
+    D.epsilon (induce W F E (characterRep C ξ) ⊗ τ) s ψ' =
+      D.epsilon (induce W F E (characterRep C ξ') ⊗ τ) s ψ' := by
+  classical
+  have : IsGalois F E := hK.isGalois
+  obtain ⟨hψ'c, hψ'₁⟩ := exists_hasLevel_iff.1 ⟨1, hψ'⟩
+  have hR := isWeilRep_induce (F := F) (K := E) C (isWeilRep_characterRep (C := C) hξs)
+  have hR' := isWeilRep_induce (F := F) (K := E) C (isWeilRep_characterRep (C := C) hξ's)
+  obtain ⟨K, _, _, _, _, χ, hdeg, hKt, hχ, ⟨e⟩⟩ := tame_probe C hτ (by omega)
+  obtain ⟨L, _, _, _, _, _, _, _, _, _, _, _, _, hL⟩ := exists_compositum (F := F) E K
+  have : Algebra.IsSeparable E L := Algebra.isSeparable_tower_top_of_isSeparable F E L
+  have : Algebra.IsSeparable K L := Algebra.isSeparable_tower_top_of_isSeparable F K L
+  obtain ⟨S, hS, -⟩ := ((interField F E K L).fixingSubgroup).exists_isComplement_left 1
+  set Γ : Finset (E ≃ₐ[F] E) := (Set.toFinite S).toFinset
+  have hΓ : IsMackeyTransversal F E K L Γ := by
+    unfold IsMackeyTransversal
+    rwa [Set.Finite.coe_toFinset]
+  have hd : (depth χ : ℚ) / ramificationIdx F K < M := by
+    rw [repDepth_eq_of_iso e, repDepth_induce_of_isTame hKt, repDepth_characterRep hχ] at hτdep
+    have h2 : (((depth χ : ℚ) / ramificationIdx F K : ℚ) : ℝ) < ((M : ℚ) : ℝ) := by
+      push_cast
+      exact hτdep
+    exact_mod_cast h2
+  obtain ⟨hcond, hprod⟩ := hiii K L hKt (hdeg ▸ hτdim) hL χ hχ hd Γ hΓ
+  have hFL : IsTame F L := IsTame.of_sup_eq_top hK.isTame hKt hL
+  have hψL : HasLevel (traceLift L ψ') 1 := by simpa using hFL.hasLevel_traceLift hψ'
+  have hθs (θ : Eˣ →* ℂˣ) (hθ : IsSmooth θ) (g : E ≃ₐ[F] E) :
+      IsSmooth (twistChar L g θ χ) :=
+    ((isSmooth_galConj g hθ).normPullback L).mul (hχ.normPullback L)
+  have hW (θ₀ : Lˣ →* ℂˣ) (h₀ : IsSmooth θ₀) : IsWeilRep (induce W F L (characterRep C θ₀)) :=
+    isWeilRep_induce C (isWeilRep_characterRep h₀)
+  obtain ⟨eR⟩ := nonempty_tensor_iso (induce W F E (characterRep C ξ)) e
+  obtain ⟨eR'⟩ := nonempty_tensor_iso (induce W F E (characterRep C ξ')) e
+  obtain ⟨I⟩ := induce_tensor_induce_iso C hK.mul_comm hL hΓ ξ χ
+  obtain ⟨I'⟩ := induce_tensor_induce_iso C hK.mul_comm hL hΓ ξ' χ
+  obtain ⟨hS1, -, hS3⟩ := repDirectSum_facts D hψ'c hψ'₁ Γ
+    (fun g : Γ ↦ induce W F L (characterRep C (twistChar L (g : E ≃ₐ[F] E) ξ χ)))
+    fun g ↦ hW _ (hθs ξ hξs g)
+  obtain ⟨hS1', -, hS3'⟩ := repDirectSum_facts D hψ'c hψ'₁ Γ
+    (fun g : Γ ↦ induce W F L (characterRep C (twistChar L (g : E ≃ₐ[F] E) ξ' χ)))
+    fun g ↦ hW _ (hθs ξ' hξ's g)
+  rw [D.iso (hR.tensor hτ.1) ⟨eR⟩ s _ hψ'c hψ'₁, D.iso (hR'.tensor hτ.1) ⟨eR'⟩ s _ hψ'c hψ'₁,
+    D.iso (isWeilRep_of_iso I.symm hS1) ⟨I⟩ s _ hψ'c hψ'₁,
+    D.iso (isWeilRep_of_iso I'.symm hS1') ⟨I'⟩ s _ hψ'c hψ'₁, hS3 s, hS3' s]
+  exact prod_epsilon_induce_eq_of_prod_tateEpsilon_eq D hψ'c hψ'₁ hψL
+    (fun g : Γ ↦ twistChar L (g : E ≃ₐ[F] E) ξ χ) (fun g : Γ ↦ twistChar L (g : E ≃ₐ[F] E) ξ' χ)
+    (fun g ↦ hθs ξ hξs g) (fun g ↦ hθs ξ' hξ's g) (fun g ↦ hcond g.1 g.2)
+    ((Finset.prod_coe_sort Γ _).trans (hprod.trans (Finset.prod_coe_sort Γ _).symm)) s
+
+/-- Theorem A (§1.3) for any nontrivial continuous additive character, including the case
+`(n, M) = (3, 1)`. The character forms are `exists_pair_of_three_le`,
+`IsConstruction.prod_tateEpsilon_eq` and `IsConstruction.tateEpsilon_div_of_depth_eq`.
+For the exceptional cubic pair they use `tateEpsilon_xib_eq_xib_neg` and
+`IsSeparatingTwist.tateEpsilon_div`. -/
+theorem theorem_a (D : DeligneLanglands W C) (_A : ArtinConductor W C)
+    (hψc : Continuous ψ) (hψ₁ : ψ ≠ 1) {n M : ℕ} (hn : 3 ≤ n)
+    (hp : n < ringChar 𝓀[F]) (hμ : ∃ ζ : F, IsPrimitiveRoot ζ n) (hM : 1 ≤ M) :
+    ∃ R R' : WeilRep W F, IsIrreducible R ∧ IsIrreducible R' ∧ repDim R = n ∧ repDim R' = n ∧
+      ¬Nonempty (R ≅ R') ∧ repDet R = repDet R' ∧
+      repDepth R = (M : ℝ) - 1 / n ∧ repDepth R' = (M : ℝ) - 1 / n ∧
+      IsTwistMinimal C R ∧ IsTwistMinimal C R' ∧
+      TwistEquivalent D ψ R R' {τ | IsIrreducible τ ∧ repDim τ ≤ n - 2 ∧ repDepth τ < M} ∧
+      ∃ χ : Fˣ →* ℂˣ, IsSmooth χ ∧ depth χ = M ∧
+        D.epsilon (R ⊗ characterRep C χ) (1 / 2) ψ ≠
+          D.epsilon (R' ⊗ characterRep C χ) (1 / 2) ψ := by
+  -- a level-one additive character `ψ' = ψ(β ·)` and the Kummer extension `E = F(t)`
+  obtain ⟨l, hl⟩ := exists_hasLevel_iff.2 ⟨hψc, hψ₁⟩
+  obtain ⟨β, hβ⟩ := exists_normalizedValuation_eq F (l - 1)
+  have hψ' : HasLevel (ψ.mulShift (β : F)) 1 := by
+    have := hl.mulShift hβ
+    rwa [sub_sub_cancel] at this
+  obtain ⟨hψ'c, hψ'₁⟩ := exists_hasLevel_iff.1 ⟨1, hψ'⟩
+  obtain ⟨ϖ, hϖ⟩ := exists_normalizedValuation_eq F 1
+  obtain ⟨E, _, _, _, t, hK⟩ := exists_localField_isKummerSetup (by omega) hp hμ hϖ
+  have : Algebra.IsSeparable F E := isSeparable_of_isTame hK.isTame
+  have : IsGalois F E := hK.isGalois
+  have hψE := hK.hasLevel_traceLift hψ'
+  -- the character pair
+  obtain ⟨ξ, ξ', ⟨hc, hc'⟩, hgal, hsep, hres, hiii, χ₀, hdep₀, hne₀⟩ :=
+    exists_pair_of_three_le hψ' hn hM hK
+  have hnM : 3 ≤ n * M := le_trans hn (Nat.le_mul_of_pos_right n hM)
+  have hξs : IsSmooth ξ := isSmooth_of_conductorExponent_pos (by omega)
+  have hξ's : IsSmooth ξ' := isSmooth_of_conductorExponent_pos (by omega)
+  have hR : IsIrreducible (induce W F E (characterRep C ξ)) :=
+    isIrreducible_induce_of_comp_ne C hξs fun σ hσ ↦ (hgal σ hσ).1
+  have hR' : IsIrreducible (induce W F E (characterRep C ξ')) :=
+    isIrreducible_induce_of_comp_ne C hξ's fun σ hσ ↦ (hgal σ hσ).2
+  have hdim (θ : Eˣ →* ℂˣ) (hθ : IsSmooth θ) :
+      repDim (induce W F E (characterRep C θ)) = n := by
+    have := (isWeilRep_characterRep (C := C) hθ).1
+    rw [repDim_induce, repDim_characterRep, hK.finrank_eq, mul_one]
+  have hdims := (hdim ξ hξs).trans (hdim ξ' hξ's).symm
+  have hdet : repDet (induce W F E (characterRep C ξ)) =
+      repDet (induce W F E (characterRep C ξ')) :=
+    repDet_induce_characterRep_eq C fun x ↦ (hres x).symm
+  have hdep (θ : Eˣ →* ℂˣ) (hθ : IsSmooth θ) (hcθ : conductorExponent θ = n * M) :
+      repDepth (induce W F E (characterRep C θ)) = (M : ℝ) - 1 / n := by
+    rw [repDepth_induce_of_isTame hK.isTame, repDepth_characterRep hθ, hK.ramificationIdx_eq,
+      depth, hcθ]
+    have h1 : 1 ≤ n * M := by omega
+    have hn0 : (n : ℝ) ≠ 0 := by positivity
+    rw [Nat.cast_sub h1]
+    push_cast
+    field_simp
+  -- twist-minimality: the depth `M - 1/n` is not an integer
+  have hmin (R₀ : WeilRep W F) (hR₀ : IsIrreducible R₀) (hd : repDepth R₀ = M - 1 / n) :
+      IsTwistMinimal C R₀ := by
+    intro χ hχ
+    have : Nontrivial R₀.V := hR₀.2.1
+    have : Nontrivial (characterRep C χ).V := show Nontrivial (ULift.{u} ℂ) from inferInstance
+    rw [repDepth_tensor_of_ne hR₀.1 (isWeilRep_characterRep hχ), repDepth_characterRep hχ]
+    · exact le_max_left _ _
+    rw [hd, repDepth_characterRep hχ]
+    intro heq
+    have hpos : (0 : ℝ) < 1 / n := by positivity
+    have hlt : (1 : ℝ) / n < 1 := by
+      rw [div_lt_one (by positivity)]
+      exact_mod_cast (by omega : 1 < n)
+    have hk : (((M : ℤ) - (depth χ : ℤ) : ℤ) : ℝ) = 1 / n := by push_cast; linarith
+    have h1 : (0 : ℤ) < (M : ℤ) - (depth χ : ℤ) := by exact_mod_cast hk ▸ hpos
+    have h2 : (M : ℤ) - (depth χ : ℤ) < 1 := by exact_mod_cast hk ▸ hlt
+    omega
+  refine ⟨_, _, hR, hR', hdim ξ hξs, hdim ξ' hξ's, not_iso_induce_of_ne_comp C hsep, hdet,
+    hdep ξ hξs hc, hdep ξ' hξ's hc', hmin _ hR (hdep ξ hξs hc), hmin _ hR' (hdep ξ' hξ's hc'),
+    ?_, ?_⟩
+  · -- (iii): a twist of dimension at most `n - 2` is induced from a tame extension (Lemma 2.4)
+    rintro τ ⟨hτ, hτdim, hτdep⟩ s
+    refine (D.epsilon_tensor_mulShift_eq_iff hR.1 hR'.1 hτ.1 hdims hdet s hψc hψ₁ β).1 ?_
+    exact epsilon_tensor_eq_of_tame_twists D hK hψ' hξs hξ's
+      (fun K L _ _ _ _ _ _ _ _ _ _ _ _ _ _ ↦ hiii K L) hp hτ hτdim hτdep s
+  · -- (iv): a character of depth `M` with leading element `ϖ^{-M}` separates
+    have hχ₀ : IsSmooth χ₀ := isSmooth_of_conductorExponent_pos (by unfold depth at hdep₀; omega)
+    refine ⟨χ₀, hχ₀, hdep₀, fun heq ↦ ?_⟩
+    have hτ := isWeilRep_characterRep (C := C) hχ₀
+    have hχE : IsSmooth (normPullback E χ₀) := hχ₀.normPullback E
+    have heq' := (D.epsilon_tensor_mulShift_eq_iff hR.1 hR'.1 hτ hdims hdet (1 / 2) hψc hψ₁
+      β).2 heq
+    obtain ⟨e1⟩ := induce_tensor_characterRep C ξ χ₀
+    obtain ⟨e2⟩ := induce_tensor_characterRep C ξ' χ₀
+    rw [D.iso (hR.1.tensor hτ) ⟨e1⟩ _ _ hψ'c hψ'₁,
+      D.iso (hR'.1.tensor hτ) ⟨e2⟩ _ _ hψ'c hψ'₁] at heq'
+    have ht := tateEpsilon_eq_of_epsilon_induce_eq C D (hξs.mul hχE) (hξ's.mul hχE) hψ'c hψ'₁
+      hψE heq'
+    exact hne₀ ht.symm
 
 /-- Corollary B (§1.3) for any nontrivial continuous additive character, with both depths of the
 counterexamples. The representation inputs are `theorem_a` and the depth-two pairs of
