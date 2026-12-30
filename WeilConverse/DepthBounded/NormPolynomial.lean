@@ -192,6 +192,36 @@ theorem one_add_sum_mem_unitFiltration {n M k : ℕ} (vF : AddValuation F (WithT
     omega
   exact ⟨Units.mk0 _ h0, (mem_unitFiltration_of_pos (by omega)).2 (by simpa using h), rfl⟩
 
+/-- A monic polynomial of degree `k` with the coefficient bounds of Lemma 3.3 evaluates
+at `c` to `c^k` times a principal unit. -/
+theorem aeval_mem_of_coeff_bounds {n M k : ℕ} (vF : AddValuation F (WithTop ℤ))
+    (vE : AddValuation E (WithTop ℤ)) (hE : ∀ x : F, vE (algebraMap F E x) = n • vF x)
+    (hkn : k < n) {c : E} (hc : vE c = ((-(n * M - 1) : ℤ) : WithTop ℤ))
+    {P : F[X]} (hdeg : P.natDegree = k) (hlead : P.coeff k = 1)
+    (hA : ∀ j ∈ Finset.Icc 1 k, ((-(j * M) : ℤ) : WithTop ℤ) < vF (P.coeff (k - j))) :
+    ∃ u ∈ unitFiltration vE (n - k), aeval c P = c ^ k * (u : E) := by
+  obtain ⟨u, hu, hu'⟩ :=
+    one_add_sum_mem_unitFiltration vF vE hE hc hkn (fun j => P.coeff (k - j)) hA
+  refine ⟨u, hu, ?_⟩
+  have hc0 : c ≠ 0 := ne_zero_of_addValuation_eq hc
+  -- it remains to see that `P(c) = c ^ k * (1 + ∑ j, A_j c ^ (-j))`
+  have hIcc : ∀ f : ℕ → E, ∑ j ∈ Finset.Icc 1 k, f j = ∑ j ∈ Finset.range k, f (j + 1) := by
+    intro f
+    rw [Finset.range_eq_Ico, Finset.sum_Ico_add' f 0 k 1]
+    exact Finset.sum_congr (by ext; simp) fun _ _ => rfl
+  rw [hu', aeval_eq_sum_range, hdeg, ← Finset.sum_range_reflect, Finset.sum_range_succ',
+    mul_add, mul_one, add_comm]
+  congr 1
+  · simp [hlead]
+  · rw [Finset.mul_sum, hIcc]
+    refine Finset.sum_congr rfl fun j hj => ?_
+    have hj := Finset.mem_range.1 hj
+    have hpow : c ^ k = c ^ (k - (j + 1)) * c ^ (j + 1) := by
+      rw [← pow_add, Nat.sub_add_cancel (by omega : j + 1 ≤ k)]
+    rw [show k + 1 - 1 - (j + 1) = k - (j + 1) by omega, Algebra.smul_def, zpow_neg,
+      zpow_natCast, hpow]
+    field_simp
+
 /-- **Lemma 3.3** (the norm polynomial), for abstract valuations. Let `K/F` be finite separable of
 degree `k < n` and `b ∈ K` with all conjugates of valuation `> -M` (`b = 0` is allowed). If
 `P ∈ F[X]` is the norm polynomial `∏_ι (X + ι(b))` and `v_E(c) = -(nM - 1)`, then
@@ -244,26 +274,6 @@ theorem aeval_normPoly_mem [FiniteDimensional F K] [Algebra.IsSeparable F K] [Is
       intro h
       rw [WithTop.map_coe, WithTop.coe_lt_coe] at h
       exact WithTop.coe_lt_coe.2 (by exact_mod_cast h)
-  obtain ⟨u, hu, hu'⟩ :=
-    one_add_sum_mem_unitFiltration vF vE hE hc hkn (fun j => P.coeff (k - j)) hA
-  refine ⟨u, hu, ?_⟩
-  have hc0 : c ≠ 0 := ne_zero_of_addValuation_eq hc
-  -- it remains to see that `P(c) = c ^ k * (1 + ∑ j, A_j c ^ (-j))`
-  have hIcc : ∀ f : ℕ → E, ∑ j ∈ Finset.Icc 1 k, f j = ∑ j ∈ Finset.range k, f (j + 1) := by
-    intro f
-    rw [Finset.range_eq_Ico, Finset.sum_Ico_add' f 0 k 1]
-    exact Finset.sum_congr (by ext; simp) fun _ _ => rfl
-  rw [hu', aeval_eq_sum_range, hdeg, ← Finset.sum_range_reflect, Finset.sum_range_succ',
-    mul_add, mul_one, add_comm]
-  congr 1
-  · simp [hlead]
-  · rw [Finset.mul_sum, hIcc]
-    refine Finset.sum_congr rfl fun j hj => ?_
-    have hj := Finset.mem_range.1 hj
-    have hpow : c ^ k = c ^ (k - (j + 1)) * c ^ (j + 1) := by
-      rw [← pow_add, Nat.sub_add_cancel (by omega : j + 1 ≤ k)]
-    rw [show k + 1 - 1 - (j + 1) = k - (j + 1) by omega, Algebra.smul_def, zpow_neg,
-      zpow_natCast, hpow]
-    field_simp
+  exact aeval_mem_of_coeff_bounds vF vE hE hkn hc hdeg hlead hA
 
 end WeilConverse.DepthBounded

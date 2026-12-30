@@ -1020,13 +1020,21 @@ info: 'WeilConverse.DepthBounded.IsConstruction.tateEpsilon_twistChar' depends o
 #guard_msgs in
 #print axioms IsConstruction.tateEpsilon_twistChar
 
--- /-- info: 'WeilConverse.DepthBounded.IsConstruction.prod_tateEpsilon_div' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms IsConstruction.prod_tateEpsilon_div
+/--
+info: 'WeilConverse.DepthBounded.IsConstruction.prod_tateEpsilon_div' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms IsConstruction.prod_tateEpsilon_div
 
--- /-- info: 'WeilConverse.DepthBounded.IsConstruction.prod_tateEpsilon_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms IsConstruction.prod_tateEpsilon_eq
+/--
+info: 'WeilConverse.DepthBounded.IsConstruction.prod_tateEpsilon_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms IsConstruction.prod_tateEpsilon_eq
 
 /--
 info: 'WeilConverse.DepthBounded.IsConstruction.tateEpsilon_div_of_depth_eq' depends on axioms: [propext,
@@ -1036,9 +1044,9 @@ info: 'WeilConverse.DepthBounded.IsConstruction.tateEpsilon_div_of_depth_eq' dep
 #guard_msgs in
 #print axioms IsConstruction.tateEpsilon_div_of_depth_eq
 
--- /-- info: 'WeilConverse.DepthBounded.exists_pair_of_three_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms exists_pair_of_three_le
+/-- info: 'WeilConverse.DepthBounded.exists_pair_of_three_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms exists_pair_of_three_le
 
 /--
 info: 'WeilConverse.DepthBounded.IsConstruction.tateEpsilon_eq_of_depth_le' depends on axioms: [propext,
@@ -1060,36 +1068,48 @@ info: 'WeilConverse.DepthBounded.IsConstruction.tateEpsilon_div_of_depth_eq_sub_
 #guard_msgs in
 #print axioms exists_pair_of_eq_two
 
--- /-- info: 'WeilConverse.DepthBounded.existsUnique_isXib' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms existsUnique_isXib
+/-- info: 'WeilConverse.DepthBounded.existsUnique_isXib' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms existsUnique_isXib
 
--- /-- info: 'WeilConverse.DepthBounded.IsXib.normPullback' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms IsXib.normPullback
+/-- info: 'WeilConverse.DepthBounded.IsXib.normPullback' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IsXib.normPullback
 
--- /-- info: 'WeilConverse.DepthBounded.IsXib.conductorExponent_normPullback' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms IsXib.conductorExponent_normPullback
+/--
+info: 'WeilConverse.DepthBounded.IsXib.conductorExponent_normPullback' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms IsXib.conductorExponent_normPullback
 
--- /-- info: 'WeilConverse.DepthBounded.IsXib.tateEpsilon_normPullback' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms IsXib.tateEpsilon_normPullback
+/-- info: 'WeilConverse.DepthBounded.IsXib.tateEpsilon_normPullback' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IsXib.tateEpsilon_normPullback
 
--- /-- info: 'WeilConverse.DepthBounded.tateEpsilon_xib_eq_xib_neg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms tateEpsilon_xib_eq_xib_neg
+/-- info: 'WeilConverse.DepthBounded.tateEpsilon_xib_eq_xib_neg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms tateEpsilon_xib_eq_xib_neg
 
--- /-- info: 'WeilConverse.DepthBounded.IsSeparatingTwist.tateEpsilon_div' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms IsSeparatingTwist.tateEpsilon_div
+/-- info: 'WeilConverse.DepthBounded.IsSeparatingTwist.tateEpsilon_div' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms IsSeparatingTwist.tateEpsilon_div
 
--- /-- info: 'WeilConverse.DepthBounded.exists_forall_tateEpsilon_div_ne_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms exists_forall_tateEpsilon_div_ne_one
+/--
+info: 'WeilConverse.DepthBounded.exists_forall_tateEpsilon_div_ne_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms exists_forall_tateEpsilon_div_ne_one
 
--- /-- info: 'WeilConverse.DepthBounded.IsSeparatingTwist.tateEpsilon_div_ne_one_of_prime_card' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms IsSeparatingTwist.tateEpsilon_div_ne_one_of_prime_card
+/--
+info: 'WeilConverse.DepthBounded.IsSeparatingTwist.tateEpsilon_div_ne_one_of_prime_card' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms IsSeparatingTwist.tateEpsilon_div_ne_one_of_prime_card
 
 end DB3

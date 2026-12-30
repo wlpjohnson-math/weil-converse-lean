@@ -1,8 +1,10 @@
 module
 
-public import Mathlib.GroupTheory.Complement
 public import WeilConverse.DepthBounded.Construction
-public import WeilConverse.DepthBounded.NormPolynomial
+public import WeilConverse.DepthBounded.DepthTwoPairs
+public import WeilConverse.DepthBounded.NormCompositum
+public import WeilConverse.DepthBounded.LocalNormPolynomial
+import Mathlib.FieldTheory.AlgebraicClosure
 
 /-!
 # Character forms of Proposition 3.4, Theorem A(iii),(iv) and Theorem C(i)
@@ -41,18 +43,6 @@ variable {F E K : Type*} (L : Type*) [Field F] [Field E] [Field K] [Field L] [Al
   [Algebra F K] [Algebra F L] [Algebra E L] [IsScalarTower F E L] [Algebra K L]
   [IsScalarTower F K L]
 
-variable (F E K) in
-/-- The intersection `E ∩ K` in `L`, as a subfield of `E` containing `F`. -/
-def interField : IntermediateField F E :=
-  (IsScalarTower.toAlgHom F K L).fieldRange.comap (IsScalarTower.toAlgHom F E L)
-
-variable (F E K) in
-/-- `Γ` is a set of representatives of `Gal(E/F)/Gal(E/E ∩ K)` (paper, Lemma 2.8): every element of
-`Gal(E/F)` is `g h` for unique `g ∈ Γ` and `h ∈ Gal(E/E ∩ K)`. -/
-def IsMackeyTransversal (Γ : Finset (E ≃ₐ[F] E)) : Prop :=
-  Subgroup.IsComplement (Γ : Set (E ≃ₐ[F] E))
-    ((interField F E K L).fixingSubgroup : Set (E ≃ₐ[F] E))
-
 /-- The character `θ_g = ξ^g_L χ_L` of `L^×` (paper, Proposition 3.4(i)), where
 `ξ^g_L = ξ ∘ g ∘ Nm_{L/E}` and `χ_L = χ ∘ Nm_{L/K}`. The character `θ'_g = θ_g μ^g_L` is
 `twistChar L g (ξ * μ) χ`. -/
@@ -78,13 +68,6 @@ variable {F E K L : Type*}
   [Algebra E L] [ValuativeExtension E L] [FiniteDimensional E L] [IsScalarTower F E L]
   [Algebra K L] [ValuativeExtension K L] [FiniteDimensional K L] [IsScalarTower F K L]
   {ψ : AddChar F ℂ} {hψ : HasLevel ψ 1} {n M : ℕ} {ϖ : F} {t : Eˣ} {a₀ : 𝓀[F]} {ξ μ : Eˣ →* ℂˣ}
-
-theorem traceLift_traceLift {F E L : Type*} [Field F] [Field E] [Field L] [Algebra F E]
-    [Algebra F L] [Algebra E L] [IsScalarTower F E L] [FiniteDimensional F E]
-    [FiniteDimensional E L] (ψ : AddChar F ℂ) :
-    traceLift L (traceLift E ψ) = traceLift L ψ := by
-  ext x
-  simp [traceLift, Algebra.trace_trace]
 
 /-- A leading element of a product `θ θ'` with `a(θ') ≤ a(θ) = a(θθ')`: the sum of the leading
 elements. -/
@@ -281,51 +264,12 @@ theorem IsConstruction.tateEpsilon_twistChar (h : IsConstruction ψ hψ n M ϖ t
   · rw [hθ'_def]
     exact tateEpsilon_mul_of_le_half hψL (by omega) (c := Units.mk0 _ hC0) hθlead hβsm hβle
 
-theorem exists_unit_one_add_of {Λ : Type*} [Field Λ] [ValuativeRel Λ] [TopologicalSpace Λ]
-    [IsNonarchimedeanLocalField Λ] {m : ℕ} (hm : 0 < m) {x : Λ}
-    (hx : ((m : ℤ) : WithTop ℤ) ≤ 𝓋[Λ] x) :
-    ∃ w : Λˣ, (w : Λ) = 1 + x ∧ w ∈ 𝒰[Λ] m := by
-  have hlt : 𝓋[Λ] (1 : Λ) < 𝓋[Λ] ((1 + x) - 1) := by
-    rw [AddValuation.map_one, add_sub_cancel_left]
-    refine lt_of_lt_of_le ?_ hx
-    exact_mod_cast hm
-  have hv : 𝓋[Λ] (1 + x) = 0 := by
-    rw [(𝓋[Λ]).map_eq_of_lt_sub hlt, AddValuation.map_one]
-  have hne : (1 + x : Λ) ≠ 0 := by
-    intro h0
-    rw [h0] at hv
-    simp at hv
-  refine ⟨Units.mk0 _ hne, rfl, ?_⟩
-  exact (mem_unitFiltration_of_pos hm).2 (by simpa using hx)
-
 /-! ### The case `K = F`, `L = E`, `g = 1` -/
 
 section SelfExtension
 
 local instance valuativeExtension_self {Λ : Type*} [Field Λ] [ValuativeRel Λ] :
     ValuativeExtension Λ Λ := ⟨Iff.rfl⟩
-
-theorem ramificationIdx_self_eq {Λ : Type*} [Field Λ] [ValuativeRel Λ] [TopologicalSpace Λ]
-    [IsNonarchimedeanLocalField Λ] : ramificationIdx Λ Λ = 1 := by
-  obtain ⟨x, hx⟩ := exists_normalizedValuation_eq Λ 1
-  have h := normalizedValuation_algebraMap Λ (x : Λ)
-  rw [Algebra.algebraMap_self, RingHom.id_apply, hx, ← WithTop.coe_nsmul, WithTop.coe_inj] at h
-  simpa using h.symm
-
-theorem isTame_self {Λ : Type*} [Field Λ] [ValuativeRel Λ] [TopologicalSpace Λ]
-    [IsNonarchimedeanLocalField Λ] : IsTame Λ Λ := by
-  rw [IsTame, ramificationIdx_self_eq]
-  intro hd
-  exact CharP.ringChar_ne_one (Nat.dvd_one.1 hd)
-
-theorem traceLift_self {Λ : Type*} [Field Λ] (ψ' : AddChar Λ ℂ) : traceLift Λ ψ' = ψ' := by
-  ext x
-  simp [traceLift]
-
-theorem normPullback_self {Λ : Type*} [Field Λ] [ValuativeRel Λ] [TopologicalSpace Λ]
-    [IsNonarchimedeanLocalField Λ] (θ : Λˣ →* ℂˣ) : normPullback Λ θ = θ := by
-  ext u
-  simp [normPullback, Algebra.norm_self]
 
 /-- **Proposition 3.4(ii)** for `K = F`, `L = E`, `g = 1`. -/
 theorem IsConstruction.tateEpsilon_mul_normPullback
@@ -372,7 +316,23 @@ theorem IsConstruction.prod_tateEpsilon_div (h : IsConstruction ψ hψ n M ϖ t 
     ∃ C : Eˣ, (C : E) = aeval (leadElt t (n * M - 1) : E) P ∧
       ∏ g ∈ Γ, tateEpsilon (twistChar L g (ξ * μ) χ) (traceLift L ψ) /
         tateEpsilon (twistChar L g ξ χ) (traceLift L ψ) = ((μ C)⁻¹ : ℂˣ) := by
-  sorry
+  classical
+  have : IsGalois F E := h.isKummerSetup.isGalois
+  have : Algebra.IsSeparable F K := isSeparable_of_isTame hK
+  have hψL : HasLevel (traceLift L ψ) 1 := by
+    simpa using (IsTame.of_sup_eq_top h.isKummerSetup.isTame hK hL).hasLevel_traceLift hψ
+  choose C hC hε using fun g : E ≃ₐ[F] E ↦
+    (h.tateEpsilon_twistChar hK hL hχ hd hb g).2.2
+  let D (g : E ≃ₐ[F] E) := Units.map (g : E →* E)
+    (Units.map (Algebra.norm E : L →* E) (C g))
+  refine ⟨∏ g ∈ Γ, D g, ?_, ?_⟩
+  · rw [Units.coe_prod, ← prod_map_norm_eq_aeval_normPoly hL hΓ Ω b _ hP]
+    exact Finset.prod_congr rfl fun g _ ↦ congrArg (fun x ↦ g (Algebra.norm E x)) (hC g)
+  · rw [map_prod, ← Finset.prod_inv_distrib, Units.coe_prod]
+    refine Finset.prod_congr rfl fun g _ ↦ ?_
+    have ha := (h.tateEpsilon_twistChar hK hL hχ hd hb g).1
+    have hsm : IsSmooth (twistChar L g ξ χ) := isSmooth_of_conductorExponent_pos (by omega)
+    exact (div_eq_iff (tateEpsilon_ne_zero hsm hψL)).2 (hε g).2
 
 /-! ### Theorem A -/
 
@@ -388,7 +348,99 @@ theorem IsConstruction.prod_tateEpsilon_eq (h : IsConstruction ψ hψ n M ϖ t a
       conductorExponent (twistChar L g ξ χ)) ∧
       ∏ g ∈ Γ, tateEpsilon (twistChar L g (ξ * μ) χ) (traceLift L ψ) =
         ∏ g ∈ Γ, tateEpsilon (twistChar L g ξ χ) (traceLift L ψ) := by
-  sorry
+  classical
+  let e := ramificationIdx F K
+  let k := Module.finrank F K
+  have he : 0 < e := ramificationIdx_pos F K
+  have hek : e ≤ k := ramificationIdx_le_finrank
+  have hnat : depth χ < e * M := by
+    have h := (div_lt_iff₀ (by exact_mod_cast he : (0 : ℚ) < e)).1 hd
+    rw [mul_comm] at h
+    exact_mod_cast h
+  have hd' : (depth χ : ℚ) / e < ((n * M - 1 : ℕ) : ℚ) / n := by
+    have hmul := Nat.mul_le_mul_left n (Nat.succ_le_of_lt hnat)
+    have hW := h.three_le
+    have hW' : n * M - 1 + 1 = n * M := by omega
+    rw [Nat.succ_eq_add_one, Nat.mul_add, Nat.mul_one, ← Nat.mul_assoc, mul_comm n e, Nat.mul_assoc,
+      ← hW', Nat.mul_add, Nat.mul_one] at hmul
+    apply (div_lt_div_iff₀ (by exact_mod_cast he) (by exact_mod_cast (by omega : 0 < n))).2
+    exact_mod_cast (show depth χ * n < (n * M - 1) * e by
+      rw [mul_comm (depth χ), mul_comm (n * M - 1)]
+      omega)
+  have hψK : HasLevel (traceLift K ψ) 1 := by simpa using hK.hasLevel_traceLift hψ
+  let s : ℤ := 1 - (e : ℤ) * M
+  obtain ⟨b, hb, hbval⟩ : ∃ b : K, IsLeadingElementOrZero (traceLift K ψ) χ b ∧
+      (s : WithTop ℤ) ≤ 𝓋[K] b := by
+    by_cases ha : 2 ≤ conductorExponent χ
+    · obtain ⟨c, hc⟩ := exists_isLeadingElement hψK ha
+      refine ⟨c, Or.inl ⟨ha, hc⟩, ?_⟩
+      rw [hc.normalizedValuation_eq hψK ha, WithTop.coe_le_coe]
+      have h1 : depth χ + 1 = conductorExponent χ := by unfold depth; omega
+      have h2 : conductorExponent χ ≤ e * M := by omega
+      have h3 : (conductorExponent χ : ℤ) ≤ (e : ℤ) * M := by exact_mod_cast h2
+      dsimp [s]
+      linarith
+    · exact ⟨0, Or.inr ⟨by omega, rfl⟩, by simp⟩
+  refine ⟨fun g _ ↦ ?_, ?_⟩
+  · obtain ⟨h₁, h₂, -⟩ := h.tateEpsilon_twistChar hK hL hχ hd' hb g
+    exact h₂.trans h₁.symm
+  have : Algebra.IsSeparable F K := isSeparable_of_isTame hK
+  let Ω := AlgebraicClosure F
+  obtain ⟨P, hP⟩ := normPoly_mem_lifts (F := F) Ω b
+  change P.map (algebraMap F Ω) = normPoly F Ω b at hP
+  obtain ⟨C, hC, hε⟩ := h.prod_tateEpsilon_div hK hL hχ hd' hb hΓ Ω hP
+  have hv (j : ℕ) (hj : j ∈ Finset.Icc 1 k) :
+      ((-(j * M) : ℤ) : WithTop ℤ) < 𝓋[F] (P.coeff (k - j)) := by
+    obtain ⟨hj₀, hj₁⟩ := Finset.mem_Icc.mp hj
+    have hv := le_normalizedValuation_coeff_normPoly Ω hbval hP hj₁
+    change (((j : ℤ) * s : ℤ) : WithTop ℤ) ≤ e • 𝓋[F] (P.coeff (k - j)) at hv
+    generalize 𝓋[F] (P.coeff (k - j)) = v at hv ⊢
+    cases v with
+    | top => exact WithTop.coe_lt_top _
+    | coe v =>
+      rw [← WithTop.coe_nsmul, WithTop.coe_le_coe, nsmul_eq_mul] at hv
+      apply WithTop.coe_lt_coe.mpr
+      have hjpos : (0 : ℤ) < j := by exact_mod_cast hj₀
+      have hmul : (e : ℤ) * (-(j * M) : ℤ) < (e : ℤ) * v := calc
+        _ < (j : ℤ) * s := by dsimp [s]; nlinarith
+        _ ≤ _ := hv
+      exact lt_of_mul_lt_mul_left hmul (by positivity)
+  have hmonic : P.Monic := by
+    rw [← monic_map_iff (f := algebraMap F Ω), hP, normPoly]
+    exact monic_prod_of_monic _ _ fun _ _ ↦ monic_X_add_C _
+  have hdeg : P.natDegree = k := by
+    rw [← natDegree_map (algebraMap F Ω), hP, normPoly, natDegree_prod_of_monic]
+    · simpa only [natDegree_X_add_C, Finset.sum_const, smul_eq_mul, mul_one, Finset.card_univ]
+        using AlgHom.card F K Ω
+    · exact fun _ _ ↦ monic_X_add_C _
+  have heE : ramificationIdx F E = n :=
+    ramificationIdx_eq_of_pow_eq_uniformizer h.isKummerSetup.normalizedValuation_eq_one
+      h.isKummerSetup.pow_eq h.isKummerSetup.adjoin_eq_top
+  have hc : 𝓋[E] (leadElt t (n * M - 1) : E) =
+      ((-(n * M - 1) : ℤ) : WithTop ℤ) := by
+    rw [h.isKummerSetup.normalizedValuation_leadElt, Nat.cast_sub (by have := h.three_le; omega)]
+    push_cast
+    rfl
+  obtain ⟨u, hu, huval⟩ := aeval_mem_of_coeff_bounds (𝓋[F]) (𝓋[E])
+    (fun x ↦ by rw [normalizedValuation_algebraMap, heE]) (by omega : k < n)
+    hc hdeg (hdeg ▸ hmonic.coeff_natDegree) hv
+  have hu₂ : u ∈ 𝒰[E] 2 := unitFiltration_antitone _ (by omega) hu
+  have hlead : μ (leadElt t (n * M - 1)) = 1 := by
+    simp [leadElt, h.isMu.map_t]
+  have hCu : C = leadElt t (n * M - 1) ^ k * u := Units.ext (hC.trans huval)
+  rw [hCu, map_mul, map_pow, hlead, h.isMu.map_unitFiltration_two u hu₂] at hε
+  have hψL : HasLevel (traceLift L ψ) 1 := by
+    simpa using (IsTame.of_sup_eq_top h.isKummerSetup.isTame hK hL).hasLevel_traceLift hψ
+  have hne : ∏ g ∈ Γ, tateEpsilon (twistChar L g ξ χ) (traceLift L ψ) ≠ 0 := by
+    apply Finset.prod_ne_zero_iff.mpr
+    intro g _
+    have ha := (h.tateEpsilon_twistChar hK hL hχ hd' hb g).1
+    exact tateEpsilon_ne_zero (isSmooth_of_conductorExponent_pos (by omega)) hψL
+  have hquot :
+      (∏ g ∈ Γ, tateEpsilon (twistChar L g (ξ * μ) χ) (traceLift L ψ)) /
+        (∏ g ∈ Γ, tateEpsilon (twistChar L g ξ χ) (traceLift L ψ)) = 1 := by
+    simpa [Finset.prod_div_distrib] using hε
+  simpa using (div_eq_iff hne).mp hquot
 
 /-- **Theorem A(iv)**, character form, for `(n, M) ≠ (3, 1)`. If `χ` is a character of `F^×` of
 depth `M` with leading element `ϖ^{-M}`, then
@@ -494,6 +546,76 @@ theorem IsConstruction.tateEpsilon_div_of_depth_eq (h : IsConstruction ψ hψ n 
     tateEpsilon_ne_zero (isSmooth_of_conductorExponent_pos (by omega)) hψE
   rw [div_eq_iff hne, heps, hμC]
 
+omit [ValuativeRel E] [TopologicalSpace E] [IsNonarchimedeanLocalField E]
+  [ValuativeExtension F E] [FiniteDimensional F E] in
+/-- A Kummer generator and its conjugate give Kummer presentations of the same extension. -/
+private theorem IsKummerSetup.map (h : IsKummerSetup n ϖ t) (g : E ≃ₐ[F] E) :
+    IsKummerSetup n ϖ (Units.map (g : E →* E) t) := by
+  refine ⟨h.two_le, h.lt_ringChar, h.exists_isPrimitiveRoot, h.normalizedValuation_eq_one, ?_, ?_⟩
+  · change g (t : E) ^ n = algebraMap F E ϖ
+    rw [← map_pow, h.pow_eq, g.commutes]
+  · change IntermediateField.adjoin F {(g : E →ₐ[F] E) (t : E)} = ⊤
+    rw [← Set.image_singleton (f := (g : E →ₐ[F] E)), ← IntermediateField.adjoin_map,
+      h.adjoin_eq_top, IntermediateField.map_top]
+    exact top_unique (fun x _ ↦ ⟨g.symm x, g.apply_symm_apply x⟩)
+
+/-- Conjugating the character carries its digit formula to the corresponding conjugate generator. -/
+private theorem IsXib.galConj {lam : AddChar 𝓀[F] ℂ} {b : 𝓀[F]} {η : Eˣ →* ℂˣ}
+    (hη : IsXib lam n b t η) (g : E ≃ₐ[F] E) :
+    IsXib lam n b (Units.map (g.symm : E →* E) t) (galConj g η) := by
+  refine ⟨?_, fun ζ ↦ ?_, fun x y z hz u hu ↦ ?_⟩
+  · have ht : Units.map (g : E →* E) (Units.map (g.symm : E →* E) t) = t :=
+      Units.ext (g.apply_symm_apply t)
+    change η _ = 1
+    rw [ht, hη.map_t]
+  · have hz : (Units.map (g : E →* E) ζ.val) ^ (Nat.card 𝓀[E] - 1) = 1 := by
+      rw [← map_pow, (mem_rootsOfUnity ..).1 ζ.property, map_one]
+    exact hη.map_teichmuller ⟨_, (mem_rootsOfUnity ..).2 hz⟩
+  · exact hη.map_one_add x y (g z) (by rwa [mem_primeZPow, normalizedValuation_algEquiv])
+      (Units.map (g : E →* E) u) (by
+        change g (u : E) = _
+        rw [hu]
+        change g (1 + algebraMap F E x * g.symm (t : E) +
+          algebraMap F E y * g.symm (t : E)^2 + z) = _
+        simp)
+
+omit [ValuativeExtension F E] [FiniteDimensional F E] in
+/-- A twist of any positive integral depth with the leading element from the chosen uniformizer. -/
+private theorem exists_uniformizer_twist (hψ : HasLevel ψ 1) (hϖ : 𝓋[F] ϖ = 1)
+    (hM : 1 ≤ M) :
+    ∃ χ : Fˣ →* ℂˣ, depth χ = M ∧ IsLeadingElement ψ χ (ϖ ^ (-(M : ℤ))) := by
+  have hϖ0 : ϖ ≠ 0 := by
+    intro h0
+    simp [h0] at hϖ
+  have hv : 𝓋[F] (ϖ ^ M) = (((M : ℕ) : ℤ) : WithTop ℤ) := by
+    rw [AddValuation.map_pow, hϖ, nsmul_one]
+    rfl
+  have hval : 𝓋[F] (ϖ ^ (-(M : ℤ))) = ((1 - (M + 1 : ℕ) : ℤ) : WithTop ℤ) := by
+    rw [zpow_neg, zpow_natCast, normalizedValuation_inv_eq (pow_ne_zero _ hϖ0) hv]
+    congr 1
+    omega
+  obtain ⟨χ, hχ, hl, -, -⟩ := exists_character_of_isLeadingElement hψ
+    (a := M + 1) (by omega) hval (ϖ := Units.mk0 ϖ hϖ0) hϖ 1 1
+  exact ⟨χ, by simp [depth, hχ], hl⟩
+
+/-- A cubic leading element distinguishes its conjugates. -/
+private theorem galConj_eq_one_of_cubic_leading (hψ : HasLevel ψ 1) (h : IsKummerSetup 3 ϖ t)
+    {η η' : Eˣ →* ℂˣ} (ha : conductorExponent η' = 3)
+    (hl : IsLeadingElement (traceLift E ψ) η (leadElt t 2 : E))
+    (hl' : IsLeadingElement (traceLift E ψ) η' (leadElt t 2 : E))
+    (g : E ≃ₐ[F] E) (hg : galConj g η = η') : g = 1 := by
+  have hl'' := isLeadingElement_galConj hl g
+  rw [hg] at hl''
+  have hm := (IsLeadingElement.isLeadingElement_iff (h.hasLevel_traceLift hψ)
+    (by omega : 2 ≤ conductorExponent η') hl'
+    (Units.map (g.symm : E →* E) (leadElt t 2))).1 hl''
+  have hmem : (leadElt t 2)⁻¹ * Units.map (g.symm : E →* E) (leadElt t 2) ∈ 𝒰[E] 1 :=
+    unitFiltration_antitone _ (by simp [ha]) hm
+  have hg' := h.eq_one_of_leadElt (M := 1) le_rfl g.symm hmem
+  exact AlgEquiv.ext fun x ↦ by
+    have hx := DFunLike.congr_fun hg' (g x)
+    simpa using hx.symm
+
 /-- **Theorem A**, character form, for all `n ≥ 3` and `M ≥ 1`, including `(n, M) = (3, 1)`. Let
 `p > n`, `μ_n ⊂ F` and `E = F(t)`, `t ^ n = ϖ`. There are characters `ξ`, `ξ'` of `E^×` such that
 
@@ -535,7 +657,104 @@ theorem exists_pair_of_three_le.{uF, uE, uK, uL} {F : Type uF} {E : Type uE}
       ∃ χ : Fˣ →* ℂˣ, depth χ = M ∧
         tateEpsilon (ξ' * normPullback E χ) (traceLift E ψ) ≠
           tateEpsilon (ξ * normPullback E χ) (traceLift E ψ) := by
-  sorry
+  obtain ⟨χ₀, hdepth, hleading⟩ := exists_uniformizer_twist hψ h.normalizedValuation_eq_one hM
+  by_cases hW : 3 ≤ n * M - 1
+  · obtain ⟨a₀, ξ, μ, hξ⟩ := exists_isConstruction (M := M) hψ h hW
+    obtain ⟨hgal, hsep⟩ := hξ.galConj_ne
+    refine ⟨ξ, ξ * μ, ⟨by have := hξ.isXi.conductorExponent_eq; omega,
+      by have := hξ.conductorExponent_mul.1; omega⟩, hgal, hsep, hξ.mul_apply_algebraMap, ?_, ?_⟩
+    · intro K L _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hK hk hL χ hχ hd Γ hΓ
+      exact hξ.prod_tateEpsilon_eq hn hK hk hL hχ hd hΓ
+    · refine ⟨χ₀, hdepth, ?_⟩
+      obtain ⟨u, -, hμu, hratio⟩ := hξ.tateEpsilon_div_of_depth_eq hdepth hleading
+      intro heq
+      rw [heq] at hratio
+      rcases eq_or_ne (tateEpsilon (ξ * normPullback E χ₀) (traceLift E ψ)) 0 with h0 | h0
+      · rw [h0, div_zero] at hratio
+        exact (Units.ne_zero _) hratio.symm
+      · rw [div_self h0] at hratio
+        exact hμu (by simpa using (Units.ext hratio.symm : (μ u)⁻¹ = 1))
+  · have hnm : n * M = 3 := by
+      have := Nat.le_mul_of_pos_right n hM
+      omega
+    have hn₃ : n = 3 := by
+      have := Nat.le_mul_of_pos_right n hM
+      omega
+    subst n
+    have hM₁ : M = 1 := by omega
+    subst hM₁
+    let lam := residueChar ψ hψ
+    obtain ⟨a, ha⟩ := AddChar.ne_one_iff.mp (residueChar_ne_one ψ hψ)
+    let b : 𝓀[F] := a / 2
+    have hb : lam (2 * b) ≠ 1 := by
+      have h2 := h.two_ne_zero (by decide)
+      have hab : 2 * b = a := by dsimp [b]; field_simp
+      rw [hab]
+      exact ha
+    obtain ⟨η, hη, -⟩ := existsUnique_isXib h (by decide) (by decide) lam b
+    obtain ⟨η', hη', -⟩ := existsUnique_isXib h (by decide) (by decide) lam (-b)
+    obtain ⟨hc, hl⟩ := hη.conductorExponent_base h (by decide)
+    obtain ⟨hc', hl'⟩ := hη'.conductorExponent_base h (by decide)
+    refine ⟨η', η, ⟨hc', hc⟩, ?_, ?_, ?_, ?_, χ₀, hdepth, ?_⟩
+    · exact fun g hg ↦ ⟨fun he ↦ hg (galConj_eq_one_of_cubic_leading hψ h hc' hl' hl' g he),
+        fun he ↦ hg (galConj_eq_one_of_cubic_leading hψ h hc hl hl g he)⟩
+    · intro g hg
+      have hg₁ := galConj_eq_one_of_cubic_leading hψ h hc hl' hl g hg.symm
+      subst g
+      have hgid : galConj (1 : E ≃ₐ[F] E) η' = η' :=
+        MonoidHom.ext fun x ↦ congrArg η' (Units.ext rfl)
+      rw [hgid] at hg
+      have hMu := hη.isMu_div h hη'
+      obtain ⟨u, hu, -⟩ := h.exists_unit_one_add 1
+      have hval := hMu.map_one_add_mul 1 u (by simpa using hu)
+      simp [hg] at hval
+      exact hb hval.symm
+    · intro x
+      rw [hη.apply_algebraMap h (by decide), hη'.apply_algebraMap h (by decide)]
+    · intro K L _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hK hk hL χ hχ hd Γ hΓ
+      have he : ramificationIdx F K = 1 := le_antisymm
+        (ramificationIdx_le_finrank.trans hk) (ramificationIdx_pos F K)
+      have hχa : conductorExponent χ ≤ 1 := by
+        rw [he, Nat.cast_one, div_one] at hd
+        have hzero : depth χ < 1 := by exact_mod_cast hd
+        unfold depth at hzero
+        omega
+      have hterm (g : E ≃ₐ[F] E) :
+          conductorExponent (twistChar L g η χ) = conductorExponent (twistChar L g η' χ) ∧
+            tateEpsilon (twistChar L g η χ) (traceLift L ψ) =
+              tateEpsilon (twistChar L g η' χ) (traceLift L ψ) := by
+        obtain ⟨h₁, h₂, hε⟩ := tateEpsilon_xib_eq_xib_neg (h.map g.symm) (by decide)
+          (by decide) he hL (hη.galConj g) (hη'.galConj g) hχ hχa
+        exact ⟨h₁.trans h₂.symm, hε⟩
+      exact ⟨fun g _ ↦ (hterm g).1, Finset.prod_congr rfl fun g _ ↦ (hterm g).2⟩
+    · let : ValuativeExtension F F := ⟨Iff.rfl⟩
+      let : ValuativeExtension E E := ⟨Iff.rfl⟩
+      have hL : (algebraMap E E).fieldRange ⊔ (algebraMap F E).fieldRange = ⊤ :=
+        top_unique fun x _ ↦ (le_sup_left : (algebraMap E E).fieldRange ≤
+          (algebraMap E E).fieldRange ⊔ (algebraMap F E).fieldRange)
+          (RingHom.mem_fieldRange.2 ⟨x, rfl⟩)
+      have hχ : IsSeparatingTwist ψ ϖ 1 (1 : 𝒪[F]ˣ) 1 ϖ χ₀ := by
+        refine ⟨by simp, ?_, hdepth, ?_⟩
+        · exact top_unique fun x _ ↦ (IntermediateField.adjoin F {ϖ}).algebraMap_mem x
+        · simpa [traceLift_self, zpow_neg] using hleading
+      have hε := (hχ.tateEpsilon_div (L := E) (by decide) h hL hη hη').2.2
+      simp only [normPullback_self] at hε
+      intro heq
+      have ha₀ : sepQuotient lam 1 b 1 1 ≠ 0 := lam.val_isUnit _ |>.ne_zero
+      have ha₁ : sepQuotient lam 1 b 1 1 ≠ 1 := by
+        have hne : lam (-(2 * b)) ≠ 1 := by
+          rw [AddChar.map_neg_eq_inv, inv_ne_one]
+          exact hb
+        simpa [sepQuotient] using hne
+      change _ = sepQuotient lam 1 b (IsLocalRing.residue 𝒪[F] (1 : 𝒪[F]ˣ))
+        (IsLocalRing.residue 𝒪[F] (1 : 𝒪[F]ˣ)) at hε
+      simp only [Units.val_one, map_one] at hε
+      rw [heq] at hε
+      rcases eq_or_ne (tateEpsilon (η' * normPullback E χ₀) (traceLift E ψ)) 0 with h0 | h0
+      · rw [h0, div_zero] at hε
+        exact ha₀ hε.symm
+      · rw [div_self h0] at hε
+        exact ha₁ hε.symm
 
 /-! ### Theorem C(i) -/
 

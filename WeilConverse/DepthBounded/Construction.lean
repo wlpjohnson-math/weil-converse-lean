@@ -733,4 +733,74 @@ theorem IsConstruction.mul_apply_algebraMap (h : IsConstruction ψ hψ n M ϖ t 
     simpa using this
   rw [MonoidHom.mul_apply, h3, mul_one]
 
+theorem traceLift_traceLift {F E L : Type*} [Field F] [Field E] [Field L] [Algebra F E]
+    [Algebra F L] [Algebra E L] [IsScalarTower F E L] [FiniteDimensional F E]
+    [FiniteDimensional E L] (ψ : AddChar F ℂ) :
+    traceLift L (traceLift E ψ) = traceLift L ψ := by
+  ext x
+  simp [traceLift, Algebra.trace_trace]
+
+theorem exists_unit_one_add_of {Λ : Type*} [Field Λ] [ValuativeRel Λ] [TopologicalSpace Λ]
+    [IsNonarchimedeanLocalField Λ] {m : ℕ} (hm : 0 < m) {x : Λ}
+    (hx : ((m : ℤ) : WithTop ℤ) ≤ 𝓋[Λ] x) :
+    ∃ w : Λˣ, (w : Λ) = 1 + x ∧ w ∈ 𝒰[Λ] m := by
+  have hlt : 𝓋[Λ] (1 : Λ) < 𝓋[Λ] ((1 + x) - 1) := by
+    rw [AddValuation.map_one, add_sub_cancel_left]
+    refine lt_of_lt_of_le ?_ hx
+    exact_mod_cast hm
+  have hv : 𝓋[Λ] (1 + x) = 0 := by
+    rw [(𝓋[Λ]).map_eq_of_lt_sub hlt, AddValuation.map_one]
+  have hne : (1 + x : Λ) ≠ 0 := by
+    intro h0
+    rw [h0] at hv
+    simp at hv
+  refine ⟨Units.mk0 _ hne, rfl, ?_⟩
+  exact (mem_unitFiltration_of_pos hm).2 (by simpa using hx)
+
+section SelfExtension
+
+local instance constructionValuativeExtensionSelf {Λ : Type*} [Field Λ] [ValuativeRel Λ] :
+    ValuativeExtension Λ Λ := ⟨Iff.rfl⟩
+
+theorem ramificationIdx_self_eq {Λ : Type*} [Field Λ] [ValuativeRel Λ] [TopologicalSpace Λ]
+    [IsNonarchimedeanLocalField Λ] : ramificationIdx Λ Λ = 1 := by
+  obtain ⟨x, hx⟩ := exists_normalizedValuation_eq Λ 1
+  have h := normalizedValuation_algebraMap Λ (x : Λ)
+  rw [Algebra.algebraMap_self, RingHom.id_apply, hx, ← WithTop.coe_nsmul, WithTop.coe_inj] at h
+  simpa using h.symm
+
+theorem isTame_self {Λ : Type*} [Field Λ] [ValuativeRel Λ] [TopologicalSpace Λ]
+    [IsNonarchimedeanLocalField Λ] : IsTame Λ Λ := by
+  rw [IsTame, ramificationIdx_self_eq]
+  intro hd
+  exact CharP.ringChar_ne_one (Nat.dvd_one.1 hd)
+
+theorem traceLift_self {Λ : Type*} [Field Λ] (ψ' : AddChar Λ ℂ) : traceLift Λ ψ' = ψ' := by
+  ext x
+  simp [traceLift]
+
+theorem normPullback_self {Λ : Type*} [Field Λ] [ValuativeRel Λ] [TopologicalSpace Λ]
+    [IsNonarchimedeanLocalField Λ] (θ : Λˣ →* ℂˣ) : normPullback Λ θ = θ := by
+  ext u
+  simp [normPullback, Algebra.norm_self]
+
+end SelfExtension
+
+theorem IsKummerSetup.isGalois (h : IsKummerSetup n ϖ t) : IsGalois F E := by
+  obtain ⟨ζ, hζ⟩ := h.exists_isPrimitiveRoot
+  exact (isGalois_and_exists_generator_of_pow_eq_uniformizer h.normalizedValuation_eq_one
+    h.pow_eq h.adjoin_eq_top hζ).1
+
+theorem isSeparable_of_isTame (h : IsTame F E) : Algebra.IsSeparable F E := by
+  by_contra hn
+  have htrace := Algebra.trace_eq_zero_of_not_isSeparable hn
+  have hm := h.map_trace_primeZPow 0
+  simp only [Int.cast_zero, zero_div, Int.ceil_zero] at hm
+  have h1 : (1 : F) ∈ 𝔭[F] 0 := by
+    rw [mem_primeZPow]
+    simp
+  rw [← hm] at h1
+  obtain ⟨x, -, hx⟩ := AddSubgroup.mem_map.mp h1
+  simp [htrace] at hx
+
 end WeilConverse.DepthBounded

@@ -58,6 +58,29 @@ Paper: *The depth-bounded local converse problem: twists of bounded depth and di
 `n − 2` do not suffice* (`depth_bounded.tex`, December 2026, 17 pages). Numbers are those of that
 draft. Lean names are in the namespace `WeilConverse.DepthBounded`.
 
+#### Preliminaries
+
+| Paper | Label | Status | Lean |
+|---|---|---|---|
+| Lemma 2.1, trace of fractional ideals | `lem:tracenorm` | Formalized | `LocalConstants.IsTame.map_trace_primeZPow` |
+| Lemma 2.1, norm bounds | `lem:tracenorm`, `eq:tracenorm` | Formalized, more general | `LocalConstants.exists_norm_one_add_eq`, `LocalConstants.map_norm_unitFiltration_le` also apply to finite wild extensions |
+| Conductor and depth (§2.2) | `ss:depth` | Partial | `LocalConstants.conductorExponent` and `LocalConstants.depth` for characters |
+| Restriction by norm | `C:norm` | Partial | `LocalConstants.normPullback` defines the character operation on fields. The reciprocity statement is outside the character layer |
+| Transfer, conjugation and the upper filtration under reciprocity | `C:ver`, `C:conj`, `C:upper` | Not formalized | The statements require the reciprocity map on Weil groups |
+| Artin conductor under induction | `eq:condind` | Not formalized | The Artin conductor and Weil representation induction are outside the character layer |
+| Depth, twisting and restriction of Weil representations | `lem:depth`, `D:cond`, `D:twist`, `D:res` | Not formalized | These statements concern the upper ramification filtration and Weil representations |
+| Depth under induction and tame probes | `lem:inddepth`, `lem:probes` | Not formalized | The character forms take the twisting extension and character as inputs |
+| Level and leading elements (§2.3) | `ss:eps` | Formalized | `LocalConstants.HasLevel`, `LocalConstants.IsLeadingElement`, `LocalConstants.exists_isLeadingElement`, `LocalConstants.IsLeadingElement.normalizedValuation_eq`, `LocalConstants.IsLeadingElement.isLeadingElement_iff`, `LocalConstants.exists_character_of_isLeadingElement` |
+| Additivity and induction of epsilon factors | `E:add`, `E:ind` | Not formalized | The character layer uses Tate constants of the individual characters |
+| Tate's formula | `E:tate` | Formalized | `LocalConstants.tateEpsilon_eq_tateGaussSum` |
+| Dependence on the complex parameter | `E:s`, `eq:sdep` | Not formalized | `LocalConstants.tateEpsilon` is defined at the central point |
+| Change of additive character | `E:psi` | Partial | `LocalConstants.tateEpsilon_mulShift` gives the rank-one central-point identity |
+| Deligne's formula | `prop:deligne` | Formalized, more general | `LocalConstants.tateEpsilon_eq_unitQuotientSum`, `LocalConstants.conductorExponent_mul_of_le_half`, `LocalConstants.IsLeadingElement.mul_of_le_half`, `LocalConstants.tateEpsilon_mul_of_le_half` work at any additive level |
+| Leading elements under tame norms | `lem:pullback` | Formalized, more general | `LocalConstants.IsTame.depth_normPullback`, `LocalConstants.IsTame.isLeadingElement_normPullback`, `LocalConstants.normPullback_apply_eq_one` require no tameness assumption on a lower extension |
+| Determinants of induced characters | `lem:det` | Not formalized | The character forms state agreement on the base field's multiplicative group |
+| Mackey decomposition | `lem:mackey` | Partial | `interField`, `IsMackeyTransversal` and `twistChar` give the data of the decomposition |
+| Vanishing of the lower-rank tensor-product L-factor and the Langlands dictionary | `lem:Lfactor`, `prop:llc` | Not formalized | The statements require Weil representations and, for the dictionary, local Langlands |
+
 Two layers are stated. The *finite core* (first table) consists of the steps of the results below
 that concern abstract valuations, finite fields or arithmetic. The *character forms* (second table)
 are the results as statements about characters of `E^×`, `K^×` and `L^×`, `L = EK`, without
@@ -68,7 +91,7 @@ Lemma 3.3 is stated in full for abstract valuations.
 
 | Paper | Label | Status | Lean |
 |---|---|---|---|
-| Unit filtration `U_E^m` (§2.1) | `ss:fields` | Definition | `unitFiltration` (with `mem_unitFiltration_zero`, `mem_unitFiltration_of_pos`, proved) |
+| Unit filtration `U_E^m` (§2.1) | `ss:fields` | Formalized | `unitFiltration` (with `mem_unitFiltration_zero` and `mem_unitFiltration_of_pos`) |
 | Lemma 3.3, `P ∈ F[X]` | `lem:normpoly` | Formalized | `normPoly`, `normPoly_mem_lifts` |
 | Lemma 3.3, `P(c) ∈ c^k U_E^{n−k}` | `lem:normpoly` | Formalized | `aeval_normPoly_mem` |
 | Lemma 3.3, steps of the proof | `lem:normpoly` | Formalized | `lt_addValuation_esymm`, `le_addValuation_mul_zpow`, `one_add_sum_mem_unitFiltration` |
@@ -105,24 +128,30 @@ Conventions of these statements:
 | Lemma 3.2(i) | `lem:Bbasic` | Formalized | `IsConstruction.conductorExponent_mul` |
 | Lemma 3.2(ii), as Mackey's criterion for the characters | `lem:Bbasic` | Formalized | `galConj`, `IsConstruction.galConj_ne` |
 | Lemma 3.2(iii), as equality on `F^×` | `lem:Bbasic` | Formalized | `IsConstruction.mul_apply_algebraMap` |
-| `Γ`, `E ∩ K` (Lemma 2.8) and `θ_g` (Proposition 3.4(i)) | `lem:mackey`, `prop:bookkeeping` | definition | `interField`, `IsMackeyTransversal`, `twistChar`, `IsLeadingElementOrZero` |
+| Kummer multiplicative decomposition | `eq:Edecomp` | Formalized via a bridge | `LocalConstants.existsUnique_eq_zpow_mul_rootsOfUnity_mul`, `LocalConstants.card_residueField_eq_of_pow_eq_uniformizer`, `LocalConstants.map_algebraMap_unitFiltration_le` |
+| Transport of leading elements | `eq:leadconj` | Formalized | `traceLift_algEquiv`, `isLeadingElement_galConj` |
+| Proposition 3.4(i), Mackey character data | `prop:bookkeeping` | Partial | `interField`, `IsMackeyTransversal`, `twistChar`, `IsLeadingElementOrZero` |
 | Proposition 3.4(ii) | `prop:bookkeeping` | Formalized | `IsConstruction.tateEpsilon_twistChar` |
-| Proposition 3.4(iii) | `prop:bookkeeping` | statement only | `IsConstruction.prod_tateEpsilon_div` |
-| Theorem A(iii), `(n, M) ≠ (3, 1)` | `thmRank` | statement only | `IsConstruction.prod_tateEpsilon_eq` |
+| Proposition 3.4(iii) | `prop:bookkeeping` | Formalized | `IsConstruction.prod_tateEpsilon_div` |
+| Theorem A(iii), `(n, M) ≠ (3, 1)` | `thmRank` | Formalized | `IsConstruction.prod_tateEpsilon_eq` |
 | Theorem A(iv), `(n, M) ≠ (3, 1)` | `thmRank` | Formalized | `IsConstruction.tateEpsilon_div_of_depth_eq` |
-| Theorem A(i),(iii),(iv), existence form, all `n ≥ 3`, `M ≥ 1` | `thmRank` | statement only | `exists_pair_of_three_le` |
+| Theorem A(i),(iii),(iv), existence form, all `n ≥ 3`, `M ≥ 1` | `thmRank` | Formalized | `exists_pair_of_three_le` |
 | Theorem C(i), agreement up to depth `M − 2` | `thmSharp` | Formalized | `IsConstruction.tateEpsilon_eq_of_depth_le` |
 | Theorem C(i), separation at depth `M − 1` | `thmSharp` | Formalized | `IsConstruction.tateEpsilon_div_of_depth_eq_sub_one` |
 | Theorem C(i), existence form | `thmSharp` | Formalized | `exists_pair_of_eq_two` |
-| Lemma 4.1(i) for `K = F`, and the character `ξ_b` of `E^×` | `lem:xib` | definition; existence and uniqueness statement only | `IsXib`, `existsUnique_isXib` |
-| Lemma 4.1(ii) | `lem:xib` | statement only | `IsXib.normPullback` |
-| Lemma 4.1(iii) | `lem:xib` | statement only | `IsXib.conductorExponent_normPullback` |
-| Proposition 4.2(ii), formula in the proof | `prop:Cbasic` | statement only | `IsXib.tateEpsilon_normPullback` |
-| Proposition 4.2(ii) | `prop:Cbasic` | statement only | `tateEpsilon_xib_eq_xib_neg` |
-| Proposition 4.3, the twisting data | `prop:sepC` | definition | `IsSeparatingTwist` |
-| Proposition 4.3(ii) | `prop:sepC` | statement only | `IsSeparatingTwist.tateEpsilon_div` |
-| Proposition 4.3(iii), first assertion | `prop:sepC` | statement only | `exists_forall_tateEpsilon_div_ne_one` |
-| Proposition 4.3(iii), second assertion | `prop:sepC` | statement only | `IsSeparatingTwist.tateEpsilon_div_ne_one_of_prime_card` |
+| Lemma 4.1(i), unramified base change | `lem:xib` | Formalized via a bridge | `IsKummerSetup.baseChange`, `IsKummerSetup.exists_digits`, `IsXib.normPullback`, `xi_mul`, `xi_zero_zero` |
+| Lemma 4.1(i) for `K = F`, and the character `ξ_b` of `E^×` | `lem:xib` | Formalized | `IsXib`, `existsUnique_isXib` |
+| Lemma 4.1(ii) | `lem:xib` | Formalized | `IsXib.normPullback` |
+| Lemma 4.1(iii) | `lem:xib` | Formalized | `IsXib.conductorExponent_normPullback` |
+| Proposition 4.2(i), character properties | `prop:Cbasic` | Partial | `IsXib.conductorExponent_base`, `IsXib.apply_algebraMap`, and the cubic conjugacy criterion in `exists_pair_of_three_le`. Twist-minimality is outside this stage |
+| Proposition 4.2(ii), formula in the proof | `prop:Cbasic` | Formalized | `IsXib.tateEpsilon_normPullback` |
+| Proposition 4.2(ii) | `prop:Cbasic` | Formalized | `tateEpsilon_xib_eq_xib_neg` |
+| Proposition 4.3, the twisting data | `prop:sepC` | Formalized | `IsSeparatingTwist` |
+| Proposition 4.3(ii) | `prop:sepC` | Formalized | `IsSeparatingTwist.tateEpsilon_div` |
+| Proposition 4.3(iii), first assertion | `prop:sepC` | Formalized | `exists_forall_tateEpsilon_div_ne_one` |
+| Proposition 4.3(iii), second assertion | `prop:sepC` | Formalized | `IsSeparatingTwist.tateEpsilon_div_ne_one_of_prime_card` |
+| Theorem D, separating depth for Weil representations | `thmSep` | Partial | `IsSeparatingTwist.tateEpsilon_div`, `exists_forall_tateEpsilon_div_ne_one` and the arithmetic for Corollary 4.4 give the character quotient, its nontriviality and the depth bounds |
+| Theorem A(ii) and Lemma 3.2(iv),(v) | `thmRank`, `lem:Bbasic` | Not formalized | The remaining claims about the induced representations and their twists are outside the character layer |
 
 Conventions of these statements:
 
