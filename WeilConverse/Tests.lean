@@ -250,6 +250,18 @@ private noncomputable def Q3 : LocalField := ⟨ℚ_[3]⟩
 example : ∃ ψ : AddChar Q3 ℂ, HasLevel ψ 1 :=
   exists_hasLevel_one Q3
 
+/-- A nontrivial continuous character of `ℚ_3` is rescaled to itself by `1`. -/
+example : ∃ ψ : AddChar Q3 ℂ, Continuous ψ ∧ ψ ≠ 1 ∧ ψ = ψ.mulShift (↑(1 : Q3ˣ) : Q3) := by
+  obtain ⟨ψ, hψ⟩ := exists_hasLevel_one Q3
+  obtain ⟨hc, hn⟩ := exists_hasLevel_iff.mp ⟨1, hψ⟩
+  exact ⟨ψ, hc, hn, by simp [AddChar.mulShift_one]⟩
+
+/-- The degree-one extension of `ℚ_3` is tame with `e - 1 = 0`. -/
+example :
+    letI : ValuativeExtension Q3 Q3 := ⟨Iff.rfl⟩
+    IsTame Q3 Q3 ∧ ramificationIdx Q3 Q3 - 1 = 0 := by
+  exact ⟨isTame_self, by rw [ramificationIdx_self_eq]⟩
+
 /-- With arithmetic reciprocity a uniformizer acts by the residue-field Frobenius. -/
 example {W : WeilGroupData.{0}} (C : Reciprocity W false) (π : Q3ˣ) (g : W.group Q3)
     (hπ : 𝓋[Q3] (π : Q3) = 1) (hg : weilAbelianize W Q3 g = C.art Q3 π) :

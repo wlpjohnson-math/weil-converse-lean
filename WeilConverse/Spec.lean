@@ -1754,6 +1754,17 @@ universe u
 variable {W : WeilGroupData.{u}} {F E K L : LocalField.{u}} {geometric : Bool}
   {C : Reciprocity W geometric} {ψ : AddChar F ℂ}
 
+theorem spec_existsUnique_eq_mulShift_of_continuous {F : Type*} [Field F] [ValuativeRel F]
+    [TopologicalSpace F] [IsNonarchimedeanLocalField F] {ψ ψ' : AddChar F ℂ}
+    (hψc : Continuous ψ) (hψ : ψ ≠ 1) (hψ'c : Continuous ψ') (hψ' : ψ' ≠ 1) :
+    ∃! β : Fˣ, ψ' = ψ.mulShift (β : F) :=
+  existsUnique_eq_mulShift_of_continuous hψc hψ hψ'c hψ'
+
+theorem spec_differentExponent_eq_ramificationIdx_sub_one [Algebra F K] [ValuativeExtension F K]
+    [FiniteDimensional F K] [Algebra.IsSeparable F K] (h : IsTame F K) :
+    differentExponent F K = ramificationIdx F K - 1 :=
+  differentExponent_eq_ramificationIdx_sub_one h
+
 theorem spec_artin_conductor_additivity (ρ σ : WeilRep W F) (hρ : IsWeilRep ρ) (hσ : IsWeilRep σ) :
     artinConductor (repSum ρ σ) = artinConductor ρ + artinConductor σ :=
   ArtinConductor.additivity ρ σ hρ hσ
@@ -1989,6 +2000,14 @@ theorem spec_corollary_5_1_rank (D : DeligneLanglands W C) {n M : ℕ} (hn : 3 �
   corollary_5_1_rank D hn hM hd hagree hsep hc
 
 /-! ### Axiom guards for representation statements -/
+
+-- /-- info: 'WeilConverse.Shared.existsUnique_eq_mulShift_of_continuous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+-- #guard_msgs in
+-- #print axioms WeilConverse.Shared.existsUnique_eq_mulShift_of_continuous
+
+-- /-- info: 'WeilConverse.Shared.differentExponent_eq_ramificationIdx_sub_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+-- #guard_msgs in
+-- #print axioms WeilConverse.Shared.differentExponent_eq_ramificationIdx_sub_one
 
 -- /-- info: 'WeilConverse.Shared.ArtinConductor.additivity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 -- #guard_msgs in

@@ -82,6 +82,7 @@ draft. Lean names are in `WeilConverse.DepthBounded` unless a different namespac
 
 | Paper | Label | Status | Lean |
 |---|---|---|---|
+| Proof of Lemma 2.1, different exponent of a tame extension | `lem:tracenorm` | Statement only | `WeilConverse.Shared.differentExponent_eq_ramificationIdx_sub_one` |
 | Lemma 2.1, trace of fractional ideals | `lem:tracenorm` | Formalized | `LocalConstants.IsTame.map_trace_primeZPow` |
 | Lemma 2.1, norm bounds | `lem:tracenorm`, `eq:tracenorm` | Formalized, more general | `LocalConstants.exists_norm_one_add_eq`, `LocalConstants.map_norm_unitFiltration_le` also apply to finite wild extensions |
 | Weil group and upper filtration (§2.2) | `ss:depth` | Assumed | `WeilConverse.Shared.WeilGroupData` |
@@ -108,6 +109,7 @@ draft. Lean names are in `WeilConverse.DepthBounded` unless a different namespac
 | Determinants of induced characters | `lem:det` | Not formalized | The character forms state agreement on the base field's multiplicative group |
 | Mackey decomposition | `lem:mackey` | Partial | `interField`, `IsMackeyTransversal` and `twistChar` give the data of the decomposition |
 | Lemma 2.9, vanishing of the lower-rank tensor-product L-factor | `lem:Lfactor` | Not formalized | Used only for the translation to the automorphic side |
+| Proof of Proposition 2.10, additive self-duality | `prop:llc` | Statement only | `WeilConverse.Shared.existsUnique_eq_mulShift_of_continuous` records the unique rescaling |
 | Proposition 2.10, second assertion | `prop:llc` | Not formalized | The local Langlands dictionary belongs to the translation repository |
 
 The finite core uses abstract valuations, finite fields and arithmetic. The character forms use

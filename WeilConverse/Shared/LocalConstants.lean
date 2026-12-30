@@ -110,6 +110,14 @@ noncomputable def differentExponent (F K : LocalField.{u}) [Algebra F K]
     [ValuativeExtension F K] : ℕ :=
   (Module.length 𝒪[K] (𝒪[K] ⧸ differentIdeal 𝒪[F] 𝒪[K])).toNat
 
+/-- For a finite separable tame extension `K/F`, the different exponent is `e(K/F) - 1`.
+See Jean-Pierre Serre, *Local Fields*, Ch. III, §6, Proposition 13, as used in the proof of
+Lemma 2.1 of the depth-bounded paper. -/
+theorem differentExponent_eq_ramificationIdx_sub_one [Algebra F K] [ValuativeExtension F K]
+    [FiniteDimensional F K] [Algebra.IsSeparable F K] (h : IsTame F K) :
+    differentExponent F K = ramificationIdx F K - 1 := by
+  sorry
+
 /-- The Artin conductor induction formula in Jean-Pierre Serre, *Local Fields*, Ch. VI, §2,
 corollary to Proposition 4, and equation (2.2) of the depth-bounded paper. The conductor
 itself is defined by `artinConductor`. -/
