@@ -2017,13 +2017,13 @@ theorem spec_corollary_5_1_rank (D : DeligneLanglands W C) {n M : â„•} (hn : 3 â
 -- #guard_msgs in
 -- #print axioms WeilConverse.Shared.ArtinConductor.character
 
--- /-- info: 'WeilConverse.Shared.DeligneLanglands.iso' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms WeilConverse.Shared.DeligneLanglands.iso
+/-- info: 'WeilConverse.Shared.DeligneLanglands.iso' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms WeilConverse.Shared.DeligneLanglands.iso
 
--- /-- info: 'WeilConverse.Shared.DeligneLanglands.additivity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
--- #guard_msgs in
--- #print axioms WeilConverse.Shared.DeligneLanglands.additivity
+/-- info: 'WeilConverse.Shared.DeligneLanglands.additivity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms WeilConverse.Shared.DeligneLanglands.additivity
 
 -- /-- info: 'WeilConverse.DepthBounded.ls_iff_of_additive_character' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 -- #guard_msgs in

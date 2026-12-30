@@ -186,6 +186,28 @@ structure DeligneLanglands (W : WeilGroupData.{u}) (C : Reciprocity W geometric)
         epsilon (induce W F K ρ) s ψ / epsilon (induce W F K σ) s ψ =
           epsilon ρ s (traceLift K ψ) / epsilon σ s (traceLift K ψ)
 
+private theorem isWeilRep_of_iso {ρ σ : WeilRep W F} (e : ρ ≅ σ) (hρ : IsWeilRep ρ) :
+    IsWeilRep σ := by
+  have := hρ.1
+  let equiv := Representation.equivOfIso e
+  refine ⟨FiniteDimensional.of_surjective equiv.toLinearMap equiv.toLinearEquiv.surjective, ?_⟩
+  suffices hker : (σ.ρ.comp (W.upper F 0).subtype).ker =
+      (ρ.ρ.comp (W.upper F 0).subtype).ker by
+    rw [hker]
+    exact hρ.2
+  ext g
+  simp only [MonoidHom.mem_ker, MonoidHom.comp_apply, Subgroup.subtype_apply]
+  constructor
+  · intro hg
+    ext x
+    apply equiv.toLinearEquiv.injective
+    simpa [hg, equiv] using Rep.hom_comm_apply e.hom (g : W.group F) x
+  · intro hg
+    ext y
+    obtain ⟨x, rfl⟩ := equiv.toLinearEquiv.surjective y
+    simpa [hg, equiv] using (Rep.hom_comm_apply e.hom (g : W.group F) x).symm
+
+open scoped ZeroObject in
 /-- Local constants are invariant under isomorphism, by multiplicativity for the all-zero
 sequence and for the short exact sequence of an isomorphism with zero cokernel.
 See Deligne, *Les constantes des équations fonctionnelles des fonctions L* (1973), Théorème 4.1. -/
@@ -193,7 +215,30 @@ theorem DeligneLanglands.iso {C : Reciprocity W geometric} (D : DeligneLanglands
     {ρ σ : WeilRep W F} (hρ : IsWeilRep ρ) (hiso : Nonempty (ρ ≅ σ))
     (s : ℂ) (ψ : AddChar F ℂ) (hψ : Continuous ψ) (hψ₁ : ψ ≠ 1) :
     D.epsilon ρ s ψ = D.epsilon σ s ψ := by
-  sorry
+  obtain ⟨e⟩ := hiso
+  let Z : WeilRep W F := 0
+  have hz : Limits.IsZero Z := Limits.isZero_zero _
+  have : Subsingleton Z.V := (Rep.isZero_iff Z).mp hz
+  have hZ : IsWeilRep Z := by
+    refine ⟨inferInstance, ?_⟩
+    have hker : (Z.ρ.comp (W.upper F 0).subtype).ker = ⊤ := by
+      ext g
+      simp only [MonoidHom.mem_ker, Subgroup.mem_top, iff_true]
+      ext x
+      exact Subsingleton.elim _ _
+    rw [hker, Subgroup.coe_top]
+    exact isOpen_univ
+  let zeroComplex := ShortComplex.mk (0 : Z ⟶ Z) (0 : Z ⟶ Z) (by simp)
+  have hzero := D.exactSequence zeroComplex
+    (ShortComplex.Splitting.ofIsZero zeroComplex hz hz hz).shortExact hZ hZ hZ s ψ hψ hψ₁
+  change D.epsilon Z s ψ = D.epsilon Z s ψ * D.epsilon Z s ψ at hzero
+  have hεZ := mul_eq_left.mp hzero.symm
+  let isoComplex := ShortComplex.mk e.hom (0 : σ ⟶ Z) (by simp)
+  have hε := D.exactSequence isoComplex
+    (ShortComplex.Splitting.ofIsIsoOfIsZero isoComplex e.isIso_hom hz).shortExact
+    hρ (isWeilRep_of_iso e hρ) hZ s ψ hψ hψ₁
+  change D.epsilon σ s ψ = D.epsilon ρ s ψ * D.epsilon Z s ψ at hε
+  simpa only [hεZ, mul_one] using hε.symm
 
 /-- Additivity of local constants, §2.3 (ε1) of the depth-bounded paper, is
 multiplicativity for the split short exact sequence of a direct sum. -/
@@ -201,6 +246,36 @@ theorem DeligneLanglands.additivity {C : Reciprocity W geometric} (D : DeligneLa
     (ρ σ : WeilRep W F) (hρ : IsWeilRep ρ) (hσ : IsWeilRep σ)
     (s : ℂ) (ψ : AddChar F ℂ) (hψ : Continuous ψ) (hψ₁ : ψ ≠ 1) :
     D.epsilon (repSum ρ σ) s ψ = D.epsilon ρ s ψ * D.epsilon σ s ψ := by
-  sorry
+  have := hρ.1
+  have := hσ.1
+  have hsum : IsWeilRep (repSum ρ σ) := by
+    refine ⟨show FiniteDimensional ℂ (ρ.V × σ.V) from inferInstance, ?_⟩
+    suffices hker : (((repSum ρ σ).ρ.comp (W.upper F 0).subtype).ker : Set (W.upper F 0)) =
+        ((ρ.ρ.comp (W.upper F 0).subtype).ker : Set (W.upper F 0)) ∩
+        ((σ.ρ.comp (W.upper F 0).subtype).ker : Set (W.upper F 0)) by
+      rw [hker]
+      exact hρ.2.inter hσ.2
+    ext g
+    simp only [SetLike.mem_coe, Set.mem_inter_iff, MonoidHom.mem_ker, MonoidHom.comp_apply,
+      Subgroup.subtype_apply]
+    change (ρ.ρ g.val).prodMap (σ.ρ g.val) = 1 ↔ ρ.ρ g.val = 1 ∧ σ.ρ g.val = 1
+    constructor
+    · intro hg
+      refine ⟨?_, ?_⟩
+      · ext x
+        exact congrArg Prod.fst (LinearMap.congr_fun hg (x, (0 : σ.V)))
+      · ext y
+        exact congrArg Prod.snd (LinearMap.congr_fun hg ((0 : ρ.V), y))
+    · rintro ⟨h₁, h₂⟩
+      rw [h₁, h₂, LinearMap.prodMap_one]
+  let b := Rep.binaryBicone ρ σ
+  let S := ShortComplex.mk b.inl b.snd b.inl_snd
+  have split : S.Splitting :=
+    { r := b.fst
+      s := b.inr
+      f_r := b.inl_fst
+      s_g := b.inr_snd
+      id := Limits.IsBilimit.binary_total (Rep.binaryBiconeIsBilimit ρ σ) }
+  exact D.exactSequence S split.shortExact hρ hsum hσ s ψ hψ hψ₁
 
 end WeilConverse.Shared
