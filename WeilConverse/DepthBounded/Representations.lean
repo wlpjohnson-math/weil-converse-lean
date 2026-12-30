@@ -6,6 +6,7 @@ public import WeilConverse.Shared.Basic
 public import WeilConverse.Shared.RepTheory
 
 import WeilConverse.DepthBounded.DepthArithmetic
+import WeilConverse.Shared.Induction
 
 /-! # Statements on Weil representations for the depth-bounded local converse paper
 
@@ -64,25 +65,6 @@ theorem theorem_a (D : DeligneLanglands W C) (_A : ArtinConductor W C)
           D.epsilon (R' ⊗ characterRep C χ) (1 / 2) ψ := by
   sorry
 
-/-- Theorem C(i) and (ii) (§1.3) for any nontrivial continuous additive character.
-The character forms of (i) are `exists_pair_of_eq_two`,
-`IsConstruction.tateEpsilon_eq_of_depth_le` and
-`IsConstruction.tateEpsilon_div_of_depth_eq_sub_one`. The printed bound in (i) is `D - 1`,
-and character depth is integral. -/
-theorem theorem_c (D : DeligneLanglands W C) (_A : ArtinConductor W C)
-    (hψc : Continuous ψ) (hψ₁ : ψ ≠ 1) (hp : Odd (ringChar 𝓀[F])) :
-    (∀ M : ℕ, 2 ≤ M → ∃ R R' : WeilRep W F,
-      IsIrreducible R ∧ IsIrreducible R' ∧ repDim R = 2 ∧ repDim R' = 2 ∧
-      ¬Nonempty (R ≅ R') ∧ repDet R = repDet R' ∧
-      repDepth R = (M : ℝ) - 1 / 2 ∧ repDepth R' = (M : ℝ) - 1 / 2 ∧
-      (∀ χ : Fˣ →* ℂˣ, IsSmooth χ → (depth χ : ℝ) ≤ (M : ℝ) - 1 / 2 - 1 →
-        ∀ s : ℂ, D.epsilon (R ⊗ characterRep C χ) s ψ = D.epsilon (R' ⊗ characterRep C χ) s ψ) ∧
-      ∃ χ : Fˣ →* ℂˣ, IsSmooth χ ∧ depth χ = M - 1 ∧
-        D.epsilon (R ⊗ characterRep C χ) (1 / 2) ψ ≠
-          D.epsilon (R' ⊗ characterRep C χ) (1 / 2) ψ) ∧
-    ∀ c : ℝ, c < 1 → ¬DepthConverse 2 F D ψ (fun d ↦ c * d) := by
-  sorry
-
 section Construction
 
 variable [Algebra F E] [ValuativeExtension F E] [FiniteDimensional F E] [Algebra.IsSeparable F E]
@@ -104,6 +86,18 @@ theorem IsKummerSetup.residueDegree_eq (h : IsKummerSetup n ϖ t) : residueDegre
   let e : 𝓀[F] ≃ₗ[𝓀[F]] 𝓀[E] :=
     LinearEquiv.ofBijective (Algebra.linearMap 𝓀[F] 𝓀[E]) h.bijective_residueMap
   rw [residueDegree, ← e.finrank_eq, Module.finrank_self]
+
+omit [ValuativeExtension F E] [Algebra.IsSeparable F E] in
+/-- `E = F(t)` with `t ^ n = ϖ` has degree `n` over `F`. -/
+theorem IsKummerSetup.finrank_eq (h : IsKummerSetup n ϖ t) : Module.finrank F E = n := by
+  have hn0 : n ≠ 0 := by have := h.two_le; omega
+  have hirr := irreducible_X_pow_sub_C_of_normalizedValuation_eq_one (K := F) hn0
+    h.normalizedValuation_eq_one
+  have hint : IsIntegral F (t : E) := Algebra.IsIntegral.isIntegral _
+  have hmin : X ^ n - C ϖ = minpoly F (t : E) :=
+    minpoly.eq_of_irreducible_of_monic hirr (by simp [h.pow_eq]) (monic_X_pow_sub_C ϖ hn0)
+  rw [← IntermediateField.finrank_top', ← h.adjoin_eq_top, IntermediateField.adjoin.finrank hint,
+    ← hmin, natDegree_X_pow_sub_C]
 
 /-- The Artin conductor of a representation induced from a character of `E = F(t)`:
 `a(Ind θ) = a(θ) + n - 1`, by (2.2) and the tame different. -/
@@ -149,7 +143,54 @@ theorem lemma_3_2 (C : Reciprocity W geometric) (_A : ArtinConductor W C)
       ∀ χ : Fˣ →* ℂˣ, IsSmooth χ →
         repDepth (R ⊗ characterRep C χ) = max (repDepth R) (depth χ : ℝ) ∧
         repDepth (R' ⊗ characterRep C χ) = max (repDepth R') (depth χ : ℝ) := by
-  sorry
+  intro w R R'
+  have hK := h.isKummerSetup
+  have : IsGalois F E := hK.isGalois
+  have hn2 := hK.two_le
+  have hW3 := h.three_le
+  have hξc := h.isXi.conductorExponent_eq
+  obtain ⟨hξμc, hξμl⟩ := h.conductorExponent_mul
+  have hξs : IsSmooth ξ := isSmooth_of_conductorExponent_pos (by omega)
+  have hξμs : IsSmooth (ξ * μ) := isSmooth_of_conductorExponent_pos (by omega)
+  obtain ⟨hgal1, hgal2⟩ := h.galConj_ne
+  have hR : IsIrreducible R :=
+    isIrreducible_induce_of_comp_ne C hξs fun σ hσ ↦ (hgal1 σ hσ).1
+  have hR' : IsIrreducible R' :=
+    isIrreducible_induce_of_comp_ne C hξμs fun σ hσ ↦ (hgal1 σ hσ).2
+  obtain ⟨hcond, hcond'⟩ := h.artinConductor_induce C _A
+  have hdep (θ : Eˣ →* ℂˣ) (hθ : IsSmooth θ) (hc : conductorExponent θ = w + 1) :
+      repDepth (induce W F E (characterRep C θ)) = (w : ℝ) / n := by
+    rw [repDepth_induce_of_isTame hK.isTame, repDepth_characterRep hθ, hK.ramificationIdx_eq,
+      depth, hc, Nat.add_sub_cancel]
+  have hdR := hdep ξ hξs hξc
+  have hdR' := hdep (ξ * μ) hξμs hξμc
+  have hwn : (w : ℝ) / n = M - 1 / n := by
+    have h1 : 1 ≤ n * M := by omega
+    have hn0 : (n : ℝ) ≠ 0 := by positivity
+    simp only [w]
+    rw [Nat.cast_sub h1]
+    push_cast
+    field_simp
+  have htw (R₀ : WeilRep W F) (hR₀ : IsIrreducible R₀) (hd : repDepth R₀ = M - 1 / n)
+      (χ : Fˣ →* ℂˣ) (hχ : IsSmooth χ) :
+      repDepth (R₀ ⊗ characterRep C χ) = max (repDepth R₀) (depth χ : ℝ) := by
+    have : Nontrivial R₀.V := hR₀.2.1
+    have : Nontrivial (characterRep C χ).V := show Nontrivial (ULift.{u} ℂ) from inferInstance
+    rw [repDepth_tensor_of_ne hR₀.1 (isWeilRep_characterRep hχ), repDepth_characterRep hχ]
+    rw [hd, repDepth_characterRep hχ]
+    intro heq
+    have hpos : (0 : ℝ) < 1 / n := by positivity
+    have hlt : (1 : ℝ) / n < 1 := by
+      rw [div_lt_one (by positivity)]
+      exact_mod_cast (by omega : 1 < n)
+    have hk : (((M : ℤ) - (depth χ : ℤ) : ℤ) : ℝ) = 1 / n := by push_cast; linarith
+    have h1 : (0 : ℤ) < (M : ℤ) - (depth χ : ℤ) := by exact_mod_cast hk ▸ hpos
+    have h2 : (M : ℤ) - (depth χ : ℤ) < 1 := by exact_mod_cast hk ▸ hlt
+    omega
+  refine ⟨hξμc, hξμl, hR, hR', not_iso_induce_of_ne_comp C hgal2,
+    repDet_induce_characterRep_eq C fun x ↦ (h.mul_apply_algebraMap x).symm, hcond, hcond',
+    hdR, hdR', hdR.trans hwn, hdR'.trans hwn, fun χ hχ ↦
+      ⟨htw R hR (hdR.trans hwn) χ hχ, htw R' hR' (hdR'.trans hwn) χ hχ⟩⟩
 
 variable [Algebra F K] [ValuativeExtension F K] [FiniteDimensional F K] [Algebra.IsSeparable F K]
   [Algebra F L] [FiniteDimensional F L] [Algebra.IsSeparable F L]
@@ -416,6 +457,163 @@ theorem exists_localField_isKummerSetup {n : ℕ} (hn : 2 ≤ n) (hp : n < ringC
       (_ : FiniteDimensional F E) (t : Eˣ), IsKummerSetup n ϖ t := by
   obtain ⟨E, _, _, _, _, a, v, f, t, ht⟩ := exists_isKummerSetup hn hp hζ hϖ
   exact ⟨⟨E⟩, a, v, f, t, ht⟩
+
+/-- Theorem C(i) and (ii) (§1.3) for any nontrivial continuous additive character.
+The character forms of (i) are `exists_pair_of_eq_two`,
+`IsConstruction.tateEpsilon_eq_of_depth_le` and
+`IsConstruction.tateEpsilon_div_of_depth_eq_sub_one`. The printed bound in (i) is `D - 1`,
+and character depth is integral. -/
+theorem theorem_c (D : DeligneLanglands W C) (_A : ArtinConductor W C)
+    (hψc : Continuous ψ) (hψ₁ : ψ ≠ 1) (hp : Odd (ringChar 𝓀[F])) :
+    (∀ M : ℕ, 2 ≤ M → ∃ R R' : WeilRep W F,
+      IsIrreducible R ∧ IsIrreducible R' ∧ repDim R = 2 ∧ repDim R' = 2 ∧
+      ¬Nonempty (R ≅ R') ∧ repDet R = repDet R' ∧
+      repDepth R = (M : ℝ) - 1 / 2 ∧ repDepth R' = (M : ℝ) - 1 / 2 ∧
+      (∀ χ : Fˣ →* ℂˣ, IsSmooth χ → (depth χ : ℝ) ≤ (M : ℝ) - 1 / 2 - 1 →
+        ∀ s : ℂ, D.epsilon (R ⊗ characterRep C χ) s ψ = D.epsilon (R' ⊗ characterRep C χ) s ψ) ∧
+      ∃ χ : Fˣ →* ℂˣ, IsSmooth χ ∧ depth χ = M - 1 ∧
+        D.epsilon (R ⊗ characterRep C χ) (1 / 2) ψ ≠
+          D.epsilon (R' ⊗ characterRep C χ) (1 / 2) ψ) ∧
+    ∀ c : ℝ, c < 1 → ¬DepthConverse 2 F D ψ (fun d ↦ c * d) := by
+  -- the residue characteristic is odd, so `-1` is a primitive square root of unity in `F`
+  have hp2 : ringChar 𝓀[F] ≠ 2 := fun h ↦ by
+    rw [h] at hp
+    exact (Nat.not_even_iff_odd.2 hp) even_two
+  have hp3 : 2 < ringChar 𝓀[F] := by
+    have hprime : (ringChar 𝓀[F]).Prime := CharP.char_is_prime 𝓀[F] _
+    have := hprime.two_le
+    omega
+  have hζ : ∃ ζ : F, IsPrimitiveRoot ζ 2 := by
+    have hF : ringChar F ≠ 2 := by
+      intro h
+      have h0 : (2 : F) = 0 := by
+        have := (ringChar.spec F 2).2 (by rw [h])
+        simpa using this
+      have hd : ringChar 𝓀[F] ∣ 2 := by
+        refine (ringChar.spec 𝓀[F] 2).1 ?_
+        have : ((2 : ℕ) : 𝒪[F]) = 0 := by
+          apply FaithfulSMul.algebraMap_injective 𝒪[F] F
+          rw [map_natCast, map_zero]
+          exact_mod_cast h0
+        rw [← map_natCast (IsLocalRing.residue 𝒪[F]) 2, this, map_zero]
+      have := Nat.le_of_dvd two_pos hd
+      omega
+    exact ⟨-1, IsPrimitiveRoot.neg_one (ringChar F) hF⟩
+  -- a level-one additive character `ψ' = ψ(β ·)` and the quadratic extension `E = F(√ϖ)`
+  obtain ⟨l, hl⟩ := exists_hasLevel_iff.2 ⟨hψc, hψ₁⟩
+  obtain ⟨β, hβ⟩ := exists_normalizedValuation_eq F (l - 1)
+  have hψ' : HasLevel (ψ.mulShift (β : F)) 1 := by
+    have := hl.mulShift hβ
+    rwa [sub_sub_cancel] at this
+  obtain ⟨hψ'c, hψ'₁⟩ := exists_hasLevel_iff.1 ⟨1, hψ'⟩
+  obtain ⟨ϖ, hϖ⟩ := exists_normalizedValuation_eq F 1
+  obtain ⟨E, _, _, _, t, hK⟩ := exists_localField_isKummerSetup le_rfl hp3 hζ hϖ
+  have : Algebra.IsSeparable F E := isSeparable_of_isTame hK.isTame
+  have hψE := hK.hasLevel_traceLift hψ'
+  have hfin : Module.finrank F E = 2 := hK.finrank_eq
+  have hϖ1 : 𝓋[F] (ϖ : F) = 1 := by simpa using hϖ
+  have main : ∀ P Q : Prop, P → (P → Q) → P ∧ Q := fun _ _ hP hQ ↦ ⟨hP, hQ hP⟩
+  refine main _ _ ?_ fun hi ↦ ?_
+  · intro M hM
+    have hW : 3 ≤ 2 * M - 1 := by omega
+    obtain ⟨a₀, ξ, μ, h⟩ := exists_isConstruction (n := 2) (M := M) hψ' hK hW
+    obtain ⟨hξμc, -, hR, hR', hiso, hdet, -, -, -, -, hdRM, hdR'M, -⟩ := lemma_3_2 C _A h
+    have hξs : IsSmooth ξ :=
+      isSmooth_of_conductorExponent_pos (by rw [h.isXi.conductorExponent_eq]; omega)
+    have hξμs : IsSmooth (ξ * μ) := isSmooth_of_conductorExponent_pos (by omega)
+    have hdim (θ : Eˣ →* ℂˣ) (hθ : IsSmooth θ) :
+        repDim (induce W F E (characterRep C θ)) = 2 := by
+      have := (isWeilRep_characterRep (C := C) hθ).1
+      rw [repDim_induce, repDim_characterRep, hfin]
+    have hdims := (hdim ξ hξs).trans (hdim (ξ * μ) hξμs).symm
+    refine ⟨_, _, hR, hR', hdim ξ hξs, hdim (ξ * μ) hξμs, hiso, hdet, ?_, ?_, ?_, ?_⟩
+    · rw [hdRM]
+      norm_num
+    · rw [hdR'M]
+      norm_num
+    · -- agreement for twists of depth at most `M - 2`
+      intro χ hχ hd s
+      have hdn : depth χ ≤ M - 2 := by
+        have h2 : (depth χ : ℝ) + 1 < M := by linarith
+        have h3 : depth χ + 1 < M := by exact_mod_cast h2
+        omega
+      obtain ⟨hc, ht⟩ := h.tateEpsilon_eq_of_depth_le hχ hdn
+      have hτ := isWeilRep_characterRep (C := C) hχ
+      have hχE : IsSmooth (normPullback E χ) := hχ.normPullback E
+      refine (D.epsilon_tensor_mulShift_eq_iff hR.1 hR'.1 hτ hdims hdet s hψc hψ₁ β).1 ?_
+      obtain ⟨e1⟩ := induce_tensor_characterRep C ξ χ
+      obtain ⟨e2⟩ := induce_tensor_characterRep C (ξ * μ) χ
+      rw [D.iso (hR.1.tensor hτ) ⟨e1⟩ s _ hψ'c hψ'₁, D.iso (hR'.1.tensor hτ) ⟨e2⟩ s _ hψ'c hψ'₁]
+      exact epsilon_induce_characterRep_eq C D (hξs.mul hχE) (hξμs.mul hχE) hψ'c hψ'₁ hψE
+        hc.symm ht.symm s
+    · -- a character of depth `M - 1` with leading element `ϖ^{1 - M}` separates
+      have hϖv : 𝓋[F] ((ϖ : F) ^ (M - 1)) = (((M - 1 : ℕ) : ℤ) : WithTop ℤ) := by
+        rw [AddValuation.map_pow, hϖ1, ← WithTop.coe_one, ← WithTop.coe_nsmul]
+        simp
+      have hval : 𝓋[F] ((ϖ : F) ^ (1 - (M : ℤ))) = (((1 : ℤ) - (M : ℕ) : ℤ) : WithTop ℤ) := by
+        have e1 : (1 - (M : ℤ)) = -((M - 1 : ℕ) : ℤ) := by omega
+        have hne : (ϖ : F) ^ (M - 1) ≠ 0 := pow_ne_zero _ ϖ.ne_zero
+        rw [e1, zpow_neg, zpow_natCast, normalizedValuation_inv_eq hne hϖv]
+      obtain ⟨χ, hχc, hχl, -, -⟩ := exists_character_of_isLeadingElement (l := 1) hψ'
+        (a := M) hM (c := (ϖ : F) ^ (1 - (M : ℤ))) hval (ϖ := ϖ) hϖ1 1 1
+      have hdep : depth χ = M - 1 := by unfold depth; rw [hχc]
+      have hχ : IsSmooth χ := isSmooth_of_conductorExponent_pos (by omega)
+      have hτ := isWeilRep_characterRep (C := C) hχ
+      have hχE : IsSmooth (normPullback E χ) := hχ.normPullback E
+      refine ⟨χ, hχ, hdep, fun heq ↦ ?_⟩
+      have heq' := (D.epsilon_tensor_mulShift_eq_iff hR.1 hR'.1 hτ hdims hdet (1 / 2) hψc hψ₁
+        β).2 heq
+      obtain ⟨e1⟩ := induce_tensor_characterRep C ξ χ
+      obtain ⟨e2⟩ := induce_tensor_characterRep C (ξ * μ) χ
+      rw [D.iso (hR.1.tensor hτ) ⟨e1⟩ _ _ hψ'c hψ'₁,
+        D.iso (hR'.1.tensor hτ) ⟨e2⟩ _ _ hψ'c hψ'₁] at heq'
+      have ht := tateEpsilon_eq_of_epsilon_induce_eq C D (hξs.mul hχE) (hξμs.mul hχE) hψ'c hψ'₁
+        hψE heq'
+      obtain ⟨u, -, hμu, hratio⟩ := h.tateEpsilon_div_of_depth_eq_sub_one hdep hχl
+      change tateEpsilon (ξ * normPullback E χ) (traceLift E (ψ.mulShift (β : F))) =
+        tateEpsilon (ξ * μ * normPullback E χ) (traceLift E (ψ.mulShift (β : F))) at ht
+      rcases eq_or_ne (tateEpsilon (ξ * normPullback E χ) (traceLift E (ψ.mulShift (β : F)))) 0
+        with h0 | h0
+      · rw [← ht, h0, div_zero] at hratio
+        exact (Units.ne_zero _) hratio.symm
+      · rw [← ht, div_self h0] at hratio
+        apply hμu
+        have : ((μ u)⁻¹ : ℂˣ) = 1 := Units.ext hratio.symm
+        simpa using this
+  · -- (ii): a bound `c · d` with `c < 1` admits the pairs of (i) for large `M`
+    intro c hc hDC
+    obtain ⟨M, hM2, hMc⟩ : ∃ M : ℕ, 2 ≤ M ∧ c * ((M : ℝ) - 1 / 2) < M - 1 := by
+      obtain ⟨N, hN⟩ := exists_nat_gt (2 / (1 - c))
+      refine ⟨N + 2, by omega, ?_⟩
+      push_cast
+      have hN0 : (0 : ℝ) ≤ N := N.cast_nonneg
+      rcases le_or_gt c 0 with h0 | h0
+      · nlinarith
+      · have h1 : 2 < N * (1 - c) := by rwa [div_lt_iff₀ (by linarith)] at hN
+        nlinarith
+    obtain ⟨R, R', hR, hR', hdR, hdR', hiso, hdet, hdep, -, hagree, -⟩ := hi M hM2
+    apply hiso
+    refine hDC R R' hR hR' hdR hdR' hdet fun τ hτ s ↦ ?_
+    obtain ⟨hτi, hτd, hτdep⟩ := hτ
+    have h1 : repDim τ = 1 := by
+      have := hτi.1.1
+      have := hτi.2.1
+      have hpos : 0 < repDim τ := Module.finrank_pos
+      have : repDim τ ≤ 1 := by simpa using hτd
+      omega
+    obtain ⟨χ, hχ, ⟨e⟩⟩ := exists_iso_characterRep C hτi.1 h1
+    obtain ⟨eR⟩ := nonempty_tensor_iso R e
+    obtain ⟨eR'⟩ := nonempty_tensor_iso R' e
+    rw [D.iso (hR.1.tensor hτi.1) ⟨eR⟩ s ψ hψc hψ₁, D.iso (hR'.1.tensor hτi.1) ⟨eR'⟩ s ψ hψc hψ₁]
+    refine hagree χ hχ ?_ s
+    rw [repDepth_eq_of_iso e, repDepth_characterRep hχ, hdep] at hτdep
+    have h2 : (depth χ : ℝ) + 1 < M := by linarith
+    have h3 : depth χ + 2 ≤ M := by
+      have : depth χ + 1 < M := by exact_mod_cast h2
+      omega
+    have h4 : ((depth χ + 2 : ℕ) : ℝ) ≤ M := by exact_mod_cast h3
+    push_cast at h4
+    linarith
 
 /-- Corollary B (§1.3) for any nontrivial continuous additive character, with both depths of the
 counterexamples. The representation inputs are `theorem_a` and the depth-two pairs of

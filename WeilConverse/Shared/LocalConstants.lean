@@ -115,7 +115,7 @@ section Different
 variable [Algebra F K] [ValuativeExtension F K] [FiniteDimensional F K]
 
 /-- The integers of `K` are the elements integral over `𝒪[F]`. -/
-private theorem isIntegral_iff_zero_le (x : K) : IsIntegral 𝒪[F] x ↔ 0 ≤ 𝓋[K] x := by
+theorem isIntegral_iff_zero_le (x : K) : IsIntegral 𝒪[F] x ↔ 0 ≤ 𝓋[K] x := by
   constructor
   · intro hx
     obtain ⟨y, hy⟩ := IsIntegrallyClosed.isIntegral_iff.1 (hx.tower_top (A := 𝒪[K]))

@@ -1,5 +1,6 @@
 import WeilConverse.Shared.Basic
 import WeilConverse.Shared.RepTheory
+import WeilConverse.Shared.Induction
 import WeilConverse.DimTwo.Basic
 import WeilConverse.DimThree.Basic
 import WeilConverse.OddPrime.Basic

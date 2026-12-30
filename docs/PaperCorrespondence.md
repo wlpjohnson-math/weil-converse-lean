@@ -66,11 +66,11 @@ draft. Lean names are in `WeilConverse.DepthBounded` unless a different namespac
 | Theorem A(ii), definition of twist-minimality | `thmRank` | Formalized | `WeilConverse.Shared.IsTwistMinimal` |
 | Theorem A | `thmRank` | Statement only | `theorem_a` for any nontrivial continuous `ψ` as in §1.2 |
 | Corollary B | `corMult` | Partial | `corollary_b` for any nontrivial continuous `ψ` as in §1.2, derived from the statements `theorem_a`, `proposition_4_2` and `corollary_4_4` |
-| Theorem C(i)–(ii) | `thmSharp` | Statement only | `theorem_c` for any nontrivial continuous `ψ` as in §1.2 |
+| Theorem C(i)–(ii) | `thmSharp` | Formalized relative to the packages | `theorem_c` for any nontrivial continuous `ψ` as in §1.2. The pairs are those of `lemma_3_2` for `n = 2`; epsilon factors of twists are computed by the projection formula `induce_tensor_characterRep` and (ε5) (`epsilon_induce_characterRep_eq`); (ii) uses that one-dimensional Weil representations are characters (`exists_iso_characterRep`) |
 | Theorem D | `thmSep` | Partial | `theorem_d`; its second and third assertions are derived from the statements `proposition_4_3` and `corollary_4_4` |
 | Proposition 2.10, first assertion | `prop:llc` | Formalized relative to the packages | `ls_iff_of_additive_character` uses `DeligneLanglands.additiveShift` through `twistEquivalent_mulShift_iff` |
 | Construction 3.1(c), the induced pair | `con:B` | Formalized | The `let`-bound `R` and `R'` in `lemma_3_2` use `WeilConverse.Shared.induce` applied to `WeilConverse.Shared.characterRep` of `ξ` and `ξ * μ` from `IsConstruction` |
-| Lemma 3.2(i)–(v) | `lem:Bbasic` | Partial | `lemma_3_2` is a statement; the conductor formula is formalized relative to the packages as `IsConstruction.artinConductor_induce` |
+| Lemma 3.2(i)–(v) | `lem:Bbasic` | Formalized relative to the packages | `lemma_3_2`; irreducibility and non-isomorphism by Mackey's criterion (`isIrreducible_induce_of_comp_ne`, `not_iso_induce_of_ne_comp`), the determinant by the transfer formula (`repDet_induce_characterRep_eq`), the depth by `repDepth_induce_of_isTame` and `repDepth_tensor_of_ne`, the conductor by `IsConstruction.artinConductor_induce` |
 | Proposition 3.4(i)–(iii) | `prop:bookkeeping` | Statement only | `proposition_3_4` |
 | §4, the family `R_b` | `ss:C` | Formalized | `depthTwoMember` |
 | Proposition 4.2(i)–(ii) | `prop:Cbasic` | Partial | `proposition_4_2` is a statement; the conductor `a(R_b) = n + 2` is formalized relative to the packages as `artinConductor_depthTwoMember` |
@@ -99,7 +99,8 @@ draft. Lean names are in `WeilConverse.DepthBounded` unless a different namespac
 | Lemma 2.2 (D3), tame upper-filtration restriction | `lem:depth`, `D:res` | Assumed | `WeilConverse.Shared.WeilGroupData.upperTame` |
 | Lemma 2.2 (D3), equality of wild inertia and depth under tame restriction | `lem:depth`, `D:res` | Not formalized | Both follow from `WeilConverse.Shared.WeilGroupData.upperTame`. The repository has no Lean statement for either consequence |
 | Lemma 2.2, depth formulas for conductors and for twists | `lem:depth`, `D:cond`, `D:twist` | Not formalized | The definitions and assumptions provide the inputs for these formulas. The repository has no Lean statement for either formula |
-| Depth under induction and tame probes | `lem:inddepth`, `lem:probes` | Not formalized | The character forms take the twisting extension and character as inputs |
+| Depth under induction from a tame extension | `lem:inddepth` | Formalized relative to the packages | `WeilConverse.Shared.repDepth_induce_of_isTame` (`d(Ind_K^F ρ) = d(ρ)/e(K/F)`), through `WeilGroupData.upperTame` |
+| Tame probes | `lem:probes` | Not formalized | The character forms take the twisting extension and character as inputs |
 | Level and leading elements (§2.3) | `ss:eps` | Formalized | `LocalConstants.HasLevel`, `LocalConstants.IsLeadingElement`, `LocalConstants.exists_isLeadingElement`, `LocalConstants.IsLeadingElement.normalizedValuation_eq`, `LocalConstants.IsLeadingElement.isLeadingElement_iff`, `LocalConstants.exists_character_of_isLeadingElement` |
 | Isomorphism invariance of epsilon factors (§2.3) | | Formalized relative to the packages | `WeilConverse.Shared.DeligneLanglands.iso` uses `exactSequence` and the fact that epsilon factors take values in `ℂˣ` |
 | Additivity of epsilon factors | `E:add` | Formalized relative to the packages | `WeilConverse.Shared.DeligneLanglands.additivity` uses `exactSequence` for the split sequence of a direct sum |
@@ -109,8 +110,9 @@ draft. Lean names are in `WeilConverse.DepthBounded` unless a different namespac
 | Change of additive character | `E:psi` | Assumed | `WeilConverse.Shared.DeligneLanglands.additiveShift`. `LocalConstants.tateEpsilon_mulShift` gives the rank-one central-point identity |
 | Deligne's formula | `prop:deligne` | Formalized, more general | `LocalConstants.tateEpsilon_eq_unitQuotientSum`, `LocalConstants.conductorExponent_mul_of_le_half`, `LocalConstants.IsLeadingElement.mul_of_le_half`, `LocalConstants.tateEpsilon_mul_of_le_half` work at any additive level |
 | Leading elements under tame norms | `lem:pullback` | Formalized, more general | `LocalConstants.IsTame.depth_normPullback`, `LocalConstants.IsTame.isLeadingElement_normPullback`, `LocalConstants.normPullback_apply_eq_one` require no tameness assumption on a lower extension |
-| Determinants of induced characters | `lem:det` | Not formalized | The character forms state agreement on the base field's multiplicative group |
-| Mackey decomposition | `lem:mackey` | Partial | `interField`, `IsMackeyTransversal` and `twistChar` give the data of the decomposition |
+| Determinants of induced characters | `lem:det` | Formalized relative to the packages | `WeilConverse.Shared.repDet_induce_characterRep_apply` (`det Ind θ = indSign · θ|_{F^×}`) and `repDet_induce_characterRep_eq`, through `Reciprocity.transfer` and `Induction.transfer_eq_prod` |
+| Mackey decomposition | `lem:mackey` | Partial | `interField`, `IsMackeyTransversal` and `twistChar` give the data of the decomposition. Mackey's irreducibility and isomorphism criteria for induced characters are formalized relative to the packages: `WeilConverse.Shared.isIrreducible_induce_characterRep`, `not_iso_induce_characterRep`, and for Galois extensions `isIrreducible_induce_of_comp_ne`, `not_iso_induce_of_ne_comp` |
+| Induced Weil representations | `ss:depth` | Formalized relative to the packages | `WeilConverse.Shared.isWeilRep_induce` (open kernel on inertia, through `Reciprocity.norm`, `inclusionCommutes` and `inclusionOpen`), `repDim_induce` (`dim = [K:F] dim ρ`) |
 | Lemma 2.9, vanishing of the lower-rank tensor-product L-factor | `lem:Lfactor` | Not formalized | Used only for the translation to the automorphic side |
 | Proof of Proposition 2.10, additive self-duality | `prop:llc` | Formalized | `WeilConverse.Shared.existsUnique_eq_mulShift_of_continuous` records the unique rescaling |
 | Proposition 2.10, second assertion | `prop:llc` | Not formalized | The local Langlands dictionary belongs to the translation repository |
