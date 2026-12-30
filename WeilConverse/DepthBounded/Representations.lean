@@ -6,9 +6,10 @@ public import WeilConverse.Shared.Basic
 
 /-! # Statements on Weil representations for the depth-bounded local converse paper
 
-The fixed additive character has level one, as in §2.3. The first assertion of Proposition 2.10
-allows any nontrivial continuous additive character in `LS`. The character identities used by
-these statements are in `Construction`, `CharacterForms` and `DepthTwoPairs`.
+Theorem A, Corollary B and Theorem C use the nontrivial continuous additive character of §1.2.
+The first assertion of Proposition 2.10 makes `LS` independent of that character. The explicit
+formulas use the level-one normalization of §2.3. The character identities used by these
+statements are in `Construction`, `CharacterForms` and `DepthTwoPairs`.
 -/
 
 @[expose] public section
@@ -34,12 +35,13 @@ theorem ls_iff_of_additive_character (D : DeligneLanglands W C) {n : ℕ} (hn : 
     (hψ' : Continuous ψ') (hψ'₁ : ψ' ≠ 1) : LS n F D ψ ↔ LS n F D ψ' := by
   sorry
 
-/-- Theorem A, including `(n, M) = (3, 1)`. The character forms are `exists_pair_of_three_le`,
+/-- Theorem A (§1.3) for any nontrivial continuous additive character, including the case
+`(n, M) = (3, 1)`. The character forms are `exists_pair_of_three_le`,
 `IsConstruction.prod_tateEpsilon_eq` and `IsConstruction.tateEpsilon_div_of_depth_eq`.
 For the exceptional cubic pair they use `tateEpsilon_xib_eq_xib_neg` and
 `IsSeparatingTwist.tateEpsilon_div`. -/
 theorem theorem_a (D : DeligneLanglands W C) (_A : ArtinConductor W C)
-    (hψ : HasLevel ψ 1) {n M : ℕ} (hn : 3 ≤ n)
+    (hψc : Continuous ψ) (hψ₁ : ψ ≠ 1) {n M : ℕ} (hn : 3 ≤ n)
     (hp : n < ringChar 𝓀[F]) (hμ : ∃ ζ : F, IsPrimitiveRoot ζ n) (hM : 1 ≤ M) :
     ∃ R R' : WeilRep W F, IsIrreducible R ∧ IsIrreducible R' ∧ repDim R = n ∧ repDim R' = n ∧
       ¬Nonempty (R ≅ R') ∧ repDet R = repDet R' ∧
@@ -51,10 +53,11 @@ theorem theorem_a (D : DeligneLanglands W C) (_A : ArtinConductor W C)
           D.epsilon (R' ⊗ characterRep C χ) (1 / 2) ψ := by
   sorry
 
-/-- Corollary B, with both advertised depths of the counterexamples. The representation inputs
-are `theorem_a` and the depth-two pairs of `proposition_4_2`. -/
+/-- Corollary B (§1.3) for any nontrivial continuous additive character, with both depths of the
+counterexamples. The representation inputs are `theorem_a` and the depth-two pairs of
+`proposition_4_2`. -/
 theorem corollary_b (D : DeligneLanglands W C) (_A : ArtinConductor W C)
-    (hψ : HasLevel ψ 1) {n : ℕ} (hn : 3 ≤ n)
+    (hψc : Continuous ψ) (hψ₁ : ψ ≠ 1) {n : ℕ} (hn : 3 ≤ n)
     (hp : n < ringChar 𝓀[F]) (hμ : ∃ ζ : F, IsPrimitiveRoot ζ n) {c : ℝ}
     (hc : c < (n : ℝ) / (n - 1)) :
     ∀ d : ℝ, (d = 1 - 1 / n ∨ Odd n ∧ d = 2 / n) →
@@ -64,12 +67,13 @@ theorem corollary_b (D : DeligneLanglands W C) (_A : ArtinConductor W C)
           repDepth τ ≤ c * repDepth R} := by
   sorry
 
-/-- Theorem C(i) and (ii). The character forms of (i) are `exists_pair_of_eq_two`,
+/-- Theorem C(i) and (ii) (§1.3) for any nontrivial continuous additive character.
+The character forms of (i) are `exists_pair_of_eq_two`,
 `IsConstruction.tateEpsilon_eq_of_depth_le` and
 `IsConstruction.tateEpsilon_div_of_depth_eq_sub_one`. The printed bound in (i) is `D - 1`,
 and character depth is integral. -/
 theorem theorem_c (D : DeligneLanglands W C) (_A : ArtinConductor W C)
-    (hψ : HasLevel ψ 1) (hp : Odd (ringChar 𝓀[F])) :
+    (hψc : Continuous ψ) (hψ₁ : ψ ≠ 1) (hp : Odd (ringChar 𝓀[F])) :
     (∀ M : ℕ, 2 ≤ M → ∃ R R' : WeilRep W F,
       IsIrreducible R ∧ IsIrreducible R' ∧ repDim R = 2 ∧ repDim R' = 2 ∧
       ¬Nonempty (R ≅ R') ∧ repDet R = repDet R' ∧

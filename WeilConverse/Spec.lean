@@ -1761,7 +1761,7 @@ theorem spec_ls_iff_of_additive_character (D : DeligneLanglands W C) {n : ℕ} (
   ls_iff_of_additive_character D hn hψ hψ₁ hψ' hψ'₁
 
 theorem spec_theorem_a (D : DeligneLanglands W C) (_A : ArtinConductor W C)
-    (hψ : HasLevel ψ 1) {n M : ℕ} (hn : 3 ≤ n)
+    (hψc : Continuous ψ) (hψ₁ : ψ ≠ 1) {n M : ℕ} (hn : 3 ≤ n)
     (hp : n < ringChar 𝓀[F]) (hμ : ∃ ζ : F, IsPrimitiveRoot ζ n) (hM : 1 ≤ M) :
     ∃ R R' : WeilRep W F, IsIrreducible R ∧ IsIrreducible R' ∧ repDim R = n ∧ repDim R' = n ∧
       ¬Nonempty (R ≅ R') ∧ repDet R = repDet R' ∧
@@ -1771,10 +1771,10 @@ theorem spec_theorem_a (D : DeligneLanglands W C) (_A : ArtinConductor W C)
       ∃ χ : Fˣ →* ℂˣ, IsSmooth χ ∧ depth χ = M ∧
         D.epsilon (R ⊗ characterRep C χ) (1 / 2) ψ ≠
           D.epsilon (R' ⊗ characterRep C χ) (1 / 2) ψ :=
-  theorem_a D _A hψ hn hp hμ hM
+  theorem_a D _A hψc hψ₁ hn hp hμ hM
 
 theorem spec_corollary_b (D : DeligneLanglands W C) (_A : ArtinConductor W C)
-    (hψ : HasLevel ψ 1) {n : ℕ} (hn : 3 ≤ n)
+    (hψc : Continuous ψ) (hψ₁ : ψ ≠ 1) {n : ℕ} (hn : 3 ≤ n)
     (hp : n < ringChar 𝓀[F]) (hμ : ∃ ζ : F, IsPrimitiveRoot ζ n) {c : ℝ}
     (hc : c < (n : ℝ) / (n - 1)) :
     ∀ d : ℝ, (d = 1 - 1 / n ∨ Odd n ∧ d = 2 / n) →
@@ -1782,10 +1782,10 @@ theorem spec_corollary_b (D : DeligneLanglands W C) (_A : ArtinConductor W C)
         ¬Nonempty (R ≅ R') ∧ repDet R = repDet R' ∧ repDepth R = d ∧
         TwistEquivalent D ψ R R' {τ | IsIrreducible τ ∧ repDim τ ≤ n / 2 ∧
           repDepth τ ≤ c * repDepth R} :=
-  corollary_b D _A hψ hn hp hμ hc
+  corollary_b D _A hψc hψ₁ hn hp hμ hc
 
 theorem spec_theorem_c (D : DeligneLanglands W C) (_A : ArtinConductor W C)
-    (hψ : HasLevel ψ 1) (hp : Odd (ringChar 𝓀[F])) :
+    (hψc : Continuous ψ) (hψ₁ : ψ ≠ 1) (hp : Odd (ringChar 𝓀[F])) :
     (∀ M : ℕ, 2 ≤ M → ∃ R R' : WeilRep W F,
       IsIrreducible R ∧ IsIrreducible R' ∧ repDim R = 2 ∧ repDim R' = 2 ∧
       ¬Nonempty (R ≅ R') ∧ repDet R = repDet R' ∧
@@ -1796,7 +1796,7 @@ theorem spec_theorem_c (D : DeligneLanglands W C) (_A : ArtinConductor W C)
         D.epsilon (R ⊗ characterRep C χ) (1 / 2) ψ ≠
           D.epsilon (R' ⊗ characterRep C χ) (1 / 2) ψ) ∧
     ∀ c : ℝ, c < 1 → ¬DepthConverse 2 F D ψ (fun d ↦ c * d) :=
-  theorem_c D _A hψ hp
+  theorem_c D _A hψc hψ₁ hp
 
 section Construction
 

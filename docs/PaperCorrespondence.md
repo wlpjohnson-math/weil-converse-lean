@@ -64,9 +64,9 @@ draft. Lean names are in `WeilConverse.DepthBounded` unless a different namespac
 |---|---|---|---|
 | §1.2, twist equivalence and `LSₙ(F)` | | Formalized | `WeilConverse.Shared.TwistEquivalent`, `WeilConverse.Shared.DepthConverse`, `WeilConverse.Shared.LS` |
 | Theorem A(ii), definition of twist-minimality | `thmRank` | Formalized | `WeilConverse.Shared.IsTwistMinimal` |
-| Theorem A | `thmRank` | Statement only | `theorem_a` |
-| Corollary B | `corMult` | Statement only | `corollary_b` |
-| Theorem C(i)–(ii) | `thmSharp` | Statement only | `theorem_c` |
+| Theorem A | `thmRank` | Statement only | `theorem_a` for any nontrivial continuous `ψ` as in §1.2 |
+| Corollary B | `corMult` | Statement only | `corollary_b` for any nontrivial continuous `ψ` as in §1.2 |
+| Theorem C(i)–(ii) | `thmSharp` | Statement only | `theorem_c` for any nontrivial continuous `ψ` as in §1.2 |
 | Theorem D | `thmSep` | Statement only | `theorem_d` |
 | Proposition 2.10, first assertion | `prop:llc` | Statement only | `ls_iff_of_additive_character` |
 | Construction 3.1(c), the induced pair | `con:B` | Formalized | The `let`-bound `R` and `R'` in `lemma_3_2` use `WeilConverse.Shared.induce` applied to `WeilConverse.Shared.characterRep` of `ξ` and `ξ * μ` from `IsConstruction` |
