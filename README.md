@@ -6,7 +6,7 @@ are about representations of the Weil group and are free of the local Langlands 
 
 ## Status
 
-Work in progress; no result of the papers is proved yet. The finite core of the depth-bounded paper is proved, and its character forms are stated (proofs open); the other modules are placeholders.
+Work in progress. For the depth-bounded paper: the finite core is proved; of the character forms, Construction 3.1, Lemma 3.2, Proposition 3.4(ii), Theorem A(iv) and Theorem C(i) are proved, and the rest are stated with proofs open. The other modules are placeholders.
 
 ## Layout
 
@@ -47,8 +47,7 @@ lake exe cache get   # download prebuilt Mathlib
 lake build
 ```
 
-The CI workflow will only work once the upstream repositories are published and required as git
-dependencies.
+The CI workflow clones the upstream repositories next to this one before building.
 
 ## Conventions
 

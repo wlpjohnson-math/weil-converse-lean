@@ -17,4 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      - name: Check out local-constants-lean next to this repository
+        run: git clone --depth 1 https://github.com/wlpjohnson-math/local-constants-lean.git ../local-constants-lean
+      - name: Check out gauss-sum-converse-lean next to this repository
+        run: git clone --depth 1 https://github.com/wlpjohnson-math/gauss-sum-converse-lean.git ../gauss-sum-converse-lean
       - uses: leanprover/lean-action@v1

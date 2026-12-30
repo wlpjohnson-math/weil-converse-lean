@@ -25,11 +25,13 @@ The approved definitions and statements, frozen for audit.
 This file changes only at gates: new spec theorems and definition guards at a statement gate,
 uncommented axiom guards at a proof gate.
 
-Stages so far:
+Contents so far:
 
-* Depth-bounded paper, finite core (DB2): proof gate. The statements are proved.
-* Depth-bounded paper, character forms (DB3): statement gate. The statements await their proofs,
-  and their axiom guards are commented out. The definitions of `LocalConstants` that they use
+* Depth-bounded paper, finite core: proved.
+* Depth-bounded paper, character forms: Construction 3.1, Lemma 3.2, Proposition 3.4(ii),
+  Theorem A(iv) and Theorem C(i) are proved; Proposition 3.4(iii), Theorem A(iii), the existence
+  form of Theorem A and the statements about the pairs of depth `2/n` are stated, with proofs open
+  and axiom guards commented out. The definitions of `LocalConstants` that they use
   (`tateEpsilon`, `conductorExponent`, `depth`, `IsLeadingElement`, `normPullback`, …) are pinned
   in the `Spec.lean` of that library.
 -/
@@ -40,7 +42,7 @@ public section
 
 open WeilConverse.DepthBounded Polynomial IntermediateField
 
-/-! ## Definitions (DB2) -/
+/-! ## Definitions -/
 
 /--
 info: @[expose] def WeilConverse.DepthBounded.unitFiltration.{u_1} : {E : Type u_1} →
@@ -103,7 +105,7 @@ fun {κ} [Field κ] lam k b v w ↦ lam ((-1) ^ k * (2 * b) * v * (w ^ k)⁻¹)
 #guard_msgs in
 #print sepQuotient
 
-/-! ## Unit filtration (DB2)
+/-! ## Unit filtration
 
 These lemmas show that `unitFiltration` is the paper's `U_E^m`. -/
 
@@ -116,7 +118,7 @@ theorem spec_mem_unitFiltration_of_pos {E : Type*} [Field E] {v : AddValuation E
     u ∈ unitFiltration v m ↔ ((m : ℤ) : WithTop ℤ) ≤ v ((u : E) - 1) :=
   mem_unitFiltration_of_pos hm
 
-/-! ## Lemma 3.3 (DB2) -/
+/-! ## Lemma 3.3 -/
 
 theorem spec_normPoly_mem_lifts {F K : Type*} (Ω : Type*) [Field F] [Field K] [Field Ω]
     [Algebra F K] [Algebra F Ω] [FiniteDimensional F K] [Algebra.IsSeparable F K]
@@ -159,7 +161,7 @@ theorem spec_aeval_normPoly_mem {F E K Ω : Type*} [Field F] [Field E] [Field K]
     ∃ u ∈ unitFiltration vE (n - k), aeval c P = c ^ k * (u : E) :=
   aeval_normPoly_mem vF vE w hE hΩ hk hkn hb hc hP
 
-/-! ## Lemma 4.1(i) and Proposition 4.2(ii) (DB2) -/
+/-! ## Lemma 4.1(i) and Proposition 4.2(ii) -/
 
 theorem spec_pow_three_dvd_mul_sub {R : Type*} [CommRing R] (t x y x' y' : R) :
     t ^ 3 ∣ (1 + x * t + y * t ^ 2) * (1 + x' * t + y' * t ^ 2)
@@ -183,7 +185,7 @@ theorem spec_quadSum_neg {kF kK : Type*} [Field kF] [Field kK] [Algebra kF kK] [
     (lam : AddChar kF ℂ) (n : ℕ) (b : kF) : quadSum kK lam n (-b) = quadSum kK lam n b :=
   quadSum_neg lam n b
 
-/-! ## Proposition 4.3 (DB2) -/
+/-! ## Proposition 4.3 -/
 
 theorem spec_prod_one_add_mul_aroots {E : Type*} [Field E] (Ω : Type*) [Field Ω] [Algebra E Ω]
     [IsAlgClosed Ω] {k : ℕ} (hk : 0 < k) (a c : E) :
@@ -219,7 +221,7 @@ theorem spec_sepQuotient_ne_one_of_prime_card {κ : Type*} [Field κ] (hκ : (Na
     {v w : κ} (hv : v ≠ 0) (hw : w ≠ 0) : sepQuotient lam k b v w ≠ 1 :=
   sepQuotient_ne_one_of_prime_card hκ h2 hlam k hb hv hw
 
-/-! ## Arithmetic of Corollary B, Theorem C(ii), Corollaries 4.4 and 5.1 (DB2) -/
+/-! ## Arithmetic of Corollary B, Theorem C(ii), Corollaries 4.4 and 5.1 -/
 
 theorem spec_half_le_sub_two {n : ℕ} (hn : 3 ≤ n) : n / 2 ≤ n - 2 :=
   half_le_sub_two hn
@@ -270,7 +272,7 @@ theorem spec_two_div_sub_one_le_one_and_ceil_eq {n : ℕ} (hn : 3 ≤ n) :
     (2 : ℝ) / (n - 1) ≤ 1 ∧ ⌈(2 : ℝ) / n⌉ = 1 :=
   two_div_sub_one_le_one_and_ceil_eq hn
 
-/-! ## Axiom guards (DB2) -/
+/-! ## Axiom guards -/
 
 /-- info: 'WeilConverse.DepthBounded.mem_unitFiltration_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -403,7 +405,7 @@ open scoped LocalConstants
 open LocalConstants (traceLift HasLevel IsSmooth IsLeadingElement IsTame conductorExponent depth
   normPullback ramificationIdx tateEpsilon)
 
-/-! ## Definitions (DB3) -/
+/-! ## Definitions -/
 
 /--
 info: @[expose] def WeilConverse.DepthBounded.residueChar.{u_1} : {F : Type u_1} →
@@ -644,13 +646,13 @@ constructor:
 #guard_msgs in
 #print IsSeparatingTwist
 
-/-! ## Agreement of the unit filtrations (DB3) -/
+/-! ## Agreement of the unit filtrations -/
 
 theorem spec_unitFiltration_eq {E : Type*} [Field E] (v : AddValuation E (WithTop ℤ)) (m : ℕ) :
     unitFiltration v m = LocalConstants.unitFiltration v m :=
   unitFiltration_eq v m
 
-/-! ## The residue character and Construction 3.1 (DB3) -/
+/-! ## The residue character and Construction 3.1 -/
 
 theorem spec_residueChar_residue {F : Type*} [Field F] [ValuativeRel F] [TopologicalSpace F]
     [IsNonarchimedeanLocalField F] (ψ : AddChar F ℂ) (hψ : HasLevel ψ 1) (x : 𝒪[F]) :
@@ -699,7 +701,7 @@ theorem spec_IsConstruction_conductorExponent_mu (h : IsConstruction ψ hψ n M 
       ∃ u : Eˣ, (u : E) = 1 + t ∧ (μ u : ℂ) = residueChar ψ hψ a₀ ∧ μ u ≠ 1 :=
   h.conductorExponent_mu
 
-/-! ## Lemma 3.2(i)–(iii), character forms (DB3) -/
+/-! ## Lemma 3.2(i)–(iii), character forms -/
 
 theorem spec_IsConstruction_conductorExponent_mul (h : IsConstruction ψ hψ n M ϖ t a₀ ξ μ) :
     conductorExponent (ξ * μ) = n * M - 1 + 1 ∧
@@ -717,7 +719,7 @@ theorem spec_IsConstruction_mul_apply_algebraMap (h : IsConstruction ψ hψ n M 
       ξ (Units.map (algebraMap F E : F →* E) x) :=
   h.mul_apply_algebraMap x
 
-/-! ## Theorem A(iv) and Theorem C(i), character forms (DB3) -/
+/-! ## Theorem A(iv) and Theorem C(i), character forms -/
 
 theorem spec_IsConstruction_tateEpsilon_div_of_depth_eq
     (h : IsConstruction ψ hψ n M ϖ t a₀ ξ μ)
@@ -763,7 +765,7 @@ theorem spec_exists_pair_of_eq_two (hp : ringChar 𝓀[F] ≠ 2) (hψ : HasLevel
 
 end Construction
 
-/-! ## Theorem A and Proposition 4.3(iii), statements over all extensions `K/F` (DB3) -/
+/-! ## Theorem A and Proposition 4.3(iii), statements over all extensions `K/F` -/
 
 theorem spec_exists_pair_of_three_le.{uF, uE, uK, uL} {F : Type uF} {E : Type uE}
     [Field F] [ValuativeRel F] [TopologicalSpace F] [IsNonarchimedeanLocalField F]
@@ -832,7 +834,7 @@ variable {F E K L : Type*}
   [Algebra K L] [ValuativeExtension K L] [FiniteDimensional K L] [IsScalarTower F K L]
   {ψ : AddChar F ℂ} {hψ : HasLevel ψ 1} {n M : ℕ} {ϖ : F} {t : Eˣ} {a₀ : 𝓀[F]} {ξ μ : Eˣ →* ℂˣ}
 
-/-! ## Proposition 3.4 and Theorem A(iii), character forms (DB3) -/
+/-! ## Proposition 3.4 and Theorem A(iii), character forms -/
 
 theorem spec_IsConstruction_tateEpsilon_twistChar (h : IsConstruction ψ hψ n M ϖ t a₀ ξ μ)
     (hK : IsTame F K) (hL : (algebraMap E L).fieldRange ⊔ (algebraMap K L).fieldRange = ⊤)
@@ -873,7 +875,7 @@ theorem spec_IsConstruction_prod_tateEpsilon_eq (h : IsConstruction ψ hψ n M �
         ∏ g ∈ Γ, tateEpsilon (twistChar L g ξ χ) (traceLift L ψ) :=
   h.prod_tateEpsilon_eq hn hK hk hL hχ hd hΓ
 
-/-! ## Lemma 4.1 (DB3) -/
+/-! ## Lemma 4.1 -/
 
 theorem spec_existsUnique_isXib (h : IsKummerSetup n ϖ t) (hn : 3 ≤ n) (hodd : Odd n)
     (lam : AddChar 𝓀[F] ℂ) (b : 𝓀[F]) : ∃! η : Eˣ →* ℂˣ, IsXib lam n b t η :=
@@ -900,7 +902,7 @@ theorem spec_IsXib_conductorExponent_normPullback (h : IsKummerSetup n ϖ t) (hn
       IsLeadingElement (traceLift L ψ) (normPullback L η) (algebraMap E L (leadElt t 2 : E)) :=
   hη.conductorExponent_normPullback h hn hodd hK hL
 
-/-! ## Proposition 4.2(ii), character form (DB3) -/
+/-! ## Proposition 4.2(ii), character form -/
 
 theorem spec_IsXib_tateEpsilon_normPullback (h : IsKummerSetup n ϖ t) (hn : 3 ≤ n)
     (hodd : Odd n) (hK : ramificationIdx F K = 1)
@@ -923,7 +925,7 @@ theorem spec_tateEpsilon_xib_eq_xib_neg (h : IsKummerSetup n ϖ t) (hn : 3 ≤ n
         tateEpsilon (normPullback L η' * normPullback L χ) (traceLift L ψ) :=
   tateEpsilon_xib_eq_xib_neg h hn hodd hK hL hη hη' hχ ha
 
-/-! ## Proposition 4.3(ii),(iii), character forms (DB3) -/
+/-! ## Proposition 4.3(ii),(iii), character forms -/
 
 theorem spec_IsSeparatingTwist_tateEpsilon_div {k : ℕ} (hk : 1 ≤ k)
     (h : IsKummerSetup (2 * k + 1) ϖ t)
@@ -952,7 +954,7 @@ theorem spec_IsSeparatingTwist_tateEpsilon_div_ne_one_of_prime_card {k : ℕ} (h
 
 end Compositum
 
-/-! ## Axiom guards (DB3), to be enabled at the proof gate -/
+/-! ## Axiom guards, to be enabled at the proof gate -/
 
 -- /-- info: 'WeilConverse.DepthBounded.unitFiltration_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 -- #guard_msgs in

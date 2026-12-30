@@ -15,10 +15,10 @@ see the [README](../README.md).
 ## What a successful build certifies
 
 [`WeilConverse/Spec.lean`](../WeilConverse/Spec.lean) is imported by the root module
-`WeilConverse.lean`, so a successful `lake build` also checks everything in it. So far `Spec.lean`
-contains only the statement gate of the finite core of the depth-bounded paper, whose theorems are
-proved by `sorry`. A build currently checks the definition guards and that the statements
-typecheck; it certifies no mathematical result of the papers.
+`WeilConverse.lean`, so a successful `lake build` also checks everything in it. It checks the
+definition guards, that every statement typechecks, and, through the enabled axiom guards, that
+the proved theorems use only `propext`, `Classical.choice` and `Quot.sound`. Theorems whose guards
+are still commented out have open proofs; `docs/PaperCorrespondence.md` lists which.
 
 To be completed: the statements, definition guards and axiom guards that a build checks.
 
