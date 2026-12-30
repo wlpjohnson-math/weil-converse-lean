@@ -15,24 +15,20 @@ public import WeilConverse.DepthBounded.Representations
 
 The approved definitions and statements, frozen for audit.
 
-* Each `spec_<name>` restates an approved statement in full and is proved by direct reference
-  to the project theorem `<name>`.
+* Each `spec_<name>` restates an approved statement in full and directly references the project
+  theorem `<name>`.
 * Each definition used in a statement, including each assumption package, is pinned by a
   `#guard_msgs in #print` of its current form.
-* Each theorem has a `#print axioms` guard expecting exactly the standard axioms it uses,
-  among `propext`, `Classical.choice` and `Quot.sound`; the guards of a stage are enabled at that
-  stage's proof gate.
-
-This file changes only at gates: new spec theorems and definition guards at a statement gate,
-uncommented axiom guards at a proof gate.
+* An active `#print axioms` guard checks exactly which standard axioms a theorem uses, among
+  `propext`, `Classical.choice` and `Quot.sound`.
 
 Contents so far:
 
-* Depth-bounded paper, finite core: proved.
-* Depth-bounded paper, character forms: proved. The definitions of `LocalConstants` that they use
-  (`tateEpsilon`, `conductorExponent`, `depth`, `IsLeadingElement`, `normPullback`, …) are pinned
-  in the `Spec.lean` of that library.
-* Depth-bounded paper, representation statements: stated, with axiom guards commented out.
+* Depth-bounded paper, finite core: Formalized.
+* Depth-bounded paper, character forms: Formalized. The `LocalConstants` specification pins
+  the definitions used here (`tateEpsilon`, `conductorExponent`, `depth`, `IsLeadingElement`,
+  `normPullback`, …).
+* Depth-bounded paper, representation statements: Statement only, with axiom guards commented out.
 -/
 
 set_option linter.style.longLine false
@@ -953,7 +949,7 @@ theorem spec_IsSeparatingTwist_tateEpsilon_div_ne_one_of_prime_card {k : ℕ} (h
 
 end Compositum
 
-/-! ## Axiom guards, to be enabled at the proof gate -/
+/-! ## Axiom guards -/
 
 -- /-- info: 'WeilConverse.DepthBounded.unitFiltration_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 -- #guard_msgs in
@@ -1159,7 +1155,9 @@ fields:
   WeilConverse.Shared.WeilGroupData.tameProcyclic : ∀ (F : LocalField) (Q : Type u) [inst : Group Q] [Finite Q]
       [inst_2 : TopologicalSpace Q] [DiscreteTopology Q] (f : ↥(self.upper F 0) →* Q),
       Continuous ⇑f →
-        Function.Surjective ⇑f → (∀ v > 0, ∀ (x : ↥(self.upper F 0)), ↑x ∈ self.upper F v → f x = 1) → IsCyclic Q
+        Function.Surjective ⇑f →
+          (∀ v > 0, ∀ (x : ↥(self.upper F 0)), ↑x ∈ self.upper F v → f x = 1) →
+            IsCyclic Q ∧ (Nat.card Q).Coprime (ringChar 𝓀[F.carrier])
   WeilConverse.Shared.WeilGroupData.frobeniusDegree : (F : LocalField) → ↥(self.group F) →* Multiplicative ℤ
   WeilConverse.Shared.WeilGroupData.frobeniusSurjective : ∀ (F : LocalField),
       Function.Surjective ⇑(self.frobeniusDegree F)
@@ -1224,7 +1222,10 @@ constructor:
     (tameProcyclic :
       ∀ (F : LocalField) (Q : Type u) [inst : Group Q] [Finite Q] [inst_2 : TopologicalSpace Q] [DiscreteTopology Q]
         (f : ↥(upper F 0) →* Q),
-        Continuous ⇑f → Function.Surjective ⇑f → (∀ v > 0, ∀ (x : ↥(upper F 0)), ↑x ∈ upper F v → f x = 1) → IsCyclic Q)
+        Continuous ⇑f →
+          Function.Surjective ⇑f →
+            (∀ v > 0, ∀ (x : ↥(upper F 0)), ↑x ∈ upper F v → f x = 1) →
+              IsCyclic Q ∧ (Nat.card Q).Coprime (ringChar 𝓀[F.carrier]))
     (frobeniusDegree : (F : LocalField) → ↥(group F) →* Multiplicative ℤ)
     (frobeniusSurjective : ∀ (F : LocalField), Function.Surjective ⇑(frobeniusDegree F))
     (frobeniusKernel : ∀ (F : LocalField), (frobeniusDegree F).ker = upper F 0)
@@ -1945,7 +1946,7 @@ theorem spec_corollary_5_1_rank (D : DeligneLanglands W C) {n M : ℕ} (hn : 3 �
       repDepth τ ≤ (⌈repDepth R⌉ : ℝ)} :=
   corollary_5_1_rank D hn hM hd hagree hsep hc
 
-/-! ### Axiom guards, to be enabled at the proof gate -/
+/-! ### Axiom guards for representation statements -/
 
 -- /-- info: 'WeilConverse.DepthBounded.ls_iff_of_additive_character' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 -- #guard_msgs in

@@ -69,7 +69,7 @@ draft. Lean names are in `WeilConverse.DepthBounded` unless a different namespac
 | Theorem C(i)–(ii) | `thmSharp` | Statement only | `theorem_c` |
 | Theorem D | `thmSep` | Statement only | `theorem_d` |
 | Proposition 2.10, first assertion | `prop:llc` | Statement only | `ls_iff_of_additive_character` |
-| Construction 3.1(c), the induced pair | `con:B` | Formalized via a bridge | The `R` and `R'` in `lemma_3_2` are `WeilConverse.Shared.induce` applied to the characters in `IsConstruction` via `WeilConverse.Shared.characterRep` |
+| Construction 3.1(c), the induced pair | `con:B` | Formalized | The `let`-bound `R` and `R'` in `lemma_3_2` use `WeilConverse.Shared.induce` applied to `WeilConverse.Shared.characterRep` of `ξ` and `ξ * μ` from `IsConstruction` |
 | Lemma 3.2(i)–(v) | `lem:Bbasic` | Statement only | `lemma_3_2` |
 | Proposition 3.4(i)–(iii) | `prop:bookkeeping` | Statement only | `proposition_3_4` |
 | §4, the family `R_b` | `ss:C` | Formalized | `depthTwoMember` |
@@ -85,16 +85,18 @@ draft. Lean names are in `WeilConverse.DepthBounded` unless a different namespac
 | Lemma 2.1, trace of fractional ideals | `lem:tracenorm` | Formalized | `LocalConstants.IsTame.map_trace_primeZPow` |
 | Lemma 2.1, norm bounds | `lem:tracenorm`, `eq:tracenorm` | Formalized, more general | `LocalConstants.exists_norm_one_add_eq`, `LocalConstants.map_norm_unitFiltration_le` also apply to finite wild extensions |
 | Weil group and upper filtration (§2.2) | `ss:depth` | Assumed | `WeilConverse.Shared.WeilGroupData` |
+| Finite quotients of tame inertia (§2.2 and proof of Lemma 2.4(i)) | `ss:depth`, `lem:probes` | Assumed | `WeilConverse.Shared.WeilGroupData.tameProcyclic` gives cyclic quotients of order prime to the residue characteristic |
 | Conductor and depth (§2.2) | `ss:depth` | Formalized | `WeilConverse.Shared.artinConductor` and `WeilConverse.Shared.repDepth` for representations, `LocalConstants.conductorExponent` and `LocalConstants.depth` for characters |
 | Restriction by norm | `C:norm` | Assumed | `WeilConverse.Shared.Reciprocity.norm` |
 | Transfer, conjugation and the upper filtration under reciprocity | `C:ver`, `C:conj`, `C:upper` | Assumed | `WeilConverse.Shared.Reciprocity.transfer`, `conjugation`, `unitImage` and `upperImage` |
 | Artin conductor under induction | `eq:condind` | Assumed | `WeilConverse.Shared.ArtinConductor.inductionFormula` |
-| Lemma 2.2, tame upper-filtration restriction | `lem:depth`, `D:res` | Partial | The filtration identity is assumed as `WeilConverse.Shared.WeilGroupData.upperTame`. The depth consequence belongs to the proof gate |
-| Lemma 2.2, depth formulas for conductors and for twists | `lem:depth`, `D:cond`, `D:twist` | Not formalized | These are proof-gate consequences of the definitions and packages |
+| Lemma 2.2 (D3), tame upper-filtration restriction | `lem:depth`, `D:res` | Assumed | `WeilConverse.Shared.WeilGroupData.upperTame` |
+| Lemma 2.2 (D3), equality of wild inertia and depth under tame restriction | `lem:depth`, `D:res` | Not formalized | Both follow from `WeilConverse.Shared.WeilGroupData.upperTame`. The repository has no Lean statement for either consequence |
+| Lemma 2.2, depth formulas for conductors and for twists | `lem:depth`, `D:cond`, `D:twist` | Not formalized | The definitions and assumptions provide the inputs for these formulas. The repository has no Lean statement for either formula |
 | Depth under induction and tame probes | `lem:inddepth`, `lem:probes` | Not formalized | The character forms take the twisting extension and character as inputs |
 | Level and leading elements (§2.3) | `ss:eps` | Formalized | `LocalConstants.HasLevel`, `LocalConstants.IsLeadingElement`, `LocalConstants.exists_isLeadingElement`, `LocalConstants.IsLeadingElement.normalizedValuation_eq`, `LocalConstants.IsLeadingElement.isLeadingElement_iff`, `LocalConstants.exists_character_of_isLeadingElement` |
 | Additivity of epsilon factors | `E:add` | Assumed | `WeilConverse.Shared.DeligneLanglands.additivity` and `exactSequence` |
-| Induction of epsilon factors | `E:ind` | Partial | `WeilConverse.Shared.DeligneLanglands.inductionDegreeZero` supplies the input to derive the induction formula |
+| Induction of epsilon factors (ε5) | `E:ind` | Not formalized | The formula follows from the assumed field `WeilConverse.Shared.DeligneLanglands.inductionDegreeZero` |
 | Tate's formula | `E:tate` | Assumed | `WeilConverse.Shared.DeligneLanglands.tate` refers to `LocalConstants.tateEpsilon`, computed by `LocalConstants.tateEpsilon_eq_tateGaussSum` |
 | Dependence on the complex parameter | `E:s`, `eq:sdep` | Assumed | `WeilConverse.Shared.DeligneLanglands.parameter` uses the level-one formula, with tame trace lift preserving the level by `LocalConstants.IsTame.hasLevel_traceLift` |
 | Change of additive character | `E:psi` | Assumed | `WeilConverse.Shared.DeligneLanglands.additiveShift`. `LocalConstants.tateEpsilon_mulShift` gives the rank-one central-point identity |
@@ -205,9 +207,8 @@ The representation statements use the following conventions.
 
 ## Assumption packages
 
-The representation statements use `WeilGroupData` and `Reciprocity`. Lemma 3.2 additionally
-takes `ArtinConductor`. The epsilon-factor comparisons take `DeligneLanglands`. Of those,
-Proposition 2.10 and Corollary 5.1(i) use no Artin conductor assumption.
+All representation statements take `WeilGroupData` and `Reciprocity`. All except Lemma 3.2
+take `DeligneLanglands`. All except Proposition 2.10 and Corollary 5.1(i) take `ArtinConductor`.
 
 ## Result-by-result notes
 

@@ -71,12 +71,16 @@ structure WeilGroupData where
     [TopologicalSpace Q] [DiscreteTopology Q],
     ∀ f : (⨆ v : {v : ℝ // 0 < v}, upper F v).topologicalClosure →* Q,
       Continuous f → Function.Surjective f → IsPGroup (ringChar 𝓀[F]) Q
-  /-- The quotient of inertia by wild inertia is procyclic, expressed by its finite continuous
-  quotients. A continuous homomorphism killing the union kills its closure. -/
+  /-- Every finite continuous quotient of tame inertia is cyclic of order prime to the residue
+  characteristic `p` (Jean-Pierre Serre, *Local Fields*, Ch. IV, §2, Propositions 7 and 9 and their
+  corollaries; see also §2.2 and the proof of Lemma 2.4(i) in the depth-bounded paper). A continuous
+  homomorphism killing the positive upper groups kills their closure `P_F`. The quotient `I_F/P_F`
+  is the same for either choice of Frobenius generator. -/
   tameProcyclic : ∀ (F : LocalField.{u}) (Q : Type u) [Group Q] [Finite Q]
     [TopologicalSpace Q] [DiscreteTopology Q], ∀ f : upper F 0 →* Q,
       Continuous f → Function.Surjective f →
-      (∀ v > 0, ∀ x : upper F 0, (x : group F) ∈ upper F v → f x = 1) → IsCyclic Q
+      (∀ v > 0, ∀ x : upper F 0, (x : group F) ∈ upper F v → f x = 1) →
+        IsCyclic Q ∧ (Nat.card Q).Coprime (ringChar 𝓀[F])
   /-- The degree homomorphism sends arithmetic Frobenius to `1` in `ℤ`. -/
   frobeniusDegree : ∀ F : LocalField.{u}, group F →* Multiplicative ℤ
   /-- `W_F / I_F ≃ ℤ`, with the indicated generator. -/
