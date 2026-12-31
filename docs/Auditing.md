@@ -111,10 +111,12 @@ work once the upstream repositories are published as git dependencies.
 
 ## Palomar entries
 
-Each directory `palomar/<entry>/` is a separate Lean project, submitted to the registry as the
-selected project directory with the Comparator configuration `palomar/<entry>/comparator.json`.
-Its `lakefile.lean` requires this library by the contained path `../..` and has its own
-`lean-toolchain` (the same as the root's) and `lake-manifest.json`.
+Each entry is a separate repository,
+[ls-rank-lean](https://github.com/wlpjohnson-math/ls-rank-lean) and
+[ls-sharp-lean](https://github.com/wlpjohnson-math/ls-sharp-lean), submitted to the registry with the
+Comparator configuration `comparator.json` at its root. Its `lakefile.lean` requires this library
+from git at a fixed commit, and it has its own `lean-toolchain` (the same as this repository's) and
+`lake-manifest.json`.
 
 - `Challenge.lean` imports only Mathlib. It copies the definitions it needs, under a fresh
   namespace (`LSRank`, `LSSharp`), with `sorry` proofs of the statements. The Weil group, local
@@ -134,7 +136,7 @@ Its `lakefile.lean` requires this library by the contained path `../..` and has 
 - `comparator.json` names the compared theorems; `definition_names` is empty and the permitted
   axioms are `propext`, `Quot.sound` and `Classical.choice`.
 
-`python3 scripts/make_surface.py --check` and `python3 scripts/make_solution.py --check` (from the
-entry directory) fail if a generated file is out of date. To check an entry locally:
-`lake exe cache get && lake build && lake comparator` in `palomar/<entry>/` (the sandbox of
+`python3 scripts/make_surface.py --check` and `python3 scripts/make_solution.py --check` (in the
+entry's repository) fail if a generated file is out of date. To check an entry locally:
+`lake exe cache get && lake build && lake comparator` in the entry's repository (the sandbox of
 `lake comparator` needs `bubblewrap`, on Linux).

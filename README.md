@@ -20,7 +20,6 @@ an axiom guard expecting only `propext`, `Classical.choice` and `Quot.sound`.
 | `WeilConverse/Tests.lean` | Sanity tests |
 | `docs/PaperCorrespondence.md` | Correspondence with the papers |
 | `docs/Auditing.md` | What a build certifies, trusted base, reproducibility |
-| `palomar/` | Entries for the Palomar registry, one Lean project per entry |
 
 ## Dependency chain
 
@@ -55,15 +54,14 @@ The CI workflow clones the upstream repository next to this one before building.
 
 ## Palomar
 
-The directory [`palomar/`](palomar) holds the entries for the
-[Palomar](https://palomar-registry.org/) registry. Each entry is its own Lean project
-(`palomar/<entry>/`, with `lakefile.lean`, `lake-manifest.json`, `comparator.json`,
-`formalization.yaml`, `Challenge.lean` and `Solution.lean`) that requires this library by the path
-`../..`:
+The entries for the [Palomar](https://palomar-registry.org/) registry are separate repositories.
+Each is a Lean project (with `lakefile.lean`, `lake-manifest.json`, `comparator.json`,
+`formalization.yaml`, `Challenge.lean` and `Solution.lean`) that requires this library from git at a
+fixed commit:
 
-- [`palomar/ls-rank/`](palomar/ls-rank): Theorem A and Corollary B;
-- [`palomar/ls-sharp/`](palomar/ls-sharp): Theorems C and D, Corollary 5.1 and the independence of
-  `LS n F` from the additive character (Proposition 2.12).
+- [ls-rank-lean](https://github.com/wlpjohnson-math/ls-rank-lean): Theorem A and Corollary B;
+- [ls-sharp-lean](https://github.com/wlpjohnson-math/ls-sharp-lean): Theorems C and D, Corollary 5.1
+  and the independence of `LS n F` from the additive character (Proposition 2.12).
 
 `Challenge.lean` imports only Mathlib and states the results with its own copies of the
 definitions; the hypothesis packages are explicit arguments of the theorems. `Solution.lean` is
