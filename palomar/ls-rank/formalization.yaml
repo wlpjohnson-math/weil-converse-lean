@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 # DRAFT for the Palomar entry "ls-rank" (selected project directory palomar/ls-rank of
 # weil-converse-lean; Comparator configuration palomar/ls-rank/comparator.json).
-# Placeholders to fill before submission are written <LIKE_THIS>; see NOTES.md.
+# Placeholders to fill before submission are written <LIKE_THIS>.
 version: "v0.4"
 
 project:
@@ -18,15 +18,15 @@ project:
     every theorem (never axioms): WeilGroupData (the Weil groups W_F with upper filtration,
     Frobenius degree and the subgroups W_K; Tate 1979, Serre Local Fields IV), Reciprocity
     (local reciprocity with Proposition 2.2(i)-(iv); Tate 1979, Serre XV), DeligneLanglands (local constants
-    of Weil representations with (e1)-(e5), equal to Tate's local constant on characters;
+    of Weil representations with Proposition 2.6(i)-(v), equal to Tate's local constant on characters;
     Deligne 1973, Tate 1979) and, where used, ArtinConductor (the induction formula for Artin
     conductors; Serre VI). Mathlib has none of these objects. The theorems hold for every
     structure satisfying the fields.
   authors:
-    - "<AUTHOR_NAME>"
+    - "William Johnson"
   license: "Apache-2.0"
   responsible_maintainers:
-    - "<MAINTAINER_NAME>"
+    - "William Johnson"
 
 classification:
   arxiv: ["math.NT", "math.RT"]
@@ -35,7 +35,7 @@ classification:
 sources:
   - title: "Depth-bounded converse theorems fail up to rank n-2"
     authors:
-      - "<AUTHOR_NAME>"
+      - "William Johnson"
     id: "<SOURCE_ID>"
     type: "paper"
     location: "<SOURCE_URL>"
@@ -44,7 +44,7 @@ sources:
       Theorem A (label thmRank), including (n, M) = (3, 1), and Corollary B (label corMult), for
       every nontrivial continuous additive character psi. Numbers follow the December 2026
       version.
-    author_endorsement: "<AUTHOR_ENDORSEMENT>"  # one of: participated, endorsed, no-response, not-contacted, declined, n/a, other
+    author_endorsement: "participated"
   - title: "Number theoretic background"
     authors:
       - "John Tate"
@@ -74,7 +74,7 @@ status:
     Theorem A and Corollary B, in full, relative to the hypothesis packages. Not in this entry:
     Theorems C and D, Corollary 5.1 and Proposition 2.12 (entry ls-sharp); the second assertion
     of Proposition 2.12 (the local Langlands dictionary).
-  # Unresolved sorries in the repository outside the Challenge files (none at ce20b81).
+  # Unresolved sorries in the repository outside the Challenge files: none.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -93,32 +93,33 @@ status:
 automation:
   methods:
     - method: "agent"
-      models: ["<MODEL_IDS>"]
-      framework: "Claude Code"
+      models: ["gpt-6.2-sol", "claude-opus-5-5", "claude-opus-5-6", "claude-sonnet-5-5", "claude-sonnet-5-6", "claude-fable-5-2"]
+      framework: "Claude Code; Codex CLI"
       tool_setup: >-
         AI agents wrote the Lean definitions, statements and proofs of the library
-        (local-constants-lean and weil-converse-lean) in Claude Code; statements were written with
+        (local-constants-lean and weil-converse-lean) in Claude Code (also through the Claude
+        Agent SDK with an API key) and in Codex CLI; statements were written with
         sorry and frozen in Spec.lean at gates before proofs were written.
       cost:
-        wall_time: "<WALL_TIME>"
-        spend_usd: "<SPEND>"
+        wall_time: "about 2 days (2026-12-29 to 2026-12-30)"
+        spend_usd: "$41.51 API credits ($19.15 of it for local-constants-lean, shared with another formalization), plus subscription usage (Claude Code, Codex CLI)"
         hardware: "local machine"
       prompting_notes: "Worked from the paper; statements reviewed at gates before proofs."
     - method: "agent"
-      models: ["<MODEL_IDS>"]
+      models: ["claude-opus-5-5"]
       framework: "Claude Code"
       tool_setup: >-
         An AI agent prepared this entry: Challenge.lean, the generated Surface.lean and
         Solution.lean, comparator.json and this file, and checked it with lake comparator.
       cost:
-        wall_time: "<WALL_TIME>"
-        spend_usd: "<SPEND>"
+        wall_time: "about 1 day of intermittent agent work (2026-12-25 to 2026-12-30)"
+        spend_usd: "subscription usage (Claude Code)"
         hardware: "local machine"
       prompting_notes: "n/a"
-  spend_usd: "<TOTAL_SPEND>"
+  spend_usd: "$41.51 API credits plus subscription usage (Claude Code, Codex CLI)"
   notes: >-
     The Lean code was written by AI agents. The Challenge restates the approved statements of
-    WeilConverse/Spec.lean with its own copies of the definitions. <REVIEW_PROVENANCE>
+    WeilConverse/Spec.lean with its own copies of the definitions. Independent AI review agents checked the statements against the paper at the statement gates, before any proof was written, and audited the approved statements again for this entry.
 
 fidelity:
   divergences: >-
@@ -137,9 +138,9 @@ fidelity:
     internal to the proof).
 
 review:
-  status: "<REVIEW_STATUS>"
+  status: "agent-reviewed"
   reviewers: []
-  notes: "<REVIEW_NOTES>"
+  notes: "Statements reviewed against the paper by independent AI agents; the author is checking the approved statements (change to author-verified once done)."
 
 alignment:
   namespace: "LSRank"
