@@ -10,11 +10,10 @@ weak.linter.mathlibStandardSet = true
 weak.linter.style.header = false
 maxSynthPendingDepth = 3
 
-# Path dependency during development. Before publication this becomes a git dependency:
-# git = "https://github.com/wlpjohnson-math/local-constants-lean", rev = a full commit SHA.
 [[require]]
 name = "LocalConstants"
-path = "../local-constants-lean"
+git = "https://github.com/wlpjohnson-math/local-constants-lean"
+rev = "68a4c1d5c04bc7bd1a7cec70fd6daf983d024518"
 
 # Also pinned upstream; repeated so the pin is visible here. Must match the upstream rev.
 # Kept last so that Mathlib's versions of shared dependencies take precedence.

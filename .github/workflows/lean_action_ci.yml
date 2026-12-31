@@ -17,8 +17,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - name: Check out local-constants-lean next to this repository
-        run: git clone --depth 1 https://github.com/wlpjohnson-math/local-constants-lean.git ../local-constants-lean
       - uses: leanprover/lean-action@v1
       - name: Palomar entries are up to date with their Challenges
         run: |
