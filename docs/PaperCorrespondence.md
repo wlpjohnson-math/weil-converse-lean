@@ -36,22 +36,6 @@ the paper: steps used only inside one proof may be restructured, and are then ma
 
 ## Summary tables
 
-### Dimension two
-
-To be completed.
-
-### Dimension three
-
-To be completed.
-
-### Odd prime dimension
-
-To be completed.
-
-### Essentially tame
-
-To be completed.
-
 ### Depth-bounded
 
 Paper: *The depth-bounded local converse problem: twists of bounded depth and dimension up to

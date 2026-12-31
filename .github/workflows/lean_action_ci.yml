@@ -19,6 +19,9 @@ jobs:
       - uses: actions/checkout@v5
       - name: Check out local-constants-lean next to this repository
         run: git clone --depth 1 https://github.com/wlpjohnson-math/local-constants-lean.git ../local-constants-lean
-      - name: Check out gauss-sum-converse-lean next to this repository
-        run: git clone --depth 1 https://github.com/wlpjohnson-math/gauss-sum-converse-lean.git ../gauss-sum-converse-lean
       - uses: leanprover/lean-action@v1
+      - name: Palomar entries are up to date with their Challenges
+        run: |
+          for e in palomar/*/; do
+            (cd "$e" && python3 scripts/make_surface.py --check && python3 scripts/make_solution.py --check)
+          done

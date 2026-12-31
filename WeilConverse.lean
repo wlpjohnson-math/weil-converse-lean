@@ -1,29 +1,27 @@
-import WeilConverse.Shared.Basic
-import WeilConverse.Shared.RepTheory
-import WeilConverse.Shared.Induction
-import WeilConverse.Shared.Mackey
-import WeilConverse.Shared.DirectSum
-import WeilConverse.Shared.Clifford
-import WeilConverse.Shared.TameProbes
-import WeilConverse.Shared.Compositum
-import WeilConverse.Shared.Composition
-import WeilConverse.DimTwo.Basic
-import WeilConverse.DimThree.Basic
-import WeilConverse.OddPrime.Basic
-import WeilConverse.EssentiallyTame.Basic
-import WeilConverse.DepthBounded.Basic
-import WeilConverse.DepthBounded.NormPolynomial
-import WeilConverse.DepthBounded.NormCompositum
-import WeilConverse.DepthBounded.LocalNormPolynomial
-import WeilConverse.DepthBounded.QuadraticCharacter
-import WeilConverse.DepthBounded.SeparatingTwist
-import WeilConverse.DepthBounded.DepthArithmetic
-import WeilConverse.DepthBounded.Construction
-import WeilConverse.DepthBounded.CharacterForms
-import WeilConverse.DepthBounded.DepthTwoPairs
-import WeilConverse.DepthBounded.TotallyRamified
-import WeilConverse.DepthBounded.SeparatingCompositum
-import WeilConverse.DepthBounded.MackeyCompositum
-import WeilConverse.DepthBounded.Representations
-import WeilConverse.Tests
-import WeilConverse.Spec
+module
+
+public import WeilConverse.Shared.Basic
+public import WeilConverse.Shared.RepTheory
+public import WeilConverse.Shared.Induction
+public import WeilConverse.Shared.Mackey
+public import WeilConverse.Shared.DirectSum
+public import WeilConverse.Shared.Clifford
+public import WeilConverse.Shared.TameProbes
+public import WeilConverse.Shared.Compositum
+public import WeilConverse.Shared.Composition
+public import WeilConverse.DepthBounded.Basic
+public import WeilConverse.DepthBounded.NormPolynomial
+public import WeilConverse.DepthBounded.NormCompositum
+public import WeilConverse.DepthBounded.LocalNormPolynomial
+public import WeilConverse.DepthBounded.QuadraticCharacter
+public import WeilConverse.DepthBounded.SeparatingTwist
+public import WeilConverse.DepthBounded.DepthArithmetic
+public import WeilConverse.DepthBounded.Construction
+public import WeilConverse.DepthBounded.CharacterForms
+public import WeilConverse.DepthBounded.DepthTwoPairs
+public import WeilConverse.DepthBounded.TotallyRamified
+public import WeilConverse.DepthBounded.SeparatingCompositum
+public import WeilConverse.DepthBounded.MackeyCompositum
+public import WeilConverse.DepthBounded.Representations
+public import WeilConverse.Tests
+public import WeilConverse.Spec

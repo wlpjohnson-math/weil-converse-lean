@@ -1,0 +1,208 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# DRAFT for the Palomar entry "ls-sharp" (selected project directory palomar/ls-sharp of
+# weil-converse-lean; Comparator configuration palomar/ls-sharp/comparator.json).
+# Placeholders to fill before submission are written <LIKE_THIS>; see NOTES.md.
+version: "v0.4"
+
+project:
+  name: "Depth-bounded local converse problem: sharpness (Theorems C and D, Corollary 5.1)"
+  description: >-
+    A Lean 4 and Mathlib formalization of the sharpness results of the paper "The depth-bounded
+    local converse problem: twists of bounded depth and dimension up to n-2 do not suffice", for
+    the Weil group of a non-archimedean local field F of any characteristic: independence of the
+    Galois-side converse statement LS(n, F) from the nontrivial continuous additive character
+    (Proposition 2.10, first assertion); Theorem C (in dimension two, for odd p, pairs of depth
+    M - 1/2 agreeing for character twists of depth at most M - 3/2 and separated at depth M - 1,
+    so no bound c * depth with c < 1 suffices); Theorem D (the depth-two pairs R_b, R_{-b} for n
+    = 2k + 1: the separating tame twists of dimension k and depth 2/(n-1), with the explicit
+    quotient of local constants, and no separating twist of dimension at most k and smaller
+    depth); and Corollary 5.1 (for the pairs of Theorem A and the depth-two pairs, the exact
+    range of c for which twists of dimension at most n/2 and depth at most c times the depth do
+    not separate). CONDITIONAL on four hypothesis packages, which are explicit arguments of
+    every theorem (never axioms): WeilGroupData (the Weil groups W_F with upper filtration,
+    Frobenius degree and the subgroups W_K; Tate 1979, Serre Local Fields IV), Reciprocity
+    (local reciprocity with (C1)-(C4); Tate 1979, Serre XV), DeligneLanglands (local constants
+    of Weil representations with (e1)-(e5), equal to Tate's local constant on characters;
+    Deligne 1973, Tate 1979) and, where used, ArtinConductor (the induction formula for Artin
+    conductors; Serre VI). Mathlib has none of these objects. The theorems hold for every
+    structure satisfying the fields.
+  authors:
+    - "<AUTHOR_NAME>"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "<MAINTAINER_NAME>"
+
+classification:
+  arxiv: ["math.NT", "math.RT"]
+  msc2020: ["11S37", "11F70", "22E50", "11S15"]
+
+sources:
+  - title: "The depth-bounded local converse problem: twists of bounded depth and dimension up to n-2 do not suffice"
+    authors:
+      - "<AUTHOR_NAME>"
+    id: "<SOURCE_ID>"
+    type: "paper"
+    location: "<SOURCE_URL>"
+    relationship: "formalizes"
+    note: >-
+      Proposition 2.10 (label prop:llc, first assertion), Theorem C (label thmSharp), Theorem D
+      (label thmSep), Corollary 5.1 (label cor:sharpD) and, as supporting statements, Lemma 4.1
+      (existence and uniqueness of xi_b). Numbers follow the December 2026 version.
+    author_endorsement: "<AUTHOR_ENDORSEMENT>"  # one of: participated, endorsed, no-response, not-contacted, declined, n/a, other
+  - title: "Number theoretic background"
+    authors:
+      - "John Tate"
+    type: "article"
+    location: "Automorphic forms, representations and L-functions (Corvallis), Proc. Sympos. Pure Math. 33, Part 2 (1979), 3-26"
+    relationship: "background"
+    note: "Weil group, reciprocity and local constants (packages WeilGroupData, Reciprocity, DeligneLanglands); Gauss-sum formula used to define tateEpsilon."
+  - title: "Les constantes des equations fonctionnelles des fonctions L"
+    authors:
+      - "Pierre Deligne"
+    type: "article"
+    location: "Modular functions of one variable II, Lecture Notes in Math. 349 (1973), 501-597"
+    relationship: "background"
+    note: "Theoreme 4.1 and Sections 5.4-5.6: the fields of DeligneLanglands."
+  - title: "Local Fields"
+    authors:
+      - "Jean-Pierre Serre"
+    type: "book"
+    location: "Graduate Texts in Mathematics 67, Springer (1979)"
+    relationship: "background"
+    note: "Ch. IV (upper filtration), Ch. VI Section 2 (Artin conductor, induction formula), Ch. XV (reciprocity)."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Proposition 2.10 (first assertion), Theorem C(i)-(ii), Theorem D and Corollary 5.1(i)-(ii)
+    with their final consequences, relative to the hypothesis packages; two supporting
+    statements (Lemma 4.1 existence and uniqueness, used to define R_b; and a in the maximal
+    ideal iff v_K(a) >= 1, used inside the definition of the residue character). Not in this
+    entry: Theorem A and Corollary B (entry ls-rank); the second assertion of Proposition 2.10.
+  # Unresolved sorries in the repository outside the Challenge files (none at ce20b81).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "LSSharp.theorem_c"
+      file: "palomar/ls-sharp/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "palomar/ls-sharp/comparator.json"
+    - declaration: "LSSharp.theorem_d"
+      file: "palomar/ls-sharp/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "palomar/ls-sharp/comparator.json"
+    - declaration: "LSSharp.corollary_5_1_rank"
+      file: "palomar/ls-sharp/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "palomar/ls-sharp/comparator.json"
+    - declaration: "LSSharp.corollary_5_1_depth_two"
+      file: "palomar/ls-sharp/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "palomar/ls-sharp/comparator.json"
+    - declaration: "LSSharp.ls_iff_of_additive_character"
+      file: "palomar/ls-sharp/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "palomar/ls-sharp/comparator.json"
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["<MODEL_IDS>"]
+      framework: "Claude Code"
+      tool_setup: >-
+        AI agents wrote the Lean definitions, statements and proofs of the library
+        (local-constants-lean and weil-converse-lean) in Claude Code; statements were written with
+        sorry and frozen in Spec.lean at gates before proofs were written.
+      cost:
+        wall_time: "<WALL_TIME>"
+        spend_usd: "<SPEND>"
+        hardware: "local machine"
+      prompting_notes: "Worked from the paper; statements reviewed at gates before proofs."
+    - method: "agent"
+      models: ["<MODEL_IDS>"]
+      framework: "Claude Code"
+      tool_setup: >-
+        An AI agent prepared this entry: Challenge.lean, the generated Surface.lean and
+        Solution.lean, comparator.json and this file, and checked it with lake comparator.
+      cost:
+        wall_time: "<WALL_TIME>"
+        spend_usd: "<SPEND>"
+        hardware: "local machine"
+      prompting_notes: "n/a"
+  spend_usd: "<TOTAL_SPEND>"
+  notes: >-
+    The Lean code was written by AI agents. The Challenge restates the approved statements of
+    WeilConverse/Spec.lean with its own copies of the definitions. <REVIEW_PROVENANCE>
+
+fidelity:
+  divergences: >-
+    (1) Conditional: the Weil group, local reciprocity, local constants of representations and
+    the conductor induction formula are hypothesis structures (see project.description); the
+    theorems are proved for every structure satisfying them, and their consistency is the cited
+    classical theory, not checked in Lean. DeligneLanglands.epsilon is a total function on all
+    representations, constrained only on Weil representations and nontrivial continuous additive
+    characters. (2) Local fields are bundled (LocalField: a field with ValuativeRel, topology
+    and IsNonarchimedeanLocalField), of any characteristic. (3) Representations are Mathlib's
+    Rep C (W.group F); IsIrreducible includes finite dimension and an open kernel on inertia;
+    repDepth is inf {r >= 0 | rho(G_F^v) = 1 for v > r}; twist equivalence means equal
+    epsilon(rho tensor tau, s, psi) for every complex s. (4) Character depth and conductor are
+    junk 0 on non-smooth characters; the statements assume smoothness where needed. (5) Theorems
+    C, D and Corollary 5.1 use the level-one additive character psi of the paper where the paper
+    does (Theorem D, Corollary 5.1(ii)); Theorem C is stated for every nontrivial continuous
+    psi. (6) R_b = depthTwoMember is Ind_{E/F} of the character chosen by Classical.epsilon
+    among those satisfying IsXib; existsUnique_isXib (compared) shows it is the unique one. (7)
+    Corollary 5.1(i) is stated for any pair with the depth, agreement and separation clauses of
+    Theorem A.
+
+review:
+  status: "<REVIEW_STATUS>"
+  reviewers: []
+  notes: "<REVIEW_NOTES>"
+
+alignment:
+  namespace: "LSSharp"
+  statements:
+    - source: "Proposition 2.10, first assertion"
+      lean: "LSSharp.ls_iff_of_additive_character"
+      module: "Solution"
+      status: "proved"
+      note: "Hypothesis D only."
+    - source: "Theorem C(i)-(ii)"
+      lean: "LSSharp.theorem_c"
+      module: "Solution"
+      status: "proved"
+      note: "Odd residue characteristic; hypotheses D and A."
+    - source: "Theorem D"
+      lean: "LSSharp.theorem_d"
+      module: "Solution"
+      status: "proved"
+      note: "n = 2k + 1, k >= 1, b != 0; hypotheses D and A."
+    - source: "Corollary 5.1(i), with its final consequences"
+      lean: "LSSharp.corollary_5_1_rank"
+      module: "Solution"
+      status: "proved"
+      note: "Hypothesis D only."
+    - source: "Corollary 5.1(ii), with its final consequences"
+      lean: "LSSharp.corollary_5_1_depth_two"
+      module: "Solution"
+      status: "proved"
+      note: "Hypotheses D and A."
+    - source: "Lemma 4.1, existence and uniqueness of xi_b (supporting)"
+      lean: "LSSharp.existsUnique_isXib"
+      module: "Solution"
+      status: "proved"
+      note: "Unconditional."
+    - source: "Supporting lemma: a in the maximal ideal iff v_K(a) >= 1"
+      lean: "LSSharp.mem_maximalIdeal_iff_normalizedValuation"
+      module: "Solution"
+      status: "proved"
+      note: "Used inside the definition residueChar; compared by type, proved from Mathlib only in LSSharp.Surface."
+
+acknowledgements: "Lean 4 and Mathlib; Claude Code (Anthropic)."

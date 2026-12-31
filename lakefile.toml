@@ -11,11 +11,10 @@ weak.linter.style.header = false
 maxSynthPendingDepth = 3
 
 # Path dependency during development. Before publication this becomes a git dependency:
-# git = "https://github.com/wlpjohnson-math/gauss-sum-converse-lean", rev = a tag.
-# LocalConstants comes transitively through it.
+# git = "https://github.com/wlpjohnson-math/local-constants-lean", rev = a full commit SHA.
 [[require]]
-name = "GaussSumConverse"
-path = "../gauss-sum-converse-lean"
+name = "LocalConstants"
+path = "../local-constants-lean"
 
 # Also pinned upstream; repeated so the pin is visible here. Must match the upstream rev.
 # Kept last so that Mathlib's versions of shared dependencies take precedence.
