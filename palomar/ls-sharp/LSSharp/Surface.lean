@@ -372,7 +372,7 @@ noncomputable def weilTransfer (W : WeilGroupData.{u}) (F K : LocalField.{u}) [A
   exact MonoidHom.transfer ((weilAbelianize W K).comp
     (MonoidHom.ofInjective (W.inclusionInjective F K)).symm.toMonoidHom)
 
-/-- Local reciprocity `Fˣ ≃ W_Fᵃᵇ` with (C1)–(C4); `geometric` fixes the normalization. -/
+/-- Local reciprocity `Fˣ ≃ W_Fᵃᵇ` with Proposition 2.2(i)–(iv); `geometric` fixes the normalization. -/
 structure Reciprocity (W : WeilGroupData.{u}) (geometric : Bool) where
   /-- The reciprocity isomorphism. -/
   art : ∀ F : LocalField.{u}, Fˣ ≃* WeilAbelianization W F
@@ -380,17 +380,17 @@ structure Reciprocity (W : WeilGroupData.{u}) (geometric : Bool) where
   uniformizer : ∀ (F : LocalField.{u}) (π : Fˣ) (g : W.group F),
     𝓋[F] (π : F) = 1 → weilAbelianize W F g = art F π →
     W.frobeniusDegree F g = Multiplicative.ofAdd (if geometric then -1 else 1)
-  /-- (C1) inclusion corresponds to the norm. -/
+  /-- Proposition 2.2(i): inclusion corresponds to the norm. -/
   norm : ∀ (F K : LocalField.{u}) [Algebra F K] [FiniteDimensional F K]
     [Algebra.IsSeparable F K] (g : W.group K),
     weilAbelianize W F (W.inclusion F K g) =
       art F (Units.map (Algebra.norm F : K →* F) ((art K).symm (weilAbelianize W K g)))
-  /-- (C2) transfer corresponds to `Fˣ ⊆ Kˣ`. -/
+  /-- Proposition 2.2(ii): transfer corresponds to `Fˣ ⊆ Kˣ`. -/
   transfer : ∀ (F K : LocalField.{u}) [Algebra F K] [FiniteDimensional F K]
     [Algebra.IsSeparable F K] (x : W.group F),
     weilTransfer W F K x =
       art K (Units.map (algebraMap F K) ((art F).symm (weilAbelianize W F x)))
-  /-- (C3) compatibility with conjugation. -/
+  /-- Proposition 2.2(iii): compatibility with conjugation. -/
   conjugation : ∀ (F K K' : LocalField.{u}) [Algebra F K] [FiniteDimensional F K]
     [Algebra.IsSeparable F K] [Algebra F K'] [FiniteDimensional F K']
     [Algebra.IsSeparable F K'] (g : K ≃ₐ[F] K') (s : W.group F),
@@ -401,13 +401,13 @@ structure Reciprocity (W : WeilGroupData.{u}) (geometric : Bool) where
     ∀ (h : W.group K) (h' : W.group K'), W.inclusion F K' h' = s * W.inclusion F K h * s⁻¹ →
       (art K').symm (weilAbelianize W K' h') =
         Units.map (g : K →* K') ((art K).symm (weilAbelianize W K h))
-  /-- (C4) `U_F^m` corresponds to the image of `G_F^m`. -/
+  /-- Proposition 2.2(iv): `U_F^m` corresponds to the image of `G_F^m`. -/
   unitImage : ∀ (F : LocalField.{u}) (m : ℕ),
     (𝒰[F] m).map (art F).toMonoidHom = (W.upper F m).map (weilAbelianize W F)
   /-- The inverse of reciprocity is continuous on inertia. -/
   unitPreimageOpen : ∀ (F : LocalField.{u}) (m : ℕ),
     IsOpen {x : W.upper F 0 | (art F).symm (weilAbelianize W F x) ∈ 𝒰[F] m}
-  /-- (C4) the abelianized filtration jumps only at integers. -/
+  /-- Proposition 2.2(iv): the abelianized filtration jumps only at integers. -/
   upperImage : ∀ (F : LocalField.{u}) (v : ℝ), 0 ≤ v →
     (W.upper F v).map (weilAbelianize W F) =
       (W.upper F (⌈v⌉₊ : ℕ)).map (weilAbelianize W F)
@@ -444,26 +444,26 @@ noncomputable def normAbs (β : Fˣ) : ℝ :=
 structure DeligneLanglands (W : WeilGroupData.{u}) (C : Reciprocity W geometric) where
   /-- `ε(ρ, s, ψ)`. -/
   epsilon : ∀ {F : LocalField.{u}}, WeilRep W F → ℂ → AddChar F ℂ → ℂˣ
-  /-- (ε1) multiplicativity in short exact sequences. -/
+  /-- Proposition 2.6(i): multiplicativity in short exact sequences. -/
   exactSequence : ∀ {F : LocalField.{u}} (S : ShortComplex (WeilRep W F)), S.ShortExact →
     IsWeilRep S.X₁ → IsWeilRep S.X₂ → IsWeilRep S.X₃ →
     ∀ (s : ℂ) (ψ : AddChar F ℂ), Continuous ψ → ψ ≠ 1 →
       epsilon S.X₂ s ψ = epsilon S.X₁ s ψ * epsilon S.X₃ s ψ
-  /-- (ε2) on characters, the central value is Tate's local constant. -/
+  /-- Proposition 2.6(ii): on characters, the central value is Tate's local constant. -/
   tate : ∀ {F : LocalField.{u}} (χ : Fˣ →* ℂˣ) (ψ : AddChar F ℂ) (l : ℤ),
     IsSmooth χ → HasLevel ψ l → (epsilon (characterRep C χ) (1 / 2) ψ : ℂ) = tateEpsilon χ ψ
-  /-- (ε3) dependence on `s`. -/
+  /-- Proposition 2.6(iii): dependence on `s`. -/
   parameter : ∀ {F : LocalField.{u}} (ρ : WeilRep W F), IsWeilRep ρ →
     ∀ (s : ℂ) (ψ : AddChar F ℂ), HasLevel ψ 1 →
       (epsilon ρ s ψ : ℂ) = epsilon ρ (1 / 2) ψ *
         (Nat.card 𝓀[F] : ℂ) ^ ((↑(artinConductor ρ) - repDim ρ) * (1 / 2 - s))
-  /-- (ε4) dependence on `ψ`. -/
+  /-- Proposition 2.6(iv): dependence on `ψ`. -/
   additiveShift : ∀ {F : LocalField.{u}} (ρ : WeilRep W F), IsWeilRep ρ →
     ∀ (s : ℂ) (ψ : AddChar F ℂ), Continuous ψ → ψ ≠ 1 → ∀ (β : Fˣ) (g : W.group F),
       weilAbelianize W F g = C.art F β →
       (epsilon ρ s (ψ.mulShift (β : F)) : ℂ) =
         (repDet ρ g : ℂ) * (normAbs β : ℂ) ^ ((repDim ρ : ℂ) * (s - 1 / 2)) * epsilon ρ s ψ
-  /-- (ε5) inductivity in degree zero. -/
+  /-- Proposition 2.6(v): inductivity in degree zero. -/
   inductionDegreeZero : ∀ (F K : LocalField.{u}) [Algebra F K] [FiniteDimensional F K]
     [Algebra.IsSeparable F K] (ρ σ : WeilRep W K), IsWeilRep ρ → IsWeilRep σ →
       repDim ρ = repDim σ → ∀ (s : ℂ) (ψ : AddChar F ℂ), Continuous ψ → ψ ≠ 1 →

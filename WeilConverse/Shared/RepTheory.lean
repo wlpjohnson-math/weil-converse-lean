@@ -14,7 +14,7 @@ paper:
   and the determinant formula `det (ρ ⊗ σ) = det ρ ^ dim σ * det σ ^ dim ρ`;
 * the representation attached to a smooth character by reciprocity is irreducible, of dimension
   one, and its depth is the depth of the character;
-* by (ε4), twist equivalence of two representations of equal dimension and determinant does not
+* by Proposition 2.6(iv), twist equivalence of two representations of equal dimension and determinant does not
   depend on the nontrivial additive character.
 -/
 
@@ -186,7 +186,7 @@ theorem normAbs_pos (β : Fˣ) : 0 < normAbs β :=
   zpow_pos (Nat.cast_pos.2 Nat.card_pos) _
 
 /-- Twisting two representations of equal dimension and determinant by the same `τ`, equality of
-local constants does not depend on the additive character, by (ε4). -/
+local constants does not depend on the additive character, by Proposition 2.6(iv). -/
 theorem DeligneLanglands.epsilon_tensor_mulShift_eq_iff (D : DeligneLanglands W C)
     {ρ σ τ : WeilRep W F} (hρ : IsWeilRep ρ) (hσ : IsWeilRep σ) (hτ : IsWeilRep τ)
     (hdim : repDim ρ = repDim σ) (hdet : repDet ρ = repDet σ) (s : ℂ) {ψ : AddChar F ℂ}

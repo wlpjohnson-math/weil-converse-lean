@@ -6,7 +6,7 @@ public import WeilConverse.Shared.Basic
 
 For a finite family of Weil representations, `repDirectSum` is a Weil representation, its Artin
 conductor is the sum of the conductors, and its local constant is the product of the local
-constants (by (ε1), that is, multiplicativity in short exact sequences). The proof inducts on the
+constants (by Proposition 2.6(i), that is, multiplicativity in short exact sequences). The proof inducts on the
 index type, splitting off one summand with `DirectSum.lequivProdDirectSum`.
 -/
 

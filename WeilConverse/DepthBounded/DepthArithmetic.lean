@@ -12,7 +12,7 @@ import Mathlib.Tactic.Ring
 
 The inequalities between depths used in the proofs of these results. The depths are real numbers
 given by formulas: `M - 1/n` for the pairs of Theorem A, `2/n` for the pairs `R_b, R_{-b}`, and
-`1/k` for the lower bound of Lemma 2.4(iii). Representations do not occur.
+`1/k` for the lower bound of Lemma 2.5(iii). Representations do not occur.
 
 For odd `n`, `(n - 1) / 2` in `ℕ` is the `(n-1)/2` of the paper.
 -/

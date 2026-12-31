@@ -1,11 +1,11 @@
 # Palomar entry `ls-sharp`
 
-The sharpness results of *The depth-bounded local converse problem: twists of bounded depth and dimension up to `n − 2` do not suffice* (December 2026), for the Weil group of a non-archimedean local field of any
+The sharpness results of *Depth-bounded converse theorems fail up to rank `n − 2`* (December 2026), for the Weil group of a non-archimedean local field of any
 characteristic.
 
 | Paper | Lean (`Challenge.lean`) |
 |---|---|
-| Proposition 2.10 (`prop:llc`), first assertion | `LSSharp.ls_iff_of_additive_character` |
+| Proposition 2.12 (`prop:llc`), first assertion | `LSSharp.ls_iff_of_additive_character` |
 | Theorem C (`thmSharp`), (i) and (ii) | `LSSharp.theorem_c` |
 | Theorem D (`thmSep`) | `LSSharp.theorem_d` |
 | Corollary 5.1(i) (`cor:sharpD`) | `LSSharp.corollary_5_1_rank` |
@@ -31,18 +31,18 @@ local constants of representations, so these classical results are inputs:
   the local Langlands correspondence*, §1.2 Lemma 1 (tame restriction, `upperTame`); P. Deligne,
   *Les constantes des équations fonctionnelles des fonctions L* (1973), §§2.2.2, 2.2.4 (inertia,
   valuation on the closure). Frobenius degree is measured with arithmetic Frobenius.
-- `Reciprocity W geometric`: the reciprocity isomorphism `Fˣ ≃ W_Fᵃᵇ` with (C1) norm, (C2)
-  transfer, (C3) conjugation and (C4) unit groups ↔ upper filtration. Sources: Tate (1979), (1.1)
+- `Reciprocity W geometric`: the reciprocity isomorphism `Fˣ ≃ W_Fᵃᵇ` with the properties of Proposition 2.2: (i) norm, (ii)
+  transfer, (iii) conjugation, and (iv) unit groups ↔ upper filtration. Sources: Tate (1979), (1.1)
   conditions (W₂), (W₃), (1.2.2), (1.4.1); Serre, *Local Fields*, Ch. XV §2 Theorem 2 and the
   remark after it, with Hasse–Arf (Ch. IV §3, Ch. V §7). `geometric = true` is Tate's
   normalization (uniformizers ↦ geometric Frobenius); `false` is its inverse.
 - `ArtinConductor W C`: the induction formula `a(Ind ρ) = f(K/F)(a(ρ) + d(K/F) dim ρ)`, Serre,
   *Local Fields*, Ch. VI §2, corollary to Proposition 4; the conductor itself is defined in the
   Challenge (`artinConductor`).
-- `DeligneLanglands W C`: local constants `ε(ρ, s, ψ)` with (ε1) multiplicativity in short exact
-  sequences, (ε2) the value on characters is Tate's local constant (`tateEpsilon`, defined in the
-  Challenge by Tate's Gauss-sum formula), (ε3) dependence on `s`, (ε4) dependence on `ψ`, and
-  (ε5) inductivity in degree zero. Sources: Deligne (1973), Théorème 4.1 and §§5.4–5.6; Tate
+- `DeligneLanglands W C`: local constants `ε(ρ, s, ψ)` with the properties of Proposition 2.6: (i) multiplicativity in short exact
+  sequences, (ii) the value on characters is Tate's local constant (`tateEpsilon`, defined in the
+  Challenge by Tate's Gauss-sum formula), (iii) dependence on `s`, (iv) dependence on `ψ`, and
+  (v) inductivity in degree zero. Sources: Deligne (1973), Théorème 4.1 and §§5.4–5.6; Tate
   (1979), (3.2.6.1)–(3.2.6.2), (3.4.4)–(3.4.6), (3.4.8). `epsilon` is a total function on all
   representations; its fields constrain it on Weil representations (finite-dimensional, open
   kernel on inertia) and nontrivial continuous `ψ`.

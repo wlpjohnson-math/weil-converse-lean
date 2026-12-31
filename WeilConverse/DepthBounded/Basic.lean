@@ -5,8 +5,7 @@ public import Mathlib.RingTheory.Valuation.Basic
 /-!
 # The depth-bounded local converse problem, Galois side: unit filtration
 
-The files of this folder follow the paper *The depth-bounded local converse problem: twists of
-bounded depth and dimension up to `n - 2` do not suffice*. At this stage they contain
+The files of this folder follow the paper *Depth-bounded converse theorems fail up to rank `n - 2`*. At this stage they contain
 
 * its finite core: statements about abstract valuations, finite fields and arithmetic
   (`NormPolynomial`, `QuadraticCharacter`, `SeparatingTwist`, `DepthArithmetic`);

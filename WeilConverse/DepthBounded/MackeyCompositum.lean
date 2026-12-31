@@ -3,7 +3,7 @@ module
 public import WeilConverse.DepthBounded.CharacterForms
 public import WeilConverse.Shared.Mackey
 
-/-! # Mackey's formula for a compositum (Lemma 2.8)
+/-! # Mackey's formula for a compositum (Lemma 2.10)
 
 Let `E/F` be finite Galois with commutative Galois group, `K/F` finite separable and `L = EK`.
 For characters `ξ` of `Eˣ` and `χ` of `Kˣ`,
@@ -179,7 +179,7 @@ theorem induce_inclusion_mk_right (χ : Kˣ →* ℂˣ) {s' : W.group F}
   rfl
 
 
-/-- **Lemma 2.8** (Mackey's formula for the compositum `L = EK`), for `E/F` Galois with
+/-- **Lemma 2.10** (Mackey's formula for the compositum `L = EK`), for `E/F` Galois with
 commutative Galois group: `Ind_E^F ξ ⊗ Ind_K^F χ ≅ ⨁_{g ∈ Γ} Ind_L^F (ξ^g_L χ_L)`. -/
 theorem induce_tensor_induce_iso (hcomm : ∀ a b : E ≃ₐ[F] E, a * b = b * a)
     (hL : (algebraMap E L).fieldRange ⊔ (algebraMap K L).fieldRange = ⊤)

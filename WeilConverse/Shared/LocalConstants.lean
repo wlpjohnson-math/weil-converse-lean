@@ -31,7 +31,7 @@ noncomputable def weilAbelianize (W : WeilGroupData.{u}) (F : LocalField.{u}) :
     W.group F →* WeilAbelianization W F :=
   QuotientGroup.mk' _
 
-/-- Transfer `W_F → W_Kᵃᵇ`, used in §2.2 (C2). This is Mathlib's transfer to the subgroup
+/-- Transfer `W_F → W_Kᵃᵇ`, used in Proposition 2.2(ii). This is Mathlib's transfer to the subgroup
 which is the image of `W_K` under inclusion. -/
 noncomputable def weilTransfer (W : WeilGroupData.{u}) (F K : LocalField.{u}) [Algebra F K]
     [FiniteDimensional F K] [Algebra.IsSeparable F K] :
@@ -44,7 +44,7 @@ noncomputable def weilTransfer (W : WeilGroupData.{u}) (F K : LocalField.{u}) [A
 /-- Local reciprocity, as in John Tate, *Number theoretic background* (1979), (1.1),
 conditions (W₂) and (W₃), (1.2.2) and (1.4.1),
 and Jean-Pierre Serre, *Local Fields*, Ch. XV, §2, Theorem 2 and the following remark, together
-with Hasse–Arf (Ch. IV, §3 and Ch. V, §7). See §2.2 (C1)–(C4) of the depth-bounded paper.
+with Hasse–Arf (Ch. IV, §3 and Ch. V, §7). See Proposition 2.2(i)–(iv) of the depth-bounded paper.
 The parameter `geometric` records whether a uniformizer acts on the residue field of the
 algebraic closure by inverse Frobenius, via `WeilGroupData.frobeniusAction`. Tate's map gives
 `geometric = true`. Composing with inversion gives `geometric = false`. -/
@@ -56,17 +56,17 @@ structure Reciprocity (W : WeilGroupData.{u}) (geometric : Bool) where
   uniformizer : ∀ (F : LocalField.{u}) (π : Fˣ) (g : W.group F),
     𝓋[F] (π : F) = 1 → weilAbelianize W F g = art F π →
     W.frobeniusDegree F g = Multiplicative.ofAdd (if geometric then -1 else 1)
-  /-- (C1): inclusion of Weil groups on abelianizations corresponds to norm. -/
+  /-- Proposition 2.2(i): inclusion of Weil groups on abelianizations corresponds to norm. -/
   norm : ∀ (F K : LocalField.{u}) [Algebra F K] [FiniteDimensional F K]
     [Algebra.IsSeparable F K] (g : W.group K),
     weilAbelianize W F (W.inclusion F K g) =
       art F (Units.map (Algebra.norm F : K →* F) ((art K).symm (weilAbelianize W K g)))
-  /-- (C2): transfer corresponds to the inclusion of multiplicative groups. -/
+  /-- Proposition 2.2(ii): transfer corresponds to the inclusion of multiplicative groups. -/
   transfer : ∀ (F K : LocalField.{u}) [Algebra F K] [FiniteDimensional F K]
     [Algebra.IsSeparable F K] (x : W.group F),
     weilTransfer W F K x =
       art K (Units.map (algebraMap F K) ((art F).symm (weilAbelianize W F x)))
-  /-- (C3): transporting an embedded finite extension by conjugation transports its reciprocity
+  /-- Proposition 2.2(iii): transporting an embedded finite extension by conjugation transports its reciprocity
   map by the induced field isomorphism. -/
   conjugation : ∀ (F K K' : LocalField.{u}) [Algebra F K] [FiniteDimensional F K]
     [Algebra.IsSeparable F K] [Algebra F K'] [FiniteDimensional F K']
@@ -78,7 +78,7 @@ structure Reciprocity (W : WeilGroupData.{u}) (geometric : Bool) where
     ∀ (h : W.group K) (h' : W.group K'), W.inclusion F K' h' = s * W.inclusion F K h * s⁻¹ →
       (art K').symm (weilAbelianize W K' h') =
         Units.map (g : K →* K') ((art K).symm (weilAbelianize W K h))
-  /-- (C4): reciprocity sends `U_F^m` to the abelianized image of `G_F^m`. -/
+  /-- Proposition 2.2(iv): reciprocity sends `U_F^m` to the abelianized image of `G_F^m`. -/
   unitImage : ∀ (F : LocalField.{u}) (m : ℕ),
     (𝒰[F] m).map (art F).toMonoidHom = (W.upper F m).map (weilAbelianize W F)
   /-- The inverse reciprocity map on inertia is continuous for the unit filtration of `Fˣ`
@@ -87,7 +87,7 @@ structure Reciprocity (W : WeilGroupData.{u}) (geometric : Bool) where
   Inversion preserves these open unit subgroups, so the assertion holds with either convention. -/
   unitPreimageOpen : ∀ (F : LocalField.{u}) (m : ℕ),
     IsOpen {x : W.upper F 0 | (art F).symm (weilAbelianize W F x) ∈ 𝒰[F] m}
-  /-- (C4): in the abelianization, the upper filtration jumps only at integer indices. -/
+  /-- Proposition 2.2(iv): in the abelianization, the upper filtration jumps only at integer indices. -/
   upperImage : ∀ (F : LocalField.{u}) (v : ℝ), 0 ≤ v →
     (W.upper F v).map (weilAbelianize W F) =
       (W.upper F (⌈v⌉₊ : ℕ)).map (weilAbelianize W F)
@@ -386,7 +386,7 @@ theorem ArtinConductor.additivity (ρ σ : WeilRep W F) (hρ : IsWeilRep ρ) (h�
   abel
 
 open MeasureTheory in
-/-- The conductor of a smooth character is its unit-filtration conductor, by §2.2 (C4)
+/-- The conductor of a smooth character is its unit-filtration conductor, by Proposition 2.2(iv)
 and the upper-numbering formula in the depth-bounded paper. -/
 theorem ArtinConductor.character (C : Reciprocity W geometric) (χ : Fˣ →* ℂˣ)
     (hχ : IsSmooth χ) :
@@ -476,7 +476,7 @@ theorem ArtinConductor.character (C : Reciprocity W geometric) (χ : Fˣ →* �
         simp
       rw [h₀, hinter, Nat.cast_succ, add_comm]
 
-/-- The normalized absolute value of a nonzero element, used in (ε4). -/
+/-- The normalized absolute value of a nonzero element, used in Proposition 2.6(iv). -/
 noncomputable def normAbs (β : Fˣ) : ℝ :=
   (Nat.card 𝓀[F] : ℝ) ^ (-(𝓋[F] (β : F)).untopD 0)
 
@@ -499,21 +499,21 @@ structure DeligneLanglands (W : WeilGroupData.{u}) (C : Reciprocity W geometric)
     IsWeilRep S.X₁ → IsWeilRep S.X₂ → IsWeilRep S.X₃ →
     ∀ (s : ℂ) (ψ : AddChar F ℂ), Continuous ψ → ψ ≠ 1 →
       epsilon S.X₂ s ψ = epsilon S.X₁ s ψ * epsilon S.X₃ s ψ
-  /-- (ε2): the rank-one central value is Tate's local constant. -/
+  /-- Proposition 2.6(ii): the rank-one central value is Tate's local constant. -/
   tate : ∀ {F : LocalField.{u}} (χ : Fˣ →* ℂˣ) (ψ : AddChar F ℂ) (l : ℤ),
     IsSmooth χ → HasLevel ψ l → (epsilon (characterRep C χ) (1 / 2) ψ : ℂ) = tateEpsilon χ ψ
-  /-- (ε3): dependence on `s` for a level-one additive character. -/
+  /-- Proposition 2.6(iii): dependence on `s` for a level-one additive character. -/
   parameter : ∀ {F : LocalField.{u}} (ρ : WeilRep W F), IsWeilRep ρ →
     ∀ (s : ℂ) (ψ : AddChar F ℂ), HasLevel ψ 1 →
       (epsilon ρ s ψ : ℂ) = epsilon ρ (1 / 2) ψ *
         (Nat.card 𝓀[F] : ℂ) ^ ((↑(artinConductor ρ) - repDim ρ) * (1 / 2 - s))
-  /-- (ε4): dependence on the additive character. -/
+  /-- Proposition 2.6(iv): dependence on the additive character. -/
   additiveShift : ∀ {F : LocalField.{u}} (ρ : WeilRep W F), IsWeilRep ρ →
     ∀ (s : ℂ) (ψ : AddChar F ℂ), Continuous ψ → ψ ≠ 1 → ∀ (β : Fˣ) (g : W.group F),
       weilAbelianize W F g = C.art F β →
       (epsilon ρ s (ψ.mulShift (β : F)) : ℂ) =
         (repDet ρ g : ℂ) * (normAbs β : ℂ) ^ ((repDim ρ : ℂ) * (s - 1 / 2)) * epsilon ρ s ψ
-  /-- Inductivity in degree zero, the input to (ε5). -/
+  /-- Inductivity in degree zero, the input to Proposition 2.6(v). -/
   inductionDegreeZero : ∀ (F K : LocalField.{u}) [Algebra F K] [FiniteDimensional F K]
     [Algebra.IsSeparable F K] (ρ σ : WeilRep W K), IsWeilRep ρ → IsWeilRep σ →
       repDim ρ = repDim σ → ∀ (s : ℂ) (ψ : AddChar F ℂ), Continuous ψ → ψ ≠ 1 →
@@ -575,7 +575,7 @@ theorem DeligneLanglands.iso {C : Reciprocity W geometric} (D : DeligneLanglands
   change D.epsilon σ s ψ = D.epsilon ρ s ψ * D.epsilon Z s ψ at hε
   simpa only [hεZ, mul_one] using hε.symm
 
-/-- Additivity of local constants, §2.3 (ε1) of the depth-bounded paper, is
+/-- Additivity of local constants, Proposition 2.6(i) of the depth-bounded paper, is
 multiplicativity for the split short exact sequence of a direct sum. -/
 theorem DeligneLanglands.additivity {C : Reciprocity W geometric} (D : DeligneLanglands W C)
     (ρ σ : WeilRep W F) (hρ : IsWeilRep ρ) (hσ : IsWeilRep σ)

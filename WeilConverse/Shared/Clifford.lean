@@ -11,7 +11,7 @@ public import Mathlib.RepresentationTheory.Basic
 
 /-! # Clifford theory for complex representations
 
-Linear algebra behind the tame-probe lemma (Lemma 2.4 of the depth-bounded paper):
+Linear algebra behind the tame-probe lemma (Lemma 2.5 of the depth-bounded paper):
 
 * `iSupIndep_jointEigenspace`: joint eigenspaces of a family of operators are independent;
 * `exists_common_eigenvector`: operators commuting on a nonzero invariant subspace have a common

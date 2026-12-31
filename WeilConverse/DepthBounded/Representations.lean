@@ -18,7 +18,7 @@ import WeilConverse.Shared.Composition
 /-! # Statements on Weil representations for the depth-bounded local converse paper
 
 Theorem A, Corollary B and Theorem C use the nontrivial continuous additive character of §1.2.
-The first assertion of Proposition 2.10 makes `LS` independent of that character. The explicit
+The first assertion of Proposition 2.12 makes `LS` independent of that character. The explicit
 formulas use the level-one normalization of §2.3. The character identities used by these
 statements are in `Construction`, `CharacterForms` and `DepthTwoPairs`.
 -/
@@ -188,7 +188,7 @@ variable [Algebra F K] [ValuativeExtension F K] [FiniteDimensional F K] [Algebra
 
 /-- Representations induced from two characters with the same conductor, for an additive character
 whose trace lift has level one: the quotient of their local constants is the quotient of the Tate
-constants, by (ε2), (ε3) and (ε5). -/
+constants, by Proposition 2.6(ii), (iii), and (v). -/
 theorem epsilon_induce_characterRep_div_eq (D : DeligneLanglands W C) {F' K' : LocalField.{u}}
     [Algebra F' K'] [FiniteDimensional F' K'] [Algebra.IsSeparable F' K'] {ψ' : AddChar F' ℂ}
     {θ θ' : K'ˣ →* ℂˣ} (hθ : IsSmooth θ) (hθ' : IsSmooth θ') (hψc : Continuous ψ')
@@ -368,7 +368,7 @@ theorem prod_epsilon_induce_eq_of_prod_tateEpsilon_eq (D : DeligneLanglands W C)
     exact Units.ext (by rw [Units.coe_prod, hratio, Units.val_one])
   exact (div_eq_one.1 hu).symm
 
-/-- Lemma 2.8 applied to a twist induced from a character: let `τ ≅ Ind_{K/F} χ` with `K/F` tame.
+/-- Lemma 2.10 applied to a twist induced from a character: let `τ ≅ Ind_{K/F} χ` with `K/F` tame.
 If, for a compositum `L = EK` and a Mackey transversal `Γ`, the characters `θ_g = ξ^g_L χ_L` and
 `θ'_g = ξ'^g_L χ_L` have the same conductor exponents and the same product of Tate constants, then
 `Ind ξ ⊗ τ` and `Ind ξ' ⊗ τ` have the same local constants. -/
@@ -429,8 +429,8 @@ theorem epsilon_tensor_eq_of_induce (D : DeligneLanglands W C) (hK : IsKummerSet
     ((Finset.prod_coe_sort Γ _).trans (hprod.trans (Finset.prod_coe_sort Γ _).symm)) s
 
 /-- Proposition 4.2(ii) for irreducible twists: `R_b` and `R_{-b}` have the same local constants
-against every irreducible `τ` of depth zero. By Lemma 2.4(ii) `τ ≅ Ind_{K/F} χ` with `K/F`
-unramified and `a(χ) ≤ 1`; Lemma 2.8 and `tateEpsilon_xib_eq_xib_neg`, applied to each conjugate
+against every irreducible `τ` of depth zero. By Lemma 2.5(ii) `τ ≅ Ind_{K/F} χ` with `K/F`
+unramified and `a(χ) ≤ 1`; Lemma 2.10 and `tateEpsilon_xib_eq_xib_neg`, applied to each conjugate
 `ξ_b^g`, compare the summands. -/
 theorem twistEquivalent_depthTwoMember_irreducible (D : DeligneLanglands W C) (hψ : HasLevel ψ 1)
     (h : IsKummerSetup n ϖ t) (hn : 3 ≤ n) (hodd : Odd n) (b : 𝓀[F]) :
@@ -669,7 +669,7 @@ theorem exists_upper_apply_ne (hK : IsTame F K) {χ : Kˣ →* ℂˣ} (hχ : IsS
     rw [sub_smul, one_smul, ← h1, sub_self]
   exact hq ((smul_eq_zero.1 h2).resolve_left (sub_ne_zero.2 hc))
 
-/-- **Proposition 4.3(i), irreducibility**, from Lemma 2.4(iii) in dimensions `< [K:F]`: for `K/F`
+/-- **Proposition 4.3(i), irreducibility**, from Lemma 2.5(iii) in dimensions `< [K:F]`: for `K/F`
 tame and totally ramified and `χ` of depth one, `Ind_{K/F} χ` is irreducible. An irreducible
 invariant subspace `σ` of smaller dimension `j` would have depth `≤ d(τ) = 1/k`, and depth `≥ 1/k`
 by `exists_upper_apply_ne`, contradicting `d(σ) ≥ 1/j`. -/
@@ -759,10 +759,10 @@ end Irreducible
 
 section PropositionFourThree
 
-/-- Proposition 4.3(i), from Lemma 2.4(iii) for representations of dimension `< p` (the form in
+/-- Proposition 4.3(i), from Lemma 2.5(iii) for representations of dimension `< p` (the form in
 which `TameProbes` states it). Only dimensions `< k` are probed. Irreducibility is
 `isIrreducible_induce_of_probes`; the rest uses the compositum `L = E(ϖ_K)` (`compositum`),
-Lemma 2.8 with `Γ = {1}` and `IsSeparatingTwist.tateEpsilon_div`. -/
+Lemma 2.10 with `Γ = {1}` and `IsSeparatingTwist.tateEpsilon_div`. -/
 theorem proposition_4_3_part_one_of_probes_lt (D : DeligneLanglands W C) (A : ArtinConductor W C)
     (hψ : HasLevel ψ 1) {k : ℕ} (hk : 1 ≤ k) (h : IsKummerSetup (2 * k + 1) ϖ t)
     (hprobes : ∀ τ : WeilRep W F, IsIrreducible τ → repDim τ < ringChar 𝓀[F] →
@@ -846,7 +846,7 @@ theorem proposition_4_3_part_one_of_probes_lt (D : DeligneLanglands W C) (A : Ar
   have hθ's : IsSmooth (normPullback (compositum h hk hpow hadj) η' *
       normPullback (compositum h hk hpow hadj) χ) :=
     isSmooth_of_conductorExponent_pos (by omega)
-  -- Lemma 2.8 with `Γ = {1}`: `R_{±b} ⊗ τ ≅ Ind_{L/F} θ_{±b}`
+  -- Lemma 2.10 with `Γ = {1}`: `R_{±b} ⊗ τ ≅ Ind_{L/F} θ_{±b}`
   have hfacts (ξ : Eˣ →* ℂˣ)
       (hξ : IsSmooth (normPullback (compositum h hk hpow hadj) ξ *
         normPullback (compositum h hk hpow hadj) χ)) :
@@ -1270,7 +1270,7 @@ theorem theorem_c (D : DeligneLanglands W C) (_A : ArtinConductor W C)
 every tame `K/F` of degree at most `n - 2` and every compositum have the same conductors and the
 same product of Tate constants, then `Ind ξ` and `Ind ξ'` have the same local constants against
 every irreducible twist of dimension at most `n - 2` and depth less than `M`. The twist is induced
-from a tame extension by Lemma 2.4, and Lemma 2.8 decomposes the tensor product. -/
+from a tame extension by Lemma 2.5, and Lemma 2.10 decomposes the tensor product. -/
 theorem epsilon_tensor_eq_of_tame_twists (D : DeligneLanglands W C) [Algebra F E]
     [ValuativeExtension F E] [FiniteDimensional F E] [Algebra.IsSeparable F E] {n M : ℕ} {ϖ : F} {t : Eˣ}
     (hK : IsKummerSetup n ϖ t) {ψ' : AddChar F ℂ} (hψ' : HasLevel ψ' 1) {ξ ξ' : Eˣ →* ℂˣ}
@@ -1377,7 +1377,7 @@ theorem theorem_a (D : DeligneLanglands W C) (_A : ArtinConductor W C)
   refine ⟨_, _, hR, hR', hdim ξ hξs, hdim ξ' hξ's, not_iso_induce_of_ne_comp C hsep, hdet,
     hdep ξ hξs hc, hdep ξ' hξ's hc', hmin _ hR (hdep ξ hξs hc), hmin _ hR' (hdep ξ' hξ's hc'),
     ?_, ?_⟩
-  · -- (iii): a twist of dimension at most `n - 2` is induced from a tame extension (Lemma 2.4)
+  · -- (iii): a twist of dimension at most `n - 2` is induced from a tame extension (Lemma 2.5)
     rintro τ ⟨hτ, hτdim, hτdep⟩ s
     refine (D.epsilon_tensor_mulShift_eq_iff hR.1 hR'.1 hτ.1 hdims hdet s hψc hψ₁ β).1 ?_
     exact epsilon_tensor_eq_of_tame_twists D hK hψ' hξs hξ's

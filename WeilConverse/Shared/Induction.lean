@@ -706,9 +706,9 @@ noncomputable def indSign (g : W.group F) : ℤˣ :=
   letI := Classical.decEq (RCos (W.inclusion F K))
   Equiv.Perm.sign (rcosPerm (φ := W.inclusion F K) g)
 
-/-- **The determinant of an induced character** (transfer formula, Lemma 2.7 of the depth-bounded
+/-- **The determinant of an induced character** (transfer formula, Lemma 2.9 of the depth-bounded
 paper): `det Ind_K^F θ (g) = ε(g) θ(g|_F)`, where `ε` does not depend on `θ` and `g|_F` is the
-image of `g` in `Fˣ` under reciprocity. By (C2), transfer is the inclusion of multiplicative
+image of `g` in `Fˣ` under reciprocity. By Proposition 2.2(ii), transfer is the inclusion of multiplicative
 groups. -/
 theorem repDet_induce_characterRep_apply (θ : Kˣ →* ℂˣ) (g : W.group F) :
     (repDet (induce W F K (characterRep C θ)) g : ℂ) =
@@ -771,7 +771,7 @@ theorem not_iso_induce_characterRep {θ θ' : Kˣ →* ℂˣ} {N : Subgroup (W.g
   obtain ⟨m, hm, g, g', hg, hg', hne⟩ := hsep s
   exact hne (Units.ext (hs g g' (hg ▸ hm) (hg ▸ hg')))
 
-/-- **Projection formula** for characters: `Ind_K^F θ ⊗ χ ≅ Ind_K^F (θ · χ ∘ N_{K/F})`, by (C1). -/
+/-- **Projection formula** for characters: `Ind_K^F θ ⊗ χ ≅ Ind_K^F (θ · χ ∘ N_{K/F})`, by Proposition 2.2(i). -/
 theorem induce_tensor_characterRep (θ : Kˣ →* ℂˣ) (χ : Fˣ →* ℂˣ) :
     Nonempty (induce W F K (characterRep C θ) ⊗ characterRep C χ ≅
       induce W F K (characterRep C (θ * χ.comp (Units.map (Algebra.norm F : K →* F))))) := by
@@ -805,7 +805,7 @@ theorem induce_tensor_characterRep (θ : Kˣ →* ℂˣ) (χ : Fˣ →* ℂˣ) :
   rw [hlam, TensorProduct.map_tmul, LinearMap.smul_apply, LinearMap.id_apply, hU, hU]
   exact twistMap_smul_ind hρ g (eχ z) v
 
-/-- Epsilon factors of representations induced from characters, through (ε5) in degree zero. -/
+/-- Epsilon factors of representations induced from characters, through Proposition 2.6(v) in degree zero. -/
 theorem epsilon_induce_characterRep_div (D : DeligneLanglands W C) {θ θ' : Kˣ →* ℂˣ}
     (hθ : IsSmooth θ) (hθ' : IsSmooth θ') (s : ℂ) {ψ : AddChar F ℂ} (hψc : Continuous ψ)
     (hψ₁ : ψ ≠ 1) :
@@ -817,8 +817,8 @@ theorem epsilon_induce_characterRep_div (D : DeligneLanglands W C) {θ θ' : Kˣ
     (by rw [repDim_characterRep, repDim_characterRep]) s ψ hψc hψ₁
 
 /-- Representations induced from two characters with the same conductor and the same Tate
-constant for a level-one additive character have the same epsilon functions, by (ε2), (ε3) and
-(ε5). -/
+constant for a level-one additive character have the same epsilon functions, by Proposition 2.6(ii), (iii), and
+(v). -/
 theorem epsilon_induce_characterRep_eq (D : DeligneLanglands W C) {θ θ' : Kˣ →* ℂˣ}
     (hθ : IsSmooth θ) (hθ' : IsSmooth θ') {ψ : AddChar F ℂ} (hψc : Continuous ψ) (hψ₁ : ψ ≠ 1)
     (hψK : HasLevel (traceLift K ψ) 1) (hc : conductorExponent θ = conductorExponent θ')
@@ -1080,7 +1080,7 @@ theorem normalizedValuation_norm_eq_zero_iff [ValuativeExtension F K] [FiniteDim
 omit [FiniteDimensional F K] [Algebra.IsSeparable F K] in
 include C in
 /-- An element of `W_K` whose image lies in the inertia group of `F` lies in the inertia group of
-`K`, by reciprocity (C1) and the valuation of norms. -/
+`K`, by reciprocity (Proposition 2.2(i)) and the valuation of norms. -/
 theorem mem_upper_zero_of_inclusion_mem [ValuativeExtension F K] [FiniteDimensional F K]
     [Algebra.IsSeparable F K] {τ : W.group K} (h : W.inclusion F K τ ∈ W.upper F 0) :
     τ ∈ W.upper K 0 := by
@@ -1270,7 +1270,7 @@ theorem fieldEmb_galRestrict (s : W.group F) (x : E) :
 
 variable {W F}
 
-/-- Conjugation by `s ∈ W_F` acts on `Eˣ` through reciprocity as `galRestrict s`, by (C3). -/
+/-- Conjugation by `s ∈ W_F` acts on `Eˣ` through reciprocity as `galRestrict s`, by Proposition 2.2(iii). -/
 theorem art_conj {geometric : Bool} (C : Reciprocity W geometric) (s : W.group F)
     (h h' : W.group E) (hh : W.inclusion F E h' = s * W.inclusion F E h * s⁻¹) :
     (C.art E).symm (weilAbelianize W E h') =

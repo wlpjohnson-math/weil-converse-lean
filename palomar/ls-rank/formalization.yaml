@@ -5,11 +5,9 @@
 version: "v0.4"
 
 project:
-  name: "Depth-bounded local converse problem: twists of dimension up to n-2 do not suffice (Theorem A, Corollary B)"
+  name: "Depth-bounded converse theorems fail up to rank n-2 (Theorem A, Corollary B)"
   description: >-
-    A Lean 4 and Mathlib formalization of Theorem A and Corollary B of the paper "The
-    depth-bounded local converse problem: twists of bounded depth and dimension up to n-2 do not
-    suffice". For a non-archimedean local field F of any characteristic with residue
+    A Lean 4 and Mathlib formalization of Theorem A and Corollary B of the paper "Depth-bounded converse theorems fail up to rank n-2". For a non-archimedean local field F of any characteristic with residue
     characteristic p > n >= 3 and mu_n in F, and every M >= 1, it constructs non-isomorphic
     irreducible, twist-minimal representations R, R' of the Weil group of dimension n, with
     equal determinants and depth M - 1/n, whose epsilon factors agree for all irreducible twists
@@ -19,7 +17,7 @@ project:
     (Corollary B). CONDITIONAL on four hypothesis packages, which are explicit arguments of
     every theorem (never axioms): WeilGroupData (the Weil groups W_F with upper filtration,
     Frobenius degree and the subgroups W_K; Tate 1979, Serre Local Fields IV), Reciprocity
-    (local reciprocity with (C1)-(C4); Tate 1979, Serre XV), DeligneLanglands (local constants
+    (local reciprocity with Proposition 2.2(i)-(iv); Tate 1979, Serre XV), DeligneLanglands (local constants
     of Weil representations with (e1)-(e5), equal to Tate's local constant on characters;
     Deligne 1973, Tate 1979) and, where used, ArtinConductor (the induction formula for Artin
     conductors; Serre VI). Mathlib has none of these objects. The theorems hold for every
@@ -35,7 +33,7 @@ classification:
   msc2020: ["11S37", "11F70", "22E50", "11S15"]
 
 sources:
-  - title: "The depth-bounded local converse problem: twists of bounded depth and dimension up to n-2 do not suffice"
+  - title: "Depth-bounded converse theorems fail up to rank n-2"
     authors:
       - "<AUTHOR_NAME>"
     id: "<SOURCE_ID>"
@@ -74,8 +72,8 @@ related_formalizations: []
 status:
   scope: >-
     Theorem A and Corollary B, in full, relative to the hypothesis packages. Not in this entry:
-    Theorems C and D, Corollary 5.1 and Proposition 2.10 (entry ls-sharp); the second assertion
-    of Proposition 2.10 (the local Langlands dictionary).
+    Theorems C and D, Corollary 5.1 and Proposition 2.12 (entry ls-sharp); the second assertion
+    of Proposition 2.12 (the local Langlands dictionary).
   # Unresolved sorries in the repository outside the Challenge files (none at ce20b81).
   sorry_count: 0
   sorry_in_definitions: 0

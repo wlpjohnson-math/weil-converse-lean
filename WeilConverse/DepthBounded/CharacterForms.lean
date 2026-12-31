@@ -11,7 +11,7 @@ import Mathlib.FieldTheory.AlgebraicClosure
 
 The paper compares the local constants of `R ⊗ τ` and `R' ⊗ τ` for `R = Ind_{E/F} ξ`,
 `R' = Ind_{E/F} ξ'`, `ξ' = ξμ`, and `τ = Ind_{K/F} χ` with `K/F` tame. By Mackey's formula
-(Lemma 2.8) `R ⊗ τ` is the sum over `g ∈ Γ` of the `Ind_{L/F} θ_g`, where `L = EK`,
+(Lemma 2.10) `R ⊗ τ` is the sum over `g ∈ Γ` of the `Ind_{L/F} θ_g`, where `L = EK`,
 `θ_g = ξ^g_L χ_L` and `Γ` is a set of representatives of `Gal(E/F)/Gal(E/E ∩ K)`; and the constants
 `λ^ind_{L/F}` of the induction property cancel in every quotient. The *character form* of a
 statement about these representations is the statement about the characters `θ_g`, `θ'_g` of `L^×`,
@@ -20,7 +20,7 @@ with
 * `∏_{g ∈ Γ} ε_L(θ'_g) / ε_L(θ_g)` for `ε(1/2, R' ⊗ τ, ψ) / ε(1/2, R ⊗ τ, ψ)`;
 * the equality of conductor exponents `a(θ'_g) = a(θ_g)` for `a(R' ⊗ τ) = a(R ⊗ τ)`, which by
   equation (2.3) of the paper carries the comparison from `s = 1/2` to every `s`;
-* `d(χ)/e(K/F)` for the depth `d(τ)` (Lemma 2.4(i)).
+* `d(χ)/e(K/F)` for the depth `d(τ)` (Lemma 2.5(i)).
 
 Here `ε_L(θ)` is `tateEpsilon θ (traceLift L ψ)`, Tate's constant at `s = 1/2` *defined* by its
 Gauss-sum formula, for `ψ_L = ψ ∘ Tr_{L/F}`. No assumption package is used.

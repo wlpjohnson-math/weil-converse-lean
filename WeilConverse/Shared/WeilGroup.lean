@@ -48,7 +48,7 @@ Serre, *Local Fields*, Ch. IV, §§2–3 (in particular §2, Propositions 7 and 
 The tame restriction identity is
 Colin J. Bushnell and Guy Henniart,
 *Higher ramification and the local Langlands correspondence*, §1.2, Lemma 1.
-See also the depth-bounded paper, §2.2 and (D3). Frobenius degree is measured using arithmetic
+See also the depth-bounded paper, §2.2 and Lemma 2.3(iii). Frobenius degree is measured using arithmetic
 Frobenius. The topology on inertia is its topology as a subgroup of the absolute Galois group. -/
 structure WeilGroupData where
   /-- `W_F ⊆ G_F`. -/
@@ -77,7 +77,7 @@ structure WeilGroupData where
       Continuous f → Function.Surjective f → IsPGroup (ringChar 𝓀[F]) Q
   /-- Every finite continuous quotient of tame inertia is cyclic of order prime to the residue
   characteristic `p` (Jean-Pierre Serre, *Local Fields*, Ch. IV, §2, Propositions 7 and 9 and their
-  corollaries; see also §2.2 and the proof of Lemma 2.4(i) in the depth-bounded paper). A continuous
+  corollaries; see also §2.2 and the proof of Lemma 2.5(i) in the depth-bounded paper). A continuous
   homomorphism killing the positive upper groups kills their closure `P_F`. The quotient `I_F/P_F`
   is the same for either choice of Frobenius generator. -/
   tameProcyclic : ∀ (F : LocalField.{u}) (Q : Type u) [Group Q] [Finite Q]
@@ -135,7 +135,7 @@ structure WeilGroupData where
   by unramified extension theory (Jean-Pierre Serre, *Local Fields*, Ch. I, §7). The discrepancy
   in a tower fixes the residue field of `F`, so its residue action is an integral power of the
   `q_F`-Frobenius and it belongs to `W_F` by Tate (1.4.1). Arithmetic and geometric Frobenius
-  generate the same subgroup of residue automorphisms. See the proof of Lemma 2.8 in the
+  generate the same subgroup of residue automorphisms. See the proof of Lemma 2.10 in the
   depth-bounded paper for the use of these tower inclusions. -/
   inclusionTower : ∀ (F E L : LocalField.{u}) [Algebra F E] [Algebra E L] [Algebra F L]
     [IsScalarTower F E L] [FiniteDimensional F E] [FiniteDimensional E L]
@@ -212,7 +212,7 @@ noncomputable def repTensor (ρ σ : WeilRep W F) : WeilRep W F := Rep.of (ρ.ρ
 
 scoped infixr:70 " ⊗ " => repTensor
 
-/-- The direct sum of two Weil representations, as in (ε1). -/
+/-- The direct sum of two Weil representations, as in Proposition 2.6(i). -/
 noncomputable def repSum (ρ σ : WeilRep W F) : WeilRep W F := Rep.of (ρ.ρ.prod σ.ρ)
 
 /-- The direct sum over the finite set of Mackey representatives in Proposition 3.4(i). -/

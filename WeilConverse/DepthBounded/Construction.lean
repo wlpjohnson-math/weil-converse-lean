@@ -18,7 +18,7 @@ and puts `ξ' = ξμ`. The character `ξ` is not unique; the statements hold for
 construction is a predicate (`IsConstruction`), with an existence theorem.
 
 The representations `R = Ind ξ` and `R' = Ind ξ'` do not occur. Lemma 3.2(i)–(iii) is stated for the
-characters: by Mackey's criterion and Lemma 2.7 of the paper, the assertions here on Galois
+characters: by Mackey's criterion and Lemma 2.9 of the paper, the assertions here on Galois
 conjugates and on restrictions to `F^×` are those that give irreducibility, `R ≇ R'` and
 `det R = det R'`.
 
@@ -688,7 +688,7 @@ theorem IsConstruction.galConj_ne (h : IsConstruction ψ hψ n M ϖ t a₀ ξ μ
   exact hμu (by rw [h3]; rfl)
 
 /-- **Lemma 3.2(iii)**, character form: `ξ` and `ξ'` have the same restriction to `F^×`. (By
-Lemma 2.7 this gives `det Ind ξ = det Ind ξ'`.) -/
+Lemma 2.9 this gives `det Ind ξ = det Ind ξ'`.) -/
 theorem IsConstruction.mul_apply_algebraMap (h : IsConstruction ψ hψ n M ϖ t a₀ ξ μ) (x : Fˣ) :
     (ξ * μ) (Units.map (algebraMap F E : F →* E) x) =
       ξ (Units.map (algebraMap F E : F →* E) x) := by

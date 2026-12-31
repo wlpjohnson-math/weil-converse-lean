@@ -25,7 +25,7 @@ def interField : IntermediateField F E :=
   (IsScalarTower.toAlgHom F K L).fieldRange.comap (IsScalarTower.toAlgHom F E L)
 
 variable (F E K) in
-/-- `Γ` is a set of representatives of `Gal(E/F)/Gal(E/E ∩ K)` (paper, Lemma 2.8): every element of
+/-- `Γ` is a set of representatives of `Gal(E/F)/Gal(E/E ∩ K)` (paper, Lemma 2.10): every element of
 `Gal(E/F)` is `g h` for unique `g ∈ Γ` and `h ∈ Gal(E/E ∩ K)`. -/
 def IsMackeyTransversal (Γ : Finset (E ≃ₐ[F] E)) : Prop :=
   Subgroup.IsComplement (Γ : Set (E ≃ₐ[F] E))

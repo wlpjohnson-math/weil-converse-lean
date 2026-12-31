@@ -62,7 +62,7 @@ The directory [`palomar/`](palomar) holds the entries for the
 
 - [`palomar/ls-rank/`](palomar/ls-rank): Theorem A and Corollary B;
 - [`palomar/ls-sharp/`](palomar/ls-sharp): Theorems C and D, Corollary 5.1 and the independence of
-  `LS n F` from the additive character (Proposition 2.10).
+  `LS n F` from the additive character (Proposition 2.12).
 
 `Challenge.lean` imports only Mathlib and states the results with its own copies of the
 definitions; the hypothesis packages are explicit arguments of the theorems. `Solution.lean` is

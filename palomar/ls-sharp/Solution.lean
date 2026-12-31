@@ -292,7 +292,7 @@ theorem existsUnique_isXib {F E : Type*}
   obtain ⟨η, hη, huniq⟩ := WeilConverse.DepthBounded.existsUnique_isXib (isKummerSetup_iff.1 h) hn hodd lam b
   exact ⟨η, isXib_iff.2 hη, fun η' h' ↦ huniq η' (isXib_iff.1 h')⟩
 
-/-- **Proposition 2.10** (first assertion): `LS n F` does not depend on the nontrivial continuous
+/-- **Proposition 2.12** (first assertion): `LS n F` does not depend on the nontrivial continuous
 additive character. -/
 theorem ls_iff_of_additive_character {W : WeilGroupData.{u}} {F : LocalField.{u}}
     {geometric : Bool} {C : Reciprocity W geometric} {ψ : AddChar F ℂ} (D : DeligneLanglands W C)

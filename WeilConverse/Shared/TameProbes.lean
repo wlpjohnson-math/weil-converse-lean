@@ -5,7 +5,7 @@ public import WeilConverse.Shared.Mackey
 public import WeilConverse.Shared.RepTheory
 public import Mathlib.RepresentationTheory.Submodule
 
-/-! # Tame probes (Lemma 2.4 of the depth-bounded paper)
+/-! # Tame probes (Lemma 2.5 of the depth-bounded paper)
 
 An irreducible Weil representation `τ` on which wild inertia acts through a commutative group is
 induced from a character of an open subgroup of index `dim τ`, by two applications of Clifford's
@@ -16,8 +16,8 @@ theorem (to wild inertia, then to inertia inside the stabilizer) and the Frobeni
 * `wildInertia`: the closure `P_F` of the union of the positive upper groups;
 * `exists_iso_induce_of_commute`: the induction from a character of `K^×` for an extension `K/F`
   of degree `dim τ`, unramified if wild inertia acts trivially;
-* `exists_tame_iso_induce` (Lemma 2.4(i)), `exists_unramified_iso_induce` (Lemma 2.4(ii)),
-  `one_div_le_repDepth` (Lemma 2.4(iii) for `dim τ < p`).
+* `exists_tame_iso_induce` (Lemma 2.5(i)), `exists_unramified_iso_induce` (Lemma 2.5(ii)),
+  `one_div_le_repDepth` (Lemma 2.5(iii) for `dim τ < p`).
 -/
 
 @[expose] public section
@@ -235,7 +235,7 @@ theorem IsIrreducible.isIrr (hτ : IsIrreducible τ) : Clifford.IsIrr τ.ρ ⊤ 
 commutative group, some line is stable under an open subgroup `H` of index `dim τ`; if wild
 inertia acts trivially, `H` contains inertia. The proof applies Clifford's theorem to wild
 inertia, then to inertia inside the stabilizer (whose action is commutative there, since
-`I_F/P_F` is pro-cyclic), and uses `W_F/I_F ≅ ℤ` for the last step (proof of Lemma 2.4(i)). -/
+`I_F/P_F` is pro-cyclic), and uses `W_F/I_F ≅ ℤ` for the last step (proof of Lemma 2.5(i)). -/
 theorem exists_line_of_commute (hτ : IsIrreducible τ)
     (hwild : ∀ a ∈ wildInertia W F, ∀ b ∈ wildInertia W F, τ.ρ a * τ.ρ b = τ.ρ b * τ.ρ a) :
     ∃ (H : Subgroup (W.group F)) (ℓ : Submodule ℂ τ.V), H.index = repDim τ ∧
@@ -511,7 +511,7 @@ section Induced
 variable {geometric : Bool} (C : Reciprocity W geometric)
 
 include C in
-/-- The inclusion `W_K → W_F` maps inertia into inertia, by reciprocity (C1). -/
+/-- The inclusion `W_K → W_F` maps inertia into inertia, by reciprocity (Proposition 2.2(i)). -/
 theorem inclusion_mem_upper_zero {K : LocalField.{u}} [Algebra F K] [ValuativeExtension F K]
     [FiniteDimensional F K] [Algebra.IsSeparable F K] {g : W.group K} (h : g ∈ W.upper K 0) :
     W.inclusion F K g ∈ W.upper F 0 := by
@@ -546,7 +546,7 @@ variable {τ : WeilRep W F}
 /-- **Induction from a character.** If wild inertia acts on the irreducible Weil representation
 `τ` through a commutative group, then `τ ≅ Ind_{K/F} χ` for an extension `K/F` of degree
 `dim τ` and a smooth character `χ` of `K^×`; if wild inertia acts trivially, `K/F` is
-unramified (proof of Lemma 2.4). -/
+unramified (proof of Lemma 2.5). -/
 theorem exists_iso_induce_of_commute (hτ : IsIrreducible τ)
     (hwild : ∀ a ∈ wildInertia W F, ∀ b ∈ wildInertia W F, τ.ρ a * τ.ρ b = τ.ρ b * τ.ρ a) :
     ∃ (K : LocalField.{u}) (_ : Algebra F K) (_ : ValuativeExtension F K)
@@ -644,7 +644,7 @@ theorem exists_iso_induce_of_commute (hτ : IsIrreducible τ)
     rwa [inv_inv] at this
   rw [← W.inertiaIndex F K, Subgroup.subgroupOf_eq_top.2 hI, Subgroup.index_top]
 
-/-- **Tame probes** (Lemma 2.4(i)). An irreducible Weil representation `τ` of dimension
+/-- **Tame probes** (Lemma 2.5(i)). An irreducible Weil representation `τ` of dimension
 `k < p` is induced from a smooth character `χ` of `K^×`, for a tame extension `K/F` of
 degree `k`. -/
 theorem tame_probe {τ : WeilRep W F} (hτ : IsIrreducible τ) (hp : repDim τ < ringChar 𝓀[F]) :
@@ -660,7 +660,7 @@ theorem tame_probe {τ : WeilRep W F} (hτ : IsIrreducible τ) (hp : repDim τ <
   have h2 := ramificationIdx_le_finrank_of_valuativeExtension (F := F) (K := K)
   omega
 
-/-- **Tame probes in depth zero** (Lemma 2.4(ii)). An irreducible Weil representation `τ` of
+/-- **Tame probes in depth zero** (Lemma 2.5(ii)). An irreducible Weil representation `τ` of
 depth zero, of any dimension `k`, is induced from a smooth character `χ` of `K^×` with
 `a(χ) ≤ 1`, for the unramified extension `K/F` of degree `k`. -/
 theorem tame_probe_of_repDepth_eq_zero {τ : WeilRep W F} (hτ : IsIrreducible τ)
@@ -685,7 +685,7 @@ theorem tame_probe_of_repDepth_eq_zero {τ : WeilRep W F} (hτ : IsIrreducible �
   omega
 
 include C in
-/-- **Depth bound** (Lemma 2.4(iii) for `dim τ < p`). An irreducible Weil representation `τ`
+/-- **Depth bound** (Lemma 2.5(iii) for `dim τ < p`). An irreducible Weil representation `τ`
 of dimension `k < p` and positive depth has depth at least `1/k`. -/
 theorem one_div_le_repDepth {τ : WeilRep W F} (hτ : IsIrreducible τ)
     (hp : repDim τ < ringChar 𝓀[F]) (hpos : 0 < repDepth τ) :
