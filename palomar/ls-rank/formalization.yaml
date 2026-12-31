@@ -138,9 +138,9 @@ fidelity:
     internal to the proof).
 
 review:
-  status: "agent-reviewed"
+  status: "author-verified"
   reviewers: []
-  notes: "Statements reviewed against the paper by independent AI agents; the author is checking the approved statements (change to author-verified once done)."
+  notes: "Statements reviewed against the paper by independent AI agents at the statement gates; the author checked the approved statements and the hypothesis packages."
 
 alignment:
   namespace: "LSRank"
