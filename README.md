@@ -1,7 +1,8 @@
 # weil-converse-lean
 
 A Lean 4 + Mathlib formalization of Galois-side local converse theorems, at present those of the
-depth-bounded paper. The statements are about representations of the Weil group and are free of
+depth-bounded paper, *Depth-bounded converse theorems fail up to rank `n − 2`*
+([hexagon:2612.12944](https://hexagonmath.org/2612.12944)). The statements are about representations of the Weil group and are free of
 the local Langlands correspondence.
 
 ## Status

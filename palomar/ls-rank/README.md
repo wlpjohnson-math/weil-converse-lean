@@ -1,6 +1,6 @@
 # Palomar entry `ls-rank`
 
-Theorem A and Corollary B of *Depth-bounded converse theorems fail up to rank `n − 2`* (December 2026), for the Weil group of a non-archimedean local field of any
+Theorem A and Corollary B of *Depth-bounded converse theorems fail up to rank `n − 2`* (December 2026, [hexagon:2612.12944](https://hexagonmath.org/2612.12944)), for the Weil group of a non-archimedean local field of any
 characteristic.
 
 | Paper | Lean (`Challenge.lean`) |

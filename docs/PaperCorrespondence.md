@@ -38,7 +38,7 @@ the paper: steps used only inside one proof may be restructured, and are then ma
 
 ### Depth-bounded
 
-Paper: *Depth-bounded converse theorems fail up to rank `n − 2`* (`depth_bounded.tex`, December 2026, 16 pages). Numbers are those of that
+Paper: *Depth-bounded converse theorems fail up to rank `n − 2`* ([hexagon:2612.12944](https://hexagonmath.org/2612.12944), December 2026, 16 pages). Numbers are those of that
 draft. Lean names are in `WeilConverse.DepthBounded` unless a different namespace is indicated.
 
 #### Representation statements

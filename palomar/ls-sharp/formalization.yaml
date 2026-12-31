@@ -1,7 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
-# DRAFT for the Palomar entry "ls-sharp" (selected project directory palomar/ls-sharp of
+# Palomar entry "ls-sharp" (selected project directory palomar/ls-sharp of
 # weil-converse-lean; Comparator configuration palomar/ls-sharp/comparator.json).
-# Placeholders to fill before submission are written <LIKE_THIS>.
 version: "v0.4"
 
 project:
@@ -39,9 +38,9 @@ sources:
   - title: "Depth-bounded converse theorems fail up to rank n-2"
     authors:
       - "William Johnson"
-    id: "<SOURCE_ID>"
+    id: "hexagon:2612.12944"
     type: "paper"
-    location: "<SOURCE_URL>"
+    location: "https://hexagonmath.org/2612.12944"
     relationship: "formalizes"
     note: >-
       Proposition 2.12 (label prop:llc, first assertion), Theorem C (label thmSharp), Theorem D

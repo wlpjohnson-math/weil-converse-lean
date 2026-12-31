@@ -1,7 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
-# DRAFT for the Palomar entry "ls-rank" (selected project directory palomar/ls-rank of
+# Palomar entry "ls-rank" (selected project directory palomar/ls-rank of
 # weil-converse-lean; Comparator configuration palomar/ls-rank/comparator.json).
-# Placeholders to fill before submission are written <LIKE_THIS>.
 version: "v0.4"
 
 project:
@@ -36,9 +35,9 @@ sources:
   - title: "Depth-bounded converse theorems fail up to rank n-2"
     authors:
       - "William Johnson"
-    id: "<SOURCE_ID>"
+    id: "hexagon:2612.12944"
     type: "paper"
-    location: "<SOURCE_URL>"
+    location: "https://hexagonmath.org/2612.12944"
     relationship: "formalizes"
     note: >-
       Theorem A (label thmRank), including (n, M) = (3, 1), and Corollary B (label corMult), for
